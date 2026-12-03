@@ -67,6 +67,7 @@ linux-lts-headers
 mkinitcpio
 nano
 nnn
+noctalia
 noto-fonts
 noto-fonts-cjk
 noto-fonts-emoji
