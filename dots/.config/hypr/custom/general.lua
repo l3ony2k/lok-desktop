@@ -97,19 +97,18 @@ hl.monitor({
     scale = 1.25
 })
 
--- macOS pointer acceleration. Apple's IOHIDParametricAcceleration curve was
--- exported from macOS 15.7.9 on a 14" M1 Pro at tracking speed 0.875, then
--- sampled into libinput's custom profile (64 points, linear interpolation)
--- for this machine:
+-- Touchpad pointer acceleration (2026-12-03). Linear gain in libinput's custom
+-- profile: gain = 0.26 + 0.0026 * finger speed (mm/s), 64 points.
 --   ELAN touchpad: 3987 units / 128 mm = 31.15 units/mm
---   panel: 2560x1600 @ 1.3333, 300 mm wide -> 1.27496 logical px per Mac point
--- Slow movement stays near 0.75:1 for precision, then accelerates early and
--- smoothly. libinput's adaptive touchpad curve instead decelerates below
--- 7 mm/s, holds 0.9 * 0.2968 up to 130 mm/s, then ramps steeply.
--- Custom profiles ignore `sensitivity`; rescale the point values to tune speed.
+-- The earlier macOS-sampled curve (gain 0.16 at 5 mm/s -> 1.0 at 250 mm/s, a
+-- 6x spread) made short moves need a push and then overshoot. This one moves
+-- from the first millimetre (0.27 at 5 mm/s), keeps mid speeds about the same
+-- (0.48 at 85 mm/s) and is slightly slower on fast flicks (0.92 at 250 mm/s).
+-- Generator: _agent/tasks/2026-12-03_touchpad-accel/make-curve.py <floor> <slope>
+-- Custom profiles ignore `sensitivity`; regenerate the points to tune speed.
 hl.device({
     name = "elan-touchpad",
-    accel_profile = "custom 0.1646 0.000000 0.026812 0.059383 0.097720 0.141828 0.191715 0.247387 0.308851 0.376113 0.449180 0.528058 0.612754 0.703275 0.799627 0.901816 1.009850 1.123735 1.243477 1.369084 1.500560 1.637914 1.781152 1.930280 2.085305 2.246234 2.413073 2.585828 2.764506 2.949115 3.139659 3.336147 3.538584 3.746977 3.961333 4.181659 4.407960 4.640243 4.878516 5.122784 5.373054 5.629333 5.891628 6.159944 6.434289 6.714669 7.001090 7.293560 7.592084 7.896670 8.207323 8.524051 8.846861 9.175758 9.510749 9.851841 10.199040 10.552354 10.911788 11.277349 11.649044 12.026879 12.410861 12.800994 13.194040",
+    accel_profile = "custom 0.1646 0.000000 0.045057 0.094638 0.148740 0.207366 0.270515 0.338186 0.410380 0.487097 0.568336 0.654099 0.744384 0.839192 0.938522 1.042376 1.150752 1.263651 1.381073 1.503018 1.629485 1.760475 1.895988 2.036023 2.180582 2.329663 2.483267 2.641394 2.804043 2.971216 3.142911 3.319129 3.499869 3.685133 3.874919 4.069228 4.268060 4.471414 4.679291 4.891691 5.108614 5.330060 5.556028 5.786519 6.021533 6.261070 6.505129 6.753712 7.006817 7.264444 7.526595 7.793268 8.064465 8.340183 8.620425 8.905190 9.194477 9.488287 9.786620 10.089475 10.396853 10.708754 11.025178 11.346125 11.671594",
     -- libinput's custom profile needs a separate scroll curve. This reproduces
     -- the previous adaptive finger-scroll gain (0.9 * 0.2968 * 1000/787.4 =
     -- 0.339243), so scroll_factor and the per-app scroll_touchpad rules above
