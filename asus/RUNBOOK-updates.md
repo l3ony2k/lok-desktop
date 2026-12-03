@@ -113,6 +113,13 @@ merge recognises it). Conflicts: keep upstream's new logic, re-apply the lok sty
 - .github/README.md is this fork's landing page; `.gitattributes` keeps ours on every merge (`merge=ours`,
   which needs `git config merge.ours.driver true` in the clone, set by RESTORE step 0).
 - regionSelector: the lok colour loupe is a separate `LokColorLoupe.qml`; `CursorGuide.qml` is upstream.
+- Waffle (end-4's Windows-style panel family) is removed (2026-12-03): `modules/waffle/`,
+  `panelFamilies/WaffleFamily.qml`, `common/widgets/CalendarView.qml` (only waffle used it) deleted;
+  shell.qml loads only the ii family; Ctrl+Super+P bind and the `quickshell:w*` layer rules removed
+  from hyprland/keybinds.lua and rules.lua. Merges that touch waffle give modify/delete conflicts:
+  keep them deleted (`git rm` the paths). If upstream changes shell.qml's family loader or makes ii
+  import something from `modules/waffle/`, port that by hand. Config.qml's `panelFamily`/`waffles`
+  options are left as upstream has them (unused).
 
 ## C. Login screen sessions (greetd / tuigreet, set up 2026-11-16)
 
