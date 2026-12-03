@@ -51,6 +51,7 @@ libcamera
 libcamera-ipa
 libcamera-tools
 libftdi
+libinput-tools
 libpulse
 librewolf
 libva-intel-driver

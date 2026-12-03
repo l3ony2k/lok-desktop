@@ -1,0 +1,14 @@
+[keyd virtual keyboard]
+MatchName=keyd virtual keyboard
+AttrKeyboardIntegration=internal
+ModelTabletModeNoSuspend=1
+
+# ASUS Chromebook (Google Screebo) ELAN touchpad: light taps peak at 12-22
+# pressure against libinput's default down threshold of 10, so the lightest
+# ones get dropped. 6:4 is what libinput uses for other ELAN Chromebooks;
+# palms start at 130. Measured 2026-12-03 with `libinput measure touchpad-pressure`.
+[Google Screebo Elan Touchpad]
+MatchUdevType=touchpad
+MatchName=*Elan Touchpad*
+MatchDMIModalias=dmi:*pnScreebo*
+AttrPressureRange=6:4
