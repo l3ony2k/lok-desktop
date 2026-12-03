@@ -140,10 +140,10 @@ TerminalApplication=kitty -1
 XftHintStyle=hintslight
 XftSubPixel=rgb
 fixed=IoskeleyMonoTerm Nerd Font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
-font=Sarasa UI SC,10.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
-menuFont=Sarasa UI SC,10.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+font=Sarasa UI SC,12,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+menuFont=Sarasa UI SC,12,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 smallestReadableFont=Sarasa UI SC,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
-toolBarFont=Sarasa UI SC,10.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+toolBarFont=Sarasa UI SC,12,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 
 [Icons]
 Theme=lok
@@ -156,7 +156,7 @@ widgetStyle=Darkly
 [KFileDialog Settings]
 Allow Expansion=false
 Automatically select filename extension=true
-Breadcrumb Navigation=true
+Breadcrumb Navigation=false
 Decoration position=2
 Show Full Path=false
 Show Inline Previews=true
@@ -168,7 +168,7 @@ Sort directories first=true
 Sort hidden files last=false
 Sort reversed=false
 Speedbar Width=168
-View Style=Simple
+View Style=DetailTree
 
 [Sounds]
 Theme=freedesktop
@@ -176,7 +176,7 @@ Theme=freedesktop
 [WM]
 activeBackground=38,38,38
 activeBlend=38,38,38
-activeFont=Sarasa UI SC,10.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+activeFont=Sarasa UI SC,12,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 activeForeground=237,237,237
 inactiveBackground=28,28,28
 inactiveBlend=38,38,38
