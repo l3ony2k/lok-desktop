@@ -90,6 +90,13 @@ hl.monitor({
     cm = "dp3"
 })
 
+hl.monitor({
+    output = "HDMI-A-1",
+    mode = "preferred",
+    position = "auto-center-up",
+    scale = 1.25
+})
+
 -- macOS pointer acceleration. Apple's IOHIDParametricAcceleration curve was
 -- exported from macOS 15.7.9 on a 14" M1 Pro at tracking speed 0.875, then
 -- sampled into libinput's custom profile (64 points, linear interpolation)
