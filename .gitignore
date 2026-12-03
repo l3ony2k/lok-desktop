@@ -26,3 +26,5 @@ __pycache__/
 # personal notes and the pre-lok restore point stay on the machine, out of git
 /asus/ops/
 /asus/snapshots/
+# fontconfig writes a .uuid into every font dir it caches
+.uuid
