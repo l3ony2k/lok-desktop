@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+# lok-shell — run either the lok ii shell (Quickshell `qs -c ii`) or Noctalia, never both.
+# (asus-arch-ops 2026-12-06, task noctalia-coexist)
+#
+# The choice is kept in $STATE (one word: ii | noctalia) and survives logins:
+#   - Hyprland starts the shell through `lok-shell autostart` (custom/env.lua rewrites the
+#     dots' `qs -c $qsConfig` exec to it), so the saved shell comes back after a relog.
+#   - custom/shell.lua reads the same file on every shell keybind and sends the key to
+#     whichever shell is current (ii globals or `noctalia msg ...`).
+#
+#   lok-shell                 print the current shell (and whether it is running)
+#   lok-shell ii|noctalia     switch to that shell (stops the other one first)
+#   lok-shell toggle          switch to the other shell (Ctrl+Super+P)
+#   lok-shell restart         restart the current shell (Ctrl+Super+R; ii goes through ii-restart)
+#   lok-shell autostart       login only: start the saved shell in the foreground (exec)
+#   lok-shell sync            Noctalia only: copy ii's wallpaper and light/dark mode into it
+set -u
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/lok-shell"
+STATE="$STATE_DIR/current"
+II_CONFIG="$HOME/.config/illogical-impulse/config.json"
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+export HYPRLAND_INSTANCE_SIGNATURE=${HYPRLAND_INSTANCE_SIGNATURE:-$(ls -t "$XDG_RUNTIME_DIR/hypr" 2>/dev/null | head -1)}
+export WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-wayland-1}
+
+current() {
+    local s
+    s=$(cat "$STATE" 2>/dev/null)
+    [ "$s" = noctalia ] && echo noctalia || echo ii
+}
+save() { mkdir -p "$STATE_DIR"; printf '%s\n' "$1" > "$STATE"; }
+
+ii_running()       { pgrep -xf 'qs -c ii' >/dev/null; }
+noctalia_running() { pgrep -x noctalia >/dev/null; }
+running() { if [ "$1" = noctalia ]; then noctalia_running; else ii_running; fi; }
+
+say() { echo "$1" >&2; notify-send -a lok-shell -t 2500 "Shell" "$1" 2>/dev/null || true; }
+
+# Start inside the Hyprland session (not as a child of this script or an SSH login),
+# so the shell keeps the compositor's environment and outlives the caller.
+hypr_exec() { hyprctl dispatch "hl.dsp.exec_cmd(\"$1\")" >/dev/null; }
+
+wait_gone() { # $1 = pgrep args...; up to 5 s
+    local i
+    for i in $(seq 50); do pgrep "$@" >/dev/null || return 0; sleep 0.1; done
+    return 1
+}
+
+stop_ii() {
+    ii_running || return 0
+    pkill -xf 'qs -c ii'
+    wait_gone -xf 'qs -c ii' || { pkill -9 -xf 'qs -c ii'; wait_gone -xf 'qs -c ii'; }
+}
+stop_noctalia() {
+    noctalia_running || return 0
+    pkill -x noctalia
+    wait_gone -x noctalia || { pkill -9 -x noctalia; wait_gone -x noctalia; }
+}
+
+wait_noctalia_ipc() { # up to 10 s
+    local i
+    for i in $(seq 100); do noctalia msg status >/dev/null 2>&1 && return 0; sleep 0.1; done
+    return 1
+}
+
+# ii keeps its own wallpaper and light/dark mode; hand both to Noctalia so a switch
+# does not change the desktop picture or flip the theme. Only touches Noctalia's state
+# file (~/.local/state/noctalia/settings.toml) through its IPC.
+sync_noctalia() {
+    local wp mode
+    wp=$(jq -r '.background.wallpaperPath // empty' "$II_CONFIG" 2>/dev/null)
+    case "${wp,,}" in
+        *.png|*.jpg|*.jpeg|*.webp|*.bmp)
+            [ -f "$wp" ] && [ "$(noctalia msg wallpaper-get 2>/dev/null)" != "$wp" ] &&
+                noctalia msg wallpaper-set "$wp" >/dev/null 2>&1 ;;
+    esac
+    case "$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null)" in
+        *dark*) mode=dark ;;
+        *) mode=light ;;
+    esac
+    [ "$(noctalia msg theme-mode-get 2>/dev/null)" != "$mode" ] &&
+        noctalia msg theme-mode-set "$mode" >/dev/null 2>&1
+    return 0
+}
+
+start() { # $1 = shell, started inside Hyprland
+    if [ "$1" = noctalia ]; then
+        hypr_exec noctalia
+        if wait_noctalia_ipc; then sync_noctalia; else say "Noctalia did not answer on IPC"; return 1; fi
+    else
+        hypr_exec 'qs -c ii'
+        sleep 1
+        ii_running || { say "ii did not start (see ii-restart --check)"; return 1; }
+    fi
+}
+
+switch_to() {
+    local to=$1
+    case "$to" in ii|noctalia) ;; *) echo "unknown shell: $to" >&2; exit 2 ;; esac
+    save "$to"
+    if [ "$to" = noctalia ]; then stop_ii; else stop_noctalia; fi
+    if running "$to"; then echo "$to (already running)"; return 0; fi
+    start "$to" && echo "$to"
+}
+
+case "${1:-status}" in
+    status)
+        c=$(current)
+        if running "$c"; then echo "$c (running)"; else echo "$c (not running)"; fi
+        ;;
+    ii|noctalia) switch_to "$1" ;;
+    toggle) if [ "$(current)" = ii ]; then switch_to noctalia; else switch_to ii; fi ;;
+    restart)
+        if [ "$(current)" = noctalia ]; then
+            stop_noctalia; start noctalia
+        else
+            exec "$HOME/.local/bin/ii-restart"
+        fi
+        ;;
+    autostart)
+        # Called by Hyprland at login in place of `qs -c $qsConfig`.
+        if [ "$(current)" = noctalia ]; then
+            ( wait_noctalia_ipc && sync_noctalia ) &
+            exec noctalia
+        fi
+        exec qs -c "${qsConfig:-ii}"
+        ;;
+    sync) noctalia_running && sync_noctalia ;;
+    -h|--help|help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *) echo "usage: lok-shell [status|ii|noctalia|toggle|restart|autostart|sync]" >&2; exit 2 ;;
+esac

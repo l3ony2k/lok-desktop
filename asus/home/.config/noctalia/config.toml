@@ -1,0 +1,141 @@
+# Noctalia in the lok style (asus-arch-ops 2026-12-06, task noctalia-coexist).
+# Hand-written, lives in ~/.dotfiles (asus/home/.config/noctalia, symlinked).
+# Settings-window changes land in ~/.local/state/noctalia/settings.toml and win over this
+# file; delete a key there to fall back to the value here.
+#
+# lok: greyscale, the selection is the text colour used as a fill, no rounded corners,
+# 1 px lines, hard offset shadows, monospace text, short ease-out motion.
+# Colours: palettes/Lok.json, the same greys as ii's lok palette (lok_palette.py).
+
+[shell]
+corner_radius_scale = 0.0                      # square everywhere
+font_family = "IoskeleyMonoTerm Nerd Font"     # ii lok font (all roles)
+time_format = "{:%H:%M}"
+date_format = "%a %Y-%m-%d"
+polkit_agent = true            # ii is the polkit agent while it runs; Noctalia takes over here
+circular_avatar = false
+password_style = "default"
+telemetry_enabled = false
+
+[shell.animation]
+enabled = true
+speed = 1.8                    # lok motion is 90-180 ms
+
+[shell.shadow]
+direction = "down_right"       # lok: hard 3 px offset to the lower right
+alpha = 0.55
+
+[shell.panel]
+transparency_mode = "solid"
+borders = true
+border_color = "outline_variant"
+border_width = 1.0
+shadow = true
+list_item_background = false
+launcher_placement = "floating"
+clipboard_placement = "floating"
+
+[shell.launcher]
+compact = true
+default_view = "all"
+show_app_origin_indicator = false
+
+[shell.window_switcher]
+style = "grid"
+mru = true
+
+[theme]
+mode = "dark"                  # lok-shell copies ii's light/dark mode in on every switch
+source = "custom"
+custom_palette = "Lok"
+pure_black_dark = false
+
+[theme.templates]
+# ii (matugen) owns GTK, Qt, kitty and the rest; Noctalia must not rewrite them.
+enable_builtin_templates = false
+enable_community_templates = false
+
+[notification]
+background_opacity = 1.0
+border = true
+border_color = "outline_variant"
+border_width = 1
+offset_x = 8
+offset_y = 8
+
+[osd]
+position = "top_center"
+background_opacity = 1.0
+border = true
+border_color = "outline_variant"
+border_width = 1
+
+[weather]
+enabled = true                 # same city as ii's bar weather (Shenzhen)
+unit = "celsius"
+effects = false
+
+[location]
+auto_locate = false
+latitude = 22.54
+longitude = 114.06
+
+[control_center]
+show_avatar_border = false
+
+[bar.default]
+position = "top"
+thickness = 34
+background_opacity = 1.0
+compositor_blur = false
+border = "outline_variant"
+border_width = 0.0
+shadow = false
+radius = 0
+concave_edge_corners = false
+margin_ends = 0
+margin_edge = 0
+padding = 8
+widget_spacing = 4
+hover_highlight = true
+capsule = false
+font_weight = 450
+start = ["launcher", "workspaces", "active-window"]
+center = ["clock"]
+end = ["cpu", "ram", "net_down", "tray", "notifications", "network", "bluetooth", "volume", "battery", "weather", "control-center"]
+
+[widget.workspaces]
+style = "minimal"
+show_labels = true
+label_source = "id"
+focused_color = "primary"
+occupied_color = "on_surface_variant"
+empty_color = "outline_variant"
+
+[widget.clock]
+format = "{:%H:%M}"
+tooltip_format = "{:%A, %Y-%m-%d}"
+
+[widget.cpu]
+type = "sysmon"
+stat = "cpu_usage"
+visualization = "none"
+label_min_width = 28
+
+[widget.ram]
+type = "sysmon"
+stat = "ram_used"
+visualization = "none"
+
+[widget.net_down]
+type = "sysmon"
+stat = "net_rx"
+visualization = "none"
+network_speed_compact = true
+label_min_width = 36
+
+[widget.network]
+show_label = false
+
+[widget.notifications]
+hide_when_no_unread = true

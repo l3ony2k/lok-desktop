@@ -9,4 +9,8 @@ now=$(date +%s%3N)
 last=$(cat "$d/power-key-session.last" 2>/dev/null || echo 0)
 [ $((now - last)) -lt 800 ] && exit 0
 echo "$now" > "$d/power-key-session.last"
+# Noctalia instead of ii (lok-shell, 2026-12-06): its own session panel.
+if [ "$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/lok-shell/current" 2>/dev/null)" = noctalia ]; then
+    exec noctalia msg panel-toggle session
+fi
 exec hyprctl dispatch 'hl.dsp.global("quickshell:sessionToggle")'

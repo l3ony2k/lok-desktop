@@ -25,3 +25,7 @@ do
         f:close()
     end
 end
+
+-- ii <-> Noctalia (2026-12-06): start the saved shell instead of always ii.
+-- Must run before the dots' exec lists, see custom/shell.lua.
+require("custom.shell").wrap_autostart()

@@ -47,9 +47,11 @@ LINKS=(
   ".config/nnn/edit|asus/home/.config/nnn/edit"
   ".config/nnn/tmux.conf|asus/home/.config/nnn/tmux.conf"
   ".config/fastfetch/config.jsonc|asus/home/.config/fastfetch/config.jsonc"
+  ".config/noctalia|asus/home/.config/noctalia"
   # --- helper scripts ---
   ".local/bin/top-apps|asus/home/.local/bin/top-apps"
   ".local/bin/ii-restart|asus/home/.local/bin/ii-restart"
+  ".local/bin/lok-shell|asus/home/.local/bin/lok-shell"
   ".local/bin/hyprlock|asus/home/.local/bin/hyprlock"
   ".local/bin/ii-lock-park|asus/home/.local/bin/ii-lock-park"
   ".local/bin/ii-net-tiles-customize|asus/home/.local/bin/ii-net-tiles-customize"

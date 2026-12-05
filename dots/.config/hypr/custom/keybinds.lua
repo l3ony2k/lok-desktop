@@ -83,3 +83,10 @@ hl.bind("SUPER + ALT + S", hl.dsp.global("quickshell:regionScreenshot"),
     { description = "Utilities: Screen snip" })
 hl.bind("SUPER + ALT + S",
     hl.dsp.exec_cmd("qs -c $qsConfig ipc call TEST_ALIVE || pidof slurp || hyprshot --freeze --clipboard-only --mode region --silent"))
+
+--##! Shell switch: ii <-> Noctalia (2026-12-06)
+-- One shell runs at a time (~/.local/bin/lok-shell). The shell keys below go to whichever
+-- is current; see custom/shell.lua for the Noctalia side of each key.
+hl.bind("CTRL + SUPER + P", hl.dsp.exec_cmd("~/.local/bin/lok-shell toggle"),
+    { description = "Shell: Switch ii / Noctalia" })
+require("custom.shell").bind_keys()
