@@ -1,0 +1,12 @@
+[Unit]
+Description=wayvnc VNC server (tailnet only)
+After=hyprland-session.target tailscaled.service
+PartOf=hyprland-session.target
+
+[Service]
+ExecStart=/usr/bin/wayvnc --output=eDP-1 --render-cursor --max-fps=30
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=hyprland-session.target
