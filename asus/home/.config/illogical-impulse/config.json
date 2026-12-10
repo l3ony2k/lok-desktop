@@ -250,7 +250,7 @@
       "fasterTouchpadScroll": false,
       "mouseScrollDeltaThreshold": 120,
       "mouseScrollFactor": 120,
-      "touchpadPixelGain": 5,
+      "touchpadPixelGain": 1,
       "touchpadScrollFactor": 450
     }
   },

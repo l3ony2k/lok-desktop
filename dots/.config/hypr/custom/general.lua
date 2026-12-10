@@ -14,6 +14,28 @@
 -- DRM format defaults to 8-bit (XRGB8888) -> "wide color gamut is enabled but
 -- the display is not in 10-bit mode" warning on every fullscreen video.
 -- The panel (EDID) reports 10 bits per primary channel + BT2020, so ask for it.
+
+-- Touchpad scrolling: every number lives here (2026-12-10).
+-- Chain: finger -> libinput scroll curve (scroll_points at the bottom, 0.339)
+--        -> factor below -> app. Each toolkit turns the result into motion its
+-- own way, so there is one default plus a short list of exceptions.
+--   default: toolkits that scroll 1:1 in pixels (QtQuick: Quickshell ii,
+--     Noctalia, KDE System Settings/Discover; GTK). 1.5 = the old 0.3 x the
+--     ii-only touchpadPixelGain 5, which is now 1 (handler off).
+--   apps: toolkits that amplify the delta themselves keep their previous feel.
+--     Patterns are case-insensitive regexes on the window class.
+local scroll = {
+    default = 1.5,
+    apps = {
+        -- Chromium/Electron with near-raw deltas, damped further
+        ["(?i)^(brave-origin|workflowy)$"] = 0.15,
+        -- Qt Widgets, Electron, Firefox, Flutter, Steam: tuned at 0.3
+        ["(?i)^(org\\.kde\\.dolphin|dolphin|librewolf|slack|obsidian|md\\.obsidian\\.obsidian|org\\.telegram\\.desktop|telegramdesktop|rustdesk|steam)$"] = 0.3,
+        -- kitty: its own touch_scroll_multiplier 7.15 is tuned against 0.3
+        ["^kitty$"] = 0.3,
+    },
+}
+
 hl.config({
     -- Disable automatic HDR for now. Brave's ordinary SDR fullscreen surface
     -- switches eDP-1 to BT2020 and visibly darkens the screen.
@@ -38,9 +60,8 @@ hl.config({
     },
     input = {
         touchpad = {
-            -- Match the documented Dolphin/Qt baseline; app-specific rules
-            -- below compensate Chromium and kitty separately.
-            scroll_factor = 0.3,
+            -- Touchpad scroll: see the `scroll` table above (single source).
+            scroll_factor = scroll.default,
             -- Native three-finger drag; three-finger swipe/pinch are unset
             -- below so they do not compete with the drag gesture.
             drag_3fg = 1
@@ -67,15 +88,15 @@ hl.gesture({
     action = "fullscreen"
 })
 
--- Chromium Wayland scroll deltas are near-raw, so damp them to match Qt apps.
-hl.window_rule({
-    match = { class = "^brave-origin$" },
-    scroll_touchpad = 0.15
-})
-hl.window_rule({
-    match = { class = "^WorkFlowy$" },
-    scroll_touchpad = 0.15
-})
+-- Per-app touchpad scroll exceptions (rules from the `scroll` table above).
+-- window rules cannot reach layer surfaces, which is why the default, not an
+-- exception, must be what the shells want.
+for pattern, factor in pairs(scroll.apps) do
+    hl.window_rule({
+        match = { class = pattern },
+        scroll_touchpad = factor
+    })
+end
 
 hl.monitor({
     output = "eDP-1",
