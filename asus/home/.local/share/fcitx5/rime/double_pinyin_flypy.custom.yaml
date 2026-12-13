@@ -1,4 +1,4 @@
-# 用户补丁：小鹤双拼 + 模糊音 + 状态栏显示 中/A
+# 用户补丁：小鹤双拼 + 模糊音 + 万象语法模型 + 状态栏显示 中/A
 # 不改动上游 double_pinyin_flypy.schema.yaml，更新时不会被覆盖。
 
 patch:
@@ -23,3 +23,16 @@ patch:
   speller/algebra/@after 0: derive/^([a-z])ing$/$1in/
   speller/algebra/@after 1: derive/^([a-z])en$/$1eng/
   speller/algebra/@after 2: derive/^([a-z])eng$/$1en/
+
+  # 语法模型：万象 LTS 简体（wanxiang-lts-zh-hans.gram，需 librime-octagram）
+  # 参数与 rime-ice 官方 grammar.recipe.yaml 及万象 README 一致。
+  grammar:
+    language: wanxiang-lts-zh-hans
+    collocation_max_length: 6
+    collocation_min_length: 2
+    collocation_penalty: -14
+    non_collocation_penalty: -6
+    weak_collocation_penalty: -100
+    rear_penalty: -18
+  translator/contextual_suggestions: false
+  translator/max_homophones: 8
