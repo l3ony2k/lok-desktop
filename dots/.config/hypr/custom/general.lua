@@ -69,6 +69,13 @@ hl.config({
     }
 })
 
+-- Disable DPMS fade (inherits global 800ms): sleep-lock-delay turns DPMS off
+-- right before user.slice freezes, so a slow fade gets caught mid-frame.
+hl.animation({
+    leaf = "fadeDpms",
+    enabled = false
+})
+
 -- Native three-finger click-drag instead of compositor window movement.
 hl.gesture({
     fingers = 3,

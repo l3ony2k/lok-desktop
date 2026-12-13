@@ -1,0 +1,34 @@
+#!/bin/sh
+# Keep eDP backlight at 0 across hibernation PMSG_THAW (image write),
+# then restore the saved brightness on resume.
+# Only acts on hibernate (not plain s2idle suspend).
+BL=/sys/class/backlight/intel_backlight/brightness
+STATE=/run/hibernate-backlight.saved
+
+[ -w "$BL" ] || exit 0
+
+case "$1" in
+    pre)
+        if [ "$2" = hibernate ] || [ "${SYSTEMD_SLEEP_ACTION:-}" = hibernate ]; then
+            cur=$(cat "$BL" 2>/dev/null || echo 0)
+            case "$cur" in
+                ''|*[!0-9]*) cur=0 ;;
+            esac
+            if [ "$cur" -gt 0 ] && [ ! -f "$STATE" ]; then
+                printf '%s\n' "$cur" > "$STATE"
+            fi
+            printf '0\n' > "$BL" 2>/dev/null || true
+        fi
+        ;;
+    post)
+        if [ -f "$STATE" ]; then
+            saved=$(cat "$STATE" 2>/dev/null || true)
+            rm -f "$STATE"
+            case "$saved" in
+                ''|*[!0-9]*) ;;
+                *) [ "$saved" -gt 0 ] && printf '%s\n' "$saved" > "$BL" 2>/dev/null || true ;;
+            esac
+        fi
+        ;;
+esac
+exit 0

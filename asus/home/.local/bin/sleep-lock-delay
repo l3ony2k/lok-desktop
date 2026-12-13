@@ -25,7 +25,9 @@ def hyprctl(arg):
     except Exception:
         pass
 
-DELAY = 1.5
+# 1.0 s is enough for logind -> hypridle -> hyprlock launch + 150 ms fadeIn;
+# fadeDpms is disabled in custom/general.lua so DPMS_OFF is immediate.
+DELAY = 1.0
 INHIBIT = ["systemd-inhibit", "--what=sleep", "--mode=delay",
            "--who=sleep-lock-delay", "--why=Let the lock screen animation finish",
            "sleep", "infinity"]
