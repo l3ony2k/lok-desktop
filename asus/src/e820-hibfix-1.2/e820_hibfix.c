@@ -31,7 +31,15 @@ module_param(win_end, ulong, 0444);
 MODULE_PARM_DESC(win_start, "start of the tolerated drift window");
 MODULE_PARM_DESC(win_end, "end (exclusive) of the tolerated drift window");
 
-/* Must match arch/x86/power/hibernate.c (checked against v7.2). */
+/*
+ * Match arch/x86/power/hibernate.c (layout checked against v7.2-v7.3).
+ * Upstream increments the low byte of RESTORE_MAGIC whenever hibernation
+ * header semantics change (e.g. 0x...EF02 -> 0x...EF03 in v7.3.6 / v6.18.65).
+ * Rather than hardcoding the revision byte, verify the magic prefix and, on
+ * save, confirm that the kernel wrote our expected real_crc() at offset 0x20.
+ * If a future kernel changes the struct layout or checksum algorithm, save
+ * leaves the header untouched and restore becomes a no-op.
+ */
 struct restore_data_record {
 	unsigned long jump_address;
 	unsigned long jump_address_phys;
@@ -39,8 +47,14 @@ struct restore_data_record {
 	unsigned long magic;
 	unsigned long e820_checksum;
 };
-#define RESTORE_MAGIC 0x23456789ABCDEF02UL
+#define RESTORE_MAGIC_PREFIX 0x23456789ABCDEF00UL
+#define RESTORE_MAGIC_MASK   (~0xFFUL)
 #define NORM_SALT 0x48424658u /* keeps a normalised value from equalling a real one */
+
+static bool magic_plausible(unsigned long magic)
+{
+	return (magic & RESTORE_MAGIC_MASK) == RESTORE_MAGIC_PREFIX;
+}
 
 static struct e820_table **fw_table;
 static struct e820_table **kern_table;
@@ -150,9 +164,16 @@ static int save_entry(struct kretprobe_instance *ri, struct pt_regs *regs)
 static int save_ret(struct kretprobe_instance *ri, struct pt_regs *regs)
 {
 	struct restore_data_record *rdr = *(void **)ri->data;
+	u32 expected;
 
 	if (regs_return_value(regs) != 0)
 		return 0;
+	expected = real_crc(*fw_table);
+	if (!magic_plausible(rdr->magic) || rdr->e820_checksum != expected) {
+		pr_warn("e820_hibfix: header mismatch (magic=%#lx crc=%#lx expected=%#x); leaving untouched\n",
+			rdr->magic, rdr->e820_checksum, expected);
+		return 0;
+	}
 	if (!window_safe()) {
 		pr_warn("e820_hibfix: window not reserved; leaving strict checksum\n");
 		return 0;
@@ -176,8 +197,11 @@ static int restore_pre(struct kprobe *p, struct pt_regs *regs)
 	struct restore_data_record *rdr = (void *)regs->di;
 	u32 now;
 
-	if (rdr->magic != RESTORE_MAGIC)
+	if (!magic_plausible(rdr->magic)) {
+		pr_warn("e820_hibfix: unexpected header magic %#lx; strict check applies\n",
+			rdr->magic);
 		return 0;
+	}
 	if (!window_safe()) {
 		pr_warn("e820_hibfix: window not reserved; strict check applies\n");
 		return 0;
