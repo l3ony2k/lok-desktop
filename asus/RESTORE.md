@@ -36,7 +36,7 @@ already symlinked it runs `./setup install --skip-allfiles` instead. Answer its 
 
 ## 3. `home` — program-written configs
 `asus/home-sync.sh restore` copies the `MANIFEST` files (KDE, ii `config.json`, fcitx5 profile,
-herdr settings, GTK, lok fonts, user units, the patched 3-finger-drag PKGBUILD) into `$HOME`.
+GTK, lok fonts, user units, the patched 3-finger-drag PKGBUILD) into `$HOME`.
 The stored ii `config.json` has an empty weather city; set yours in ii Settings, Weather.
 It backs up whatever it overwrites to `~/.local/state/home-sync/`.
 
@@ -44,7 +44,16 @@ It backs up whatever it overwrites to `~/.local/state/home-sync/`.
 `asus/links.sh apply` replaces the copies end-4 just made (and any shell files) with symlinks
 into this repo: `~/.config/quickshell/ii`, `~/.config/hypr`, kitty/foot/fuzzel/fontconfig/matugen,
 zsh (`~/.config/zsh/`), git (`~/.config/git/config`), vim, `~/.config/environment.d/50-xdg-home.conf`,
-`~/.local/bin` helpers, rime patches, herdr mods, LibreWolf CSS.
+`~/.local/bin` helpers, rime patches, LibreWolf CSS.
+
+Herdr's interface customisation lives in its own repo (`l3ony2k/herdr-lok`, private for now);
+clone and apply it:
+
+    git clone git@github.com:l3ony2k/herdr-lok.git ~/GitHub/herdr-lok
+    ~/GitHub/herdr-lok/install.sh apply
+
+It links the Flat layout's `*-flat` mods, themes, `AGENTS.local.md`, theme-sync script and user
+units into `~/.config/herdr-app`, and copies `settings.json`, `keys.json` and `layouts/flat.json`.
 
 $HOME is kept tidy with the XDG dirs: zsh needs `ZDOTDIR` from `/etc/zsh/zshenv`
 (`sudo install -Dm644 asus/system/etc/zsh/zshenv /etc/zsh/zshenv`, the stage reminds you), and

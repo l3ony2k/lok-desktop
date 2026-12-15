@@ -16,6 +16,10 @@
 #   links.sh apply --force   for DIFFERS entries, the repo wins (live copy still backed up).
 #
 # Backups: ~/.local/state/dotfiles-links/backup-<timestamp>/
+#
+# Herdr interface customisation (Flat layout, *-flat mods, themes, keys) lives in its
+# own repo: github.com/l3ony2k/herdr-lok — its install.sh apply links it into
+# ~/.config/herdr-app.
 set -euo pipefail
 REPO=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 H=$HOME
@@ -76,16 +80,10 @@ LINKS=(
   ".local/share/fcitx5/themes/lok-dark|asus/home/.local/share/fcitx5/themes/lok-dark"
   ".local/share/fcitx5/themes/lok-light|asus/home/.local/share/fcitx5/themes/lok-light"
   ".local/share/fcitx5/themes/rime-material|asus/home/.local/share/fcitx5/themes/rime-material"
-  # --- herdr flat theme mods, LibreWolf chrome ---
-  ".config/herdr-app/themes|asus/home/.config/herdr-app/themes"
-  ".local/share/herdr-end4|asus/home/.local/share/herdr-end4"
+  # --- LibreWolf chrome ---
   ".config/librewolf/librewolf/wobsi8ej.default-release/chrome/userChrome.css|asus/home/.config/librewolf/librewolf/wobsi8ej.default-release/chrome/userChrome.css"
   ".config/librewolf/librewolf/wobsi8ej.default-release/chrome/userContent.css|asus/home/.config/librewolf/librewolf/wobsi8ej.default-release/chrome/userContent.css"
 )
-# herdr mods: every *-flat mod dir in the repo
-for d in "$REPO"/asus/home/.config/herdr-app/mods/*-flat; do
-  [ -d "$d" ] && LINKS+=(".config/herdr-app/mods/${d##*/}|asus/home/.config/herdr-app/mods/${d##*/}")
-done
 
 # Files that are generated at runtime inside a linked dir; they are gitignored in the
 # repo and ignored when comparing a live dir with the repo copy.

@@ -107,7 +107,7 @@ asus/
   links.sh             symlink the hand-edited configs into $HOME
   home-sync.sh         pull | diff | restore for program-written files; also writes packages/
   system-diff.sh       compare the copies in system/ with /etc, /usr/local, /boot
-  home/                the $HOME side: zsh, git, scripts, rime, herdr, LibreWolf, KDE, fonts
+  home/                the $HOME side: zsh, git, scripts, rime, LibreWolf, KDE, fonts
   system/              copies of the system files changed on the machine
   packages/            pacman.txt and aur.txt
   src/                 local builds: fingerprint, e820-hibfix, battery-limit, camera tile patches
