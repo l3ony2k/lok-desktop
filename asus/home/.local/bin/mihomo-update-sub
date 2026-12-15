@@ -40,7 +40,7 @@ yq -i '
     "ipv6": true,
     "enhanced-mode": "fake-ip",
     "fake-ip-range": "198.18.0.1/16",
-    "fake-ip-filter": ["*.lan", "*.local", "localhost.ptlogin2.qq.com", "ping.archlinux.org", "1.1.1.1", "223.5.5.5", "+.ts.net", "*.tailscale.com", "*.tailscale.io"],
+    "fake-ip-filter": ["*.lan", "*.local", "localhost.ptlogin2.qq.com", "ping.archlinux.org", "1.1.1.1", "223.5.5.5", "+.ts.net", "*.tailscale.com", "*.tailscale.io", "+.cdnyou.com", "+.vxtrans.com"],
     "default-nameserver": ["223.5.5.5", "119.29.29.29"],
     "nameserver": ["https://223.5.5.5/dns-query", "https://doh.pub/dns-query"],
     "nameserver-policy": {"+.ts.net": ["100.100.100.100#tailscale0"]}
@@ -50,7 +50,9 @@ yq -i '
     "IP-CIDR,100.64.0.0/10,DIRECT,no-resolve",
     "DOMAIN-SUFFIX,ts.net,DIRECT",
     "DOMAIN-SUFFIX,tailscale.com,DIRECT",
-    "DOMAIN-SUFFIX,tailscale.io,DIRECT"
+    "DOMAIN-SUFFIX,tailscale.io,DIRECT",
+    "DOMAIN-SUFFIX,cdnyou.com,DIRECT",
+    "DOMAIN-SUFFIX,vxtrans.com,DIRECT"
   ] + .rules
 ' "$tmp/config.yaml"
 
