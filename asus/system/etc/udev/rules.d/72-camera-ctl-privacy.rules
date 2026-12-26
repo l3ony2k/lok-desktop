@@ -1,0 +1,5 @@
+# Keep IPU6 camera (ov08x40) nodes root-only whenever camera-ctl privacy is enabled.
+# Ordered after 70-uaccess.rules and before 73-seat-late.rules so uaccess ACLs are never added
+# at boot or after resume, avoiding background `camera-ctl sync` -> wireplumber restarts.
+ACTION=="add|change", SUBSYSTEM=="video4linux|media", KERNELS=="0000:00:05.0", TEST=="/var/lib/camera-ctl/privacy-on", TAG-="uaccess", MODE="0600"
+ACTION=="add|change", SUBSYSTEM=="video4linux", KERNELS=="i2c-OVTI08F4:00", TEST=="/var/lib/camera-ctl/privacy-on", TAG-="uaccess", MODE="0600"
