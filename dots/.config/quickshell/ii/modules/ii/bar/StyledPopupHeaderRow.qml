@@ -31,7 +31,9 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             fill: 0
             width: Appearance.lok ? Appearance.font.pixelSize.large : implicitWidth
+            height: Appearance.lok ? Appearance.font.pixelSize.large : implicitHeight // the title sets the row height, whatever the glyph
             horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
             font.weight: Font.DemiBold
             text: root.icon
             iconSize: Appearance.font.pixelSize.large

@@ -1,7 +1,6 @@
 import qs
 import qs.modules.common
 import qs.modules.common.widgets
-import qs.modules.ii.sidebarRight.calendar
 import qs.services
 import "../sidebarRight/calendar/calendar_layout.js" as CalendarLayout
 import QtQuick
@@ -126,94 +125,99 @@ StyledPopup {
             }
         }
 
+        // Compact on purpose: days are not clickable, so they need no button-sized cells.
+        // Always six weeks, so the height does not change from month to month.
         ColumnLayout {
             id: calendarColumn
             anchors.centerIn: parent
-            spacing: 5
+            spacing: 4
 
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 5
+            StyledPopupHeaderRow {
+                icon: root.monthShift === 0 ? "calendar_month" : "undo"
+                label: root.viewingDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")
 
-                CalendarHeaderButton {
-                    clip: true
-                    buttonText: `${root.monthShift !== 0 ? "• " : ""}${root.viewingDate.toLocaleDateString(Qt.locale(), "MMMM yyyy")}`
-                    tooltipText: (root.monthShift === 0) ? "" : Translation.tr("Jump to current month")
-                    downAction: () => {
+                MouseArea { // title: back to the current month
+                    anchors { left: parent.left; right: monthButtons.left; top: parent.top }
+                    height: monthButtons.height
+                    enabled: root.monthShift !== 0
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
                         root.monthShift = 0;
                         calendarRoot.forceActiveFocus();
                     }
                 }
-                Item {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: false
-                }
-                CalendarHeaderButton {
-                    forceCircle: true
-                    downAction: () => {
-                        root.monthShift--;
-                        calendarRoot.forceActiveFocus();
-                    }
-                    contentItem: MaterialSymbol {
-                        text: "chevron_left"
-                        iconSize: Appearance.font.pixelSize.larger
-                        horizontalAlignment: Text.AlignHCenter
-                        color: Appearance.colors.colOnLayer1
-                    }
-                }
-                CalendarHeaderButton {
-                    forceCircle: true
-                    downAction: () => {
-                        root.monthShift++;
-                        calendarRoot.forceActiveFocus();
-                    }
-                    contentItem: MaterialSymbol {
-                        text: "chevron_right"
-                        iconSize: Appearance.font.pixelSize.larger
-                        horizontalAlignment: Text.AlignHCenter
-                        color: Appearance.colors.colOnLayer1
-                    }
+                Row {
+                    id: monthButtons
+                    anchors { right: parent.right; rightMargin: -4 }
+                    MonthButton { symbol: "chevron_left"; step: -1 }
+                    MonthButton { symbol: "chevron_right"; step: 1 }
                 }
             }
 
-            RowLayout {
+            Grid {
                 Layout.alignment: Qt.AlignHCenter
-                Layout.fillHeight: false
-                spacing: 5
+                columns: 7
+                spacing: 2
 
                 Repeater {
                     model: CalendarLayout.weekDays
-                    delegate: CalendarDayButton {
+                    DayCell {
                         required property var modelData
-                        day: Translation.tr(modelData.day)
-                        isToday: modelData.today
-                        bold: true
-                        enabled: false
-                        opacity: Appearance.lok ? 1 : 0.4
+                        text: Translation.tr(modelData.day)
+                        color: Appearance.colors.colSubtext
+                    }
+                }
+                Repeater {
+                    model: 42
+                    DayCell {
+                        required property int index
+                        readonly property var cell: root.calendarLayout[Math.floor(index / 7)][index % 7]
+                        text: cell.day
+                        today: cell.today === 1
+                        opacity: cell.today === -1 ? 0.35 : 1 // days of the neighbouring months
                     }
                 }
             }
+        }
+    }
 
-            Repeater {
-                model: 6
-                delegate: RowLayout {
-                    id: weekRow
-                    required property int index
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.fillHeight: false
-                    spacing: 5
+    component DayCell: StyledText {
+        property bool today: false
+        width: 30
+        height: 24
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
+        font.pixelSize: Appearance.font.pixelSize.smallie
+        color: today ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer1
+        Rectangle {
+            z: -1
+            visible: parent.today
+            anchors.fill: parent
+            radius: Appearance.rounding.small
+            color: Appearance.colors.colPrimary
+            LokFrame { visible: Appearance.lok; color: Appearance.colors.colSelectedEdge }
+        }
+    }
 
-                    Repeater {
-                        model: 7
-                        delegate: CalendarDayButton {
-                            required property int index
-                            readonly property var cell: root.calendarLayout[weekRow.index][index]
-                            day: cell.day
-                            isToday: cell.today
-                        }
-                    }
-                }
-            }
+    component MonthButton: RippleButton {
+        id: monthButton
+        property string symbol
+        property int step
+        implicitWidth: 24
+        implicitHeight: 22
+        buttonRadius: Appearance.rounding.small
+        colBackground: "transparent"
+        colBackgroundHover: Appearance.lok ? Appearance.colors.colLayer3 : Appearance.colors.colLayer2Hover
+        downAction: () => {
+            root.monthShift += monthButton.step;
+            calendarRoot.forceActiveFocus();
+        }
+        contentItem: MaterialSymbol {
+            text: monthButton.symbol
+            iconSize: Appearance.font.pixelSize.large
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            color: Appearance.colors.colOnLayer1
         }
     }
 }
