@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs
 
 /**
  * IPU6 camera: privacy switch + post-hibernate recovery (ASUS, 2026-11-09).
@@ -151,9 +152,12 @@ Singleton {
         command: ["systemctl", "--user", "restart", "wireplumber.service"]
     }
 
+    Component.onCompleted: refresh()
+    // Only this shell changes the block, so a status is needed at start, after a change, and while a sidebar
+    // shows it (2026-12-27: it ran sudo every 15 s all day).
     Timer {
         interval: 15000
-        running: true
+        running: GlobalStates.sidebarRightOpen || GlobalStates.sidebarLeftOpen
         repeat: true
         triggeredOnStart: true
         onTriggered: {
