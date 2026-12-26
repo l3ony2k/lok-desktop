@@ -8,6 +8,7 @@
 #   - on AC power: logind HandleLidSwitchExternalPower=lock (logind.conf.d/lid-on-ac.conf),
 #     so the machine stays reachable (SSH/Tailscale).
 # Otherwise (battery, coffee off) logind suspends-then-hibernates; nothing to do here.
+# Another monitor in use (docked) -> logind ignores the lid; only the laptop panel goes dark (2026-12-27).
 # Lid opened -> panel on (harmless when it is already on).
 
 coffee_on() {
@@ -17,8 +18,15 @@ on_ac() {
     [ "$(cat /sys/class/power_supply/AC/online 2>/dev/null)" = 1 ]
 }
 
+docked() { # a real monitor besides the laptop panel (virtual outputs do not count)
+    hyprctl monitors -j 2>/dev/null | jq -e 'any(.[]; (.name | test("^(eDP|HEADLESS|SHOT)") | not) and (.disabled | not))' >/dev/null
+}
 case "$1" in
     close)
+        if docked; then
+            hyprctl dispatch 'hl.dsp.dpms({ action = "disable", monitor = "eDP-1" })' >/dev/null
+            exit 0
+        fi
         if coffee_on; then
             # logind is inhibited; we own locking.
             loginctl lock-session
