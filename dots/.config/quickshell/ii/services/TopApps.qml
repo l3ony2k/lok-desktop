@@ -39,6 +39,11 @@ Singleton {
         triggeredOnStart: true
         onTriggered: root.refresh()
     }
+    Timer { // one sample after start, so the first opening already has data
+        interval: 3000
+        running: true
+        onTriggered: if (root.info.top.length === 0) root.refresh()
+    }
     Process {
         id: proc
         stdout: StdioCollector {

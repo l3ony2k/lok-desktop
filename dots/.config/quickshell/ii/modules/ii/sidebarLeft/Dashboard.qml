@@ -354,10 +354,19 @@ Item {
                 Item { Layout.preferredWidth: 24 }
             }
             Repeater {
-                model: procCard.info.top
+                // always TopApps.count rows: the first sample lands after the sidebar has opened, and rows
+                // appearing then pushed every card above up
+                model: {
+                    const rows = Array.from(procCard.info.top);
+                    while (rows.length < TopApps.count) rows.push({ name: "", mem: 0, cpu: 0, pids: [], mine: false, placeholder: true });
+                    return rows;
+                }
                 ColumnLayout {
                     id: procRow
                     required property var modelData
+                    readonly property bool placeholder: modelData.placeholder ?? false
+                    opacity: placeholder ? 0 : 1
+                    enabled: !placeholder
                     Layout.fillWidth: true
                     spacing: 2
                     RowLayout {
@@ -381,7 +390,7 @@ Item {
                         }
                     }
                     RowLayout { // actions for this app
-                        visible: procCard.menuFor === procRow.modelData.name
+                        visible: !procRow.placeholder && procCard.menuFor === procRow.modelData.name
                         Layout.fillWidth: true
                         Layout.bottomMargin: 4
                         spacing: 4
@@ -401,7 +410,7 @@ Item {
             }
             CardFooter {
                 Layout.topMargin: 4
-                text: Translation.tr("%1 other processes using %2").arg(procCard.info.restCount).arg(MachineStats.formatBytes(procCard.info.restMem, 0))
+                text: procCard.info.top.length === 0 ? " " : Translation.tr("%1 other processes using %2").arg(procCard.info.restCount).arg(MachineStats.formatBytes(procCard.info.restMem, 0))
             }
         }
     }
