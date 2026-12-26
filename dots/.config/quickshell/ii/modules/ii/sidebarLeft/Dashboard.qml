@@ -404,7 +404,10 @@ Item {
                         toggled: procCard.menuFor === procRow.modelData.name
                         colBackground: "transparent"
                         onClicked: procCard.menuFor = toggled ? "" : procRow.modelData.name
-                        contentItem: MaterialSymbol { anchors.centerIn: parent; text: "more_vert"; iconSize: Appearance.font.pixelSize.normal; color: Appearance.colors.colSubtext }
+                        padding: 0
+                        contentItem: Item { // the button sizes its contentItem, so the glyph is centred inside one
+                            MaterialSymbol { anchors.centerIn: parent; text: "more_vert"; iconSize: Appearance.font.pixelSize.normal; color: Appearance.colors.colSubtext }
+                        }
                     }
                 }
                 RowLayout { // actions for this app
