@@ -21,7 +21,8 @@ Singleton {
     }
 
     function suspend() {
-        Quickshell.execDetached(["bash", "-c", "systemctl suspend || loginctl suspend"]);
+        // Same suspend-then-hibernate path as lid close and idle sleep.
+        Quickshell.execDetached(["bash", "-c", "$HOME/.local/bin/sleep-now"]);
     }
 
     function logout() {

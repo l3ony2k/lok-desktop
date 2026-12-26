@@ -94,7 +94,10 @@ Scope {
 
     function lock() {
         if (Config.options.lock.useHyprlock) {
-            Quickshell.execDetached(["bash", "-c", "pidof hyprlock || hyprlock"]);
+            // Do not gate on `pidof hyprlock`: a stale process can outlive the
+            // Wayland session lock and would suppress every later lock. The
+            // compositor rejects a second ext-session-lock-v1 client itself.
+            Quickshell.execDetached(["hyprlock"]);
             return;
         }
         GlobalStates.screenLocked = true;

@@ -1,0 +1,9 @@
+#!/bin/sh
+# sleep-now — manual sleep entry point (2026-12-05).
+# Same suspend-then-hibernate path as lid close and idle sleep. Coffee is a
+# promise to stay reachable, so refuse cleanly instead of failing silently.
+if systemd-inhibit --list --no-legend 2>/dev/null | grep -q "^Quickshell coffee .*sleep"; then
+    notify-send -a Shell "Sleep blocked" "Coffee is on"
+    exit 0
+fi
+systemctl suspend-then-hibernate || loginctl suspend-then-hibernate

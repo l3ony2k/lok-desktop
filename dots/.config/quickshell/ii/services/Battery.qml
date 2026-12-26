@@ -80,7 +80,9 @@ Singleton {
 
     onIsSuspendingAndNotChargingChanged: {
         if (root.available && isSuspendingAndNotCharging) {
-            Quickshell.execDetached(["bash", "-c", `systemctl suspend || loginctl suspend`]);
+            // Critical battery: hibernate now; a stale sleep inhibitor must not
+            // leave the machine suspended until the battery is gone.
+            Quickshell.execDetached(["bash", "-c", `systemctl -i hibernate || loginctl hibernate`]);
         }
     }
 
