@@ -175,9 +175,9 @@
       "showDarkModeToggle": false,
       "showKeyboardToggle": false,
       "showMicToggle": false,
-      "showPerformanceProfileToggle": true,
+      "showPerformanceProfileToggle": false,
       "showScreenRecord": false,
-      "showScreenSnip": true
+      "showScreenSnip": false
     },
     "verbose": true,
     "vertical": false,
@@ -193,7 +193,7 @@
       "monochromeIcons": true,
       "numberMap": [],
       "showAppIcons": false,
-      "showNumberDelay": 300,
+      "showNumberDelay": 150,
       "shown": 10,
       "useNerdFont": false
     }
@@ -275,7 +275,7 @@
     },
     "night": {
       "automatic": true,
-      "colorTemperature": 5000,
+      "colorTemperature": 5687,
       "from": "19:00",
       "to": "06:30"
     }
@@ -308,7 +308,7 @@
     "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36"
   },
   "notifications": {
-    "monitor": {
+    "forceMonitor": {
       "enable": false,
       "name": ""
     },
@@ -326,7 +326,7 @@
     "darkenScreen": true,
     "floatingImage": {
       "imageSource": "https://media.tenor.com/H5U5bJzj3oAAAAAi/kukuru.gif",
-      "scale": 0.5
+      "scale": 0.2999999999999998
     },
     "openingZoomAnimation": true
   },
@@ -348,21 +348,17 @@
     "annotation": {
       "useSatty": false
     },
-    "circle": {
-      "padding": 10,
-      "strokeWidth": 6
-    },
     "rect": {
       "showAimLines": true
     },
     "targetRegions": {
-      "content": true,
+      "content": false,
       "contentRegionOpacity": 0.8,
       "layers": false,
       "opacity": 0.3,
       "selectionPadding": 5,
       "showLabel": false,
-      "windows": true
+      "windows": false
     }
   },
   "resources": {
@@ -404,10 +400,6 @@
       "org.fcitx.fcitx5-migrator"
     ],
     "excludedSites": [],
-    "imageSearch": {
-      "imageSearchEngineBaseUrl": "https://lens.google.com/uploadbyurl?url=",
-      "useCircleSelection": false
-    },
     "keepQuerySeconds": 300,
     "nonAppResultDelay": 30,
     "prefix": {
@@ -452,7 +444,7 @@
     "quickSliders": {
       "enable": true,
       "showBrightness": true,
-      "showMic": false,
+      "showMic": true,
       "showVolume": true
     },
     "quickToggles": {
@@ -469,67 +461,19 @@
           },
           {
             "size": 1,
-            "type": "audio"
+            "type": "batteryLimit"
           },
           {
-            "size": 1,
-            "type": "mic"
-          },
-          {
-            "size": 1,
+            "size": 2,
             "type": "idleInhibitor"
           },
           {
-            "size": 1,
-            "type": "easyEffects"
-          },
-          {
-            "size": 1,
-            "type": "nightLight"
-          },
-          {
-            "size": 1,
-            "type": "darkMode"
-          },
-          {
-            "size": 1,
+            "size": 2,
             "type": "mihomo"
           },
           {
-            "size": 1,
+            "size": 2,
             "type": "tailscale"
-          },
-          {
-            "size": 1,
-            "type": "gameMode"
-          },
-          {
-            "size": 1,
-            "type": "screenSnip"
-          },
-          {
-            "size": 1,
-            "type": "colorPicker"
-          },
-          {
-            "size": 1,
-            "type": "onScreenKeyboard"
-          },
-          {
-            "size": 1,
-            "type": "notifications"
-          },
-          {
-            "size": 1,
-            "type": "powerProfile"
-          },
-          {
-            "size": 1,
-            "type": "musicRecognition"
-          },
-          {
-            "size": 1,
-            "type": "antiFlashbang"
           },
           {
             "size": 1,
@@ -537,22 +481,39 @@
           },
           {
             "size": 1,
-            "type": "windowGaps"
-          },
-          {
-            "size": 1,
-            "type": "batteryLimit"
+            "type": "mic"
           },
           {
             "size": 1,
             "type": "camera"
+          },
+          {
+            "size": 1,
+            "type": "easyEffects"
+          },
+          {
+            "size": 1,
+            "type": "windowGaps"
+          },
+          {
+            "size": 1,
+            "type": "notifications"
+          },
+          {
+            "size": 2,
+            "type": "nightLight"
+          },
+          {
+            "size": 2,
+            "type": "darkMode"
+          },
+          {
+            "size": 1,
+            "type": "audio"
           }
         ]
       },
       "style": "android"
-    },
-    "todo": {
-      "enable": false
     },
     "translator": {
       "delay": 300,
@@ -561,19 +522,12 @@
   },
   "sounds": {
     "battery": false,
-    "pomodoro": false,
     "theme": "freedesktop"
   },
   "time": {
     "dateFormat": "yyyy-MM-dd ddd",
     "dateWithYearFormat": "dd/MM/yyyy",
     "format": "hh:mm",
-    "pomodoro": {
-      "breakTime": 300,
-      "cyclesBeforeLongBreak": 4,
-      "focus": 1500,
-      "longBreak": 900
-    },
     "secondPrecision": false,
     "shortDateFormat": "dd/MM"
   },
@@ -584,12 +538,15 @@
     "pinnedItems": [
       "Fcitx",
       "Easy Effects",
-      "UpNote_status_icon_1",
       "TelegramDesktop",
       "spotify-client",
       "magpie",
       "Slack_status_icon_1",
-      "win11-vm"
+      "win11-vm",
+      "alma",
+      "UpNote_status_icon_1",
+      "1Password_status_icon_1",
+      "Memoh_status_icon_1"
     ],
     "showItemId": false
   },
