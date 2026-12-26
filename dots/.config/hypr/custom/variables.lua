@@ -11,3 +11,6 @@ terminal = "~/.config/hypr/hyprland/scripts/launch_first_available.sh 'kitty -1'
 -- fish is not installed (asus 2026-11-24): the dots' last-resort fallbacks use zsh instead.
 fileManager = "~/.config/hypr/hyprland/scripts/launch_first_available.sh 'dolphin' 'nautilus' 'nemo' 'thunar' 'kitty -1 zsh -ic yazi'"
 taskManager = "~/.config/hypr/hyprland/scripts/launch_first_available.sh 'gnome-system-monitor' 'plasma-systemmonitor --page-name Processes' 'command -v btop && kitty -1 zsh -ic btop'"
+
+-- One settings window: a second Super+I focuses it (2026-12-27).
+settingsApp = "~/.local/bin/ii-settings"

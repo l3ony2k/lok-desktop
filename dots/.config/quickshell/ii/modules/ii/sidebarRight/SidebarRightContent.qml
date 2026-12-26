@@ -27,7 +27,6 @@ Item {
     property int sidebarWidth: Appearance.sizes.sidebarWidth
     // lok: 9 logical = 12 device px at 1.333, so every inset and gap between cards is a whole pixel (same on both sidebars)
     property int sidebarPadding: Appearance.lok ? 9 : 10
-    property string settingsQmlPath: Quickshell.shellPath("settings.qml")
     property bool showAudioOutputDialog: false
     property bool showAudioInputDialog: false
     property bool showBluetoothDialog: false
@@ -366,7 +365,7 @@ Item {
                 buttonIcon: "settings"
                 onClicked: {
                     GlobalStates.sidebarRightOpen = false;
-                    Quickshell.execDetached(["qs", "-p", root.settingsQmlPath]);
+                    Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/ii-settings"]);
                 }
                 StyledToolTip {
                     text: Translation.tr("Settings")

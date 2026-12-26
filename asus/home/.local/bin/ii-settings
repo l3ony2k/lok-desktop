@@ -1,0 +1,8 @@
+#!/bin/bash
+# ii-settings: open the ii settings window, or focus it when it is already open (2026-12-27).
+# Used by Super+I (custom/variables.lua), the right sidebar and the launcher entry.
+w=$(hyprctl clients -j | jq -r 'first(.[] | select(.class == "org.quickshell" and .title == "illogical-impulse Settings") | .address) // empty')
+if [ -n "$w" ]; then exec hyprctl -q dispatch "hl.dsp.focus({window = \"address:$w\"})"; fi
+exec 9>"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ii-settings.lock"
+flock -n 9 || exit 0 # still starting
+exec env XDG_CURRENT_DESKTOP=gnome qs -p "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/ii/settings.qml"

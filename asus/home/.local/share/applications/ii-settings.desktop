@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+GenericName=Desktop Settings
+Comment=Settings of the ii desktop shell
+Exec=/home/leon/.local/bin/ii-settings
+Icon=preferences-system
+Categories=Settings;
+Keywords=preferences;options;bar;wallpaper;theme;shell;

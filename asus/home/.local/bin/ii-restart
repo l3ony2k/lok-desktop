@@ -13,7 +13,7 @@
 #    Also blocked: a method named after a JS global function (escape, eval, ...), which
 #    fails with "Illegal method name" but passes qmllint.
 #    On a hit: notify, print, exit 1, and leave the running shell alone.
-# 2. killall -w (wait until the old instance is gone, so two never overlap), start a new one.
+# 2. stop only the shell itself (`qs -c ii`; an open ii settings window stays), wait until it is gone, start a new one.
 # 3. Report whether it came up.
 #   ii-restart            check + restart
 #   ii-restart --check    check only (all files)
@@ -94,9 +94,12 @@ case "${1:-}" in
 esac
 
 killall ydotool 2>/dev/null
-timeout 5 killall -w qs quickshell 2>/dev/null || killall -9 qs quickshell 2>/dev/null
+RUN="(qs|quickshell) -c $CFG"
+pkill -xf "$RUN"
+for _ in $(seq 50); do pgrep -xf "$RUN" >/dev/null || break; sleep 0.1; done
+pkill -9 -xf "$RUN" && sleep 0.3
 hyprctl -q eval "hl.exec_cmd(\"$II_ENV qs -c $CFG\")"
-for _ in 1 2 3 4 5 6 7 8; do sleep 1; pgrep -x qs >/dev/null && break; done
+for _ in 1 2 3 4 5 6 7 8; do sleep 1; pgrep -xf "$RUN" >/dev/null && break; done
 sleep 2
-if pgrep -x qs >/dev/null; then touch "$STAMP"; echo "qs running pid=$(pgrep -x qs)"
+if pgrep -xf "$RUN" >/dev/null; then touch "$STAMP"; echo "qs running pid=$(pgrep -xf "$RUN")"
 else echo "qs did not start" >&2; exit 2; fi
