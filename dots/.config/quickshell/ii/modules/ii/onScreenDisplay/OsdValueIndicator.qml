@@ -1,4 +1,5 @@
 import qs.modules.common
+import qs.modules.common.functions
 import qs.modules.common.widgets
 import QtQuick
 import QtQuick.Layouts
@@ -9,6 +10,8 @@ Item {
     required property real value
     required property string icon
     required property string name
+    property bool muted: false // lok: dim fill, like the sidebar sliders
+    property string valueText: "" // replaces the percentage (lok)
     property bool rotateIcon: false
     property bool scaleIcon: false
     property alias from: valueProgressBar.from
@@ -84,7 +87,7 @@ Item {
                     x: 0
                     width: Math.max(0, lokBar.handleX - lokBar.gap)
                     height: lokBar.trackHeight
-                    color: root.value > root.to ? Appearance.colors.colError : Appearance.colors.colMeterFill
+                    color: root.muted ? ColorUtils.transparentize(Appearance.colors.colMeterFill, 0.7) : root.value > root.to ? Appearance.colors.colError : Appearance.colors.colMeterFill
                 }
                 Rectangle { // remaining track
                     anchors.verticalCenter: parent.verticalCenter
@@ -97,7 +100,7 @@ Item {
                     x: lokBar.handleX
                     width: lokBar.handleWidth
                     height: parent.height
-                    color: Appearance.colors.colAccent
+                    color: root.muted ? Appearance.colors.colSubtext : Appearance.colors.colAccent
                 }
             }
 
@@ -108,7 +111,7 @@ Item {
                 horizontalAlignment: Text.AlignRight
                 font.pixelSize: Appearance.font.pixelSize.small
                 color: Appearance.colors.colOnLayer0
-                text: Math.round(root.value * 100) + "%"
+                text: root.valueText || Math.round(root.value * 100) + "%"
             }
             TextMetrics {
                 id: lokValueMetrics

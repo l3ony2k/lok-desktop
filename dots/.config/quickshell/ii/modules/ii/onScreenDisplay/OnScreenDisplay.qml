@@ -25,6 +25,10 @@ Scope {
             id: "brightness",
             sourceUrl: "indicators/BrightnessIndicator.qml"
         },
+        {
+            id: "mic",
+            sourceUrl: "indicators/MicIndicator.qml"
+        },
     ]
 
     function triggerOsd() {
@@ -65,6 +69,25 @@ Scope {
             if (!Audio.ready)
                 return;
             root.currentIndicator = "volume";
+            root.triggerOsd();
+        }
+    }
+
+    property real micQuietUntil: 0
+    Connections {
+        target: Audio
+        function onSourceChanged() {
+            root.micQuietUntil = Date.now() + 2000;
+        }
+    }
+    Connections {
+        // Microphone mute, from the key, the sidebar or an app; a device switch is not a mute change
+        target: Audio.source?.audio ?? null
+        function onMutedChanged() {
+            if (Date.now() < root.micQuietUntil)
+                return;
+            root.protectionMessage = "";
+            root.currentIndicator = "mic";
             root.triggerOsd();
         }
     }
