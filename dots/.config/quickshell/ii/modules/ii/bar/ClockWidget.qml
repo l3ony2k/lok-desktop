@@ -60,13 +60,53 @@ Item {
         }
     }
 
+    property bool calendarPinned: false
+    property bool hoverSuppressed: false
+
+    Timer {
+        id: postDismissSuppressWindow
+        interval: 120
+        repeat: false
+    }
+
+    function dismissCalendar() {
+        root.calendarPinned = false;
+        postDismissSuppressWindow.restart();
+        if (mouseArea.containsMouse) root.hoverSuppressed = true;
+    }
+
     MouseArea {
         id: mouseArea
         anchors.fill: parent
+        anchors.margins: -5
+        cursorShape: Qt.PointingHandCursor
         hoverEnabled: !Config.options.bar.tooltips.clickToShow
+        onPressed: event => {
+            if (event.button !== Qt.LeftButton) return;
+            if (root.calendarPinned) {
+                root.dismissCalendar();
+            } else {
+                postDismissSuppressWindow.stop();
+                root.hoverSuppressed = false;
+                root.calendarPinned = true;
+            }
+        }
+        onEntered: {
+            if (postDismissSuppressWindow.running) {
+                root.hoverSuppressed = true;
+            }
+        }
+        onExited: {
+            if (!root.calendarPinned) {
+                root.hoverSuppressed = false;
+            }
+        }
 
         ClockWidgetPopup {
             hoverTarget: mouseArea
+            hoverEnabled: !root.hoverSuppressed && !postDismissSuppressWindow.running
+            pinned: root.calendarPinned
+            onDismissRequested: root.dismissCalendar()
         }
     }
 }
