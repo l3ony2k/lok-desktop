@@ -92,7 +92,7 @@ function M.bind_keys()
     shell_bind("SUPER + Slash", g("cheatsheetToggle"), only_in_ii("Cheatsheet"))
     shell_bind("SUPER + K", g("oskToggle"), only_in_ii("On-screen keyboard"))
     shell_bind("SUPER + G", g("overlayToggle"), only_in_ii("Widget overlay"))
-    shell_bind("SUPER + SHIFT + T", g("screenTranslate"), only_in_ii("Screen translate"))
+    unbind_all("SUPER + SHIFT + T") -- screen translation removed (2026-12-26): it uploaded the screen to uguu.se
 
     -- Brightness (volume keys use wpctl in both shells and stay as they are)
     shell_bind("XF86MonBrightnessUp", "qs -c ii ipc call brightness increment || brightnessctl s 5%+",
