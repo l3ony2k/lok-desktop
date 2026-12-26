@@ -8,7 +8,9 @@ import QtQuick.Layouts
 DialogListItem {
     id: root
     required property var device
-    property bool expanded: false
+    readonly property bool trying: BluetoothStatus.phase !== "" && BluetoothStatus.attemptDevice === root.device
+    readonly property bool failed: !trying && (root.device?.address ?? "") !== "" && BluetoothStatus.failedAddress === root.device?.address
+    property bool expanded: trying || failed // stays open when the row is rebuilt after pairing
     pointingHandCursor: !expanded
 
     onClicked: expanded = !expanded
@@ -51,12 +53,14 @@ DialogListItem {
                     textFormat: Text.PlainText
                 }
                 StyledText {
-                    visible: (root.device?.connected || root.device?.paired) ?? false
+                    visible: text.length > 0
                     Layout.fillWidth: true
                     font.pixelSize: Appearance.font.pixelSize.smaller
-                    color: Appearance.colors.colSubtext
+                    color: root.failed ? Appearance.colors.colError : Appearance.colors.colSubtext
                     elide: Text.ElideRight
                     text: {
+                        if (root.trying) return BluetoothStatus.phase === "pair" ? Translation.tr("Pairing…") : Translation.tr("Connecting…");
+                        if (root.failed) return BluetoothStatus.failedText;
                         if (!root.device?.paired) return "";
                         let statusText = root.device?.connected ? Translation.tr("Connected") : Translation.tr("Paired");
                         if (!root.device?.batteryAvailable) return statusText;
@@ -84,34 +88,28 @@ DialogListItem {
                 Layout.fillWidth: true
             }
             ActionButton {
-                readonly property bool p: root.device?.paired ?? false
-                colBackground: p ? Appearance.colors.colError : ColorUtils.transparentize(Appearance.colors.colLayer3, 1)
-                colBackgroundHover: p ? Appearance.colors.colErrorHover : ColorUtils.transparentize(Appearance.colors.colLayer3, 1)
-                colRipple: p ? Appearance.colors.colErrorActive : Appearance.colors.colLayer3Hover
-                colText: p ? Appearance.colors.colOnError : Appearance.colors.colAccent
-
-                buttonText: p ? Translation.tr("Forget") : Translation.tr("Always connect")
-                onClicked: {
-                    if (root.device?.paired) {
-                        root.device?.forget();
-                    } else {
-                        if (root.device)
-                            root.device.trusted = true;
-                        root.device?.pair();
-                    }
-                }
+                visible: (root.device?.paired ?? false) && !root.trying
+                colBackground: Appearance.colors.colError
+                colBackgroundHover: Appearance.colors.colErrorHover
+                colRipple: Appearance.colors.colErrorActive
+                colText: Appearance.colors.colOnError
+                buttonText: Translation.tr("Forget")
+                onClicked: root.device?.forget()
             }
             ActionButton {
-                buttonText: root.device?.connected ? Translation.tr("Disconnect") : Translation.tr("Connect")
+                // A device never paired gets one button: trust, pair and connect in one go
+                buttonText: root.trying ? Translation.tr("Cancel")
+                    : root.device?.connected ? Translation.tr("Disconnect")
+                    : root.device?.paired ? Translation.tr("Connect") : Translation.tr("Pair")
 
                 onClicked: {
-                    if (root.device?.connected) {
-                        root.device.disconnect();
-                    } else {
-                        if (root.device && !root.device.trusted)
-                            root.device.trusted = true;
-                        root.device.connect();
-                    }
+                    if (!root.device) return;
+                    if (root.trying) {
+                        if (BluetoothStatus.phase === "connect") root.device.disconnect();
+                        BluetoothStatus.cancelAttempt();
+                    } else if (root.device.connected) root.device.disconnect();
+                    else if (root.device.paired) BluetoothStatus.connectDevice(root.device);
+                    else BluetoothStatus.pairAndConnect(root.device);
                 }
             }
         }
