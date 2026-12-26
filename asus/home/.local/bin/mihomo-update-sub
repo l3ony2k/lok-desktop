@@ -52,7 +52,8 @@ yq -i '
     "DOMAIN-SUFFIX,tailscale.com,DIRECT",
     "DOMAIN-SUFFIX,tailscale.io,DIRECT",
     "DOMAIN-SUFFIX,cdnyou.com,DIRECT",
-    "DOMAIN-SUFFIX,vxtrans.com,DIRECT"
+    "DOMAIN-SUFFIX,vxtrans.com,DIRECT",
+    "AND,((NETWORK,UDP),(DST-PORT,443)),REJECT"
   ] + .rules
 ' "$tmp/config.yaml"
 
