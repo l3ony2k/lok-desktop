@@ -470,10 +470,6 @@ Singleton {
                 property JsonObject rect: JsonObject {
                     property bool showAimLines: true
                 }
-                property JsonObject circle: JsonObject {
-                    property int strokeWidth: 6
-                    property int padding: 10
-                }
                 property JsonObject annotation: JsonObject {
                     property bool useSatty: false
                 }

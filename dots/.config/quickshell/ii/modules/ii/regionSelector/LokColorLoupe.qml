@@ -18,7 +18,7 @@ Item {
     property real mouseY: 0
     property real monitorScale: 1.0
     property bool shiftHeld: false
-    property real zoomScale: 10.0 // device px per screenshot pixel (even, so the centre pixel stays centred)
+    property real zoomScale: 12.0 // device px per screenshot pixel (even, so the centre pixel stays centred)
 
     signal colorPicked(string colorText)
 
@@ -88,13 +88,13 @@ Item {
     }
 
     // Layout in device px
-    readonly property int gridPx: 200   // even: (gridPx - zoomScale) / 2 is a whole number
+    readonly property int gridPx: 2 * Math.round(94 * root.monitorScale) // 188 logical px at any scale, fits "rgb(255, 255, 255)"; even: (gridPx - zoomScale) / 2 is a whole number
     readonly property int padPx: 8
-    readonly property int rowPx: 28
+    readonly property int rowPx: 2 * Math.round(9 * root.monitorScale)
     readonly property int swatchPx: 16
 
     implicitWidth: dev(gridPx + padPx * 2)
-    implicitHeight: dev(padPx + gridPx + rowPx * 2 + padPx / 2)
+    implicitHeight: dev(padPx + gridPx + padPx / 2 + rowPx + padPx / 2)
 
     Rectangle {
         anchors.fill: parent
@@ -185,26 +185,6 @@ Item {
                 default: return "content_cut";
                 }
             }
-        }
-
-        // Hint row (the discoverable part): key → action
-        Rectangle { // divider
-            x: root.dev(root.padPx); width: grid.width
-            y: valueRow.y + valueRow.height
-            height: root.dev(1)
-            color: Appearance.colors.colLokDivider
-        }
-        StyledText {
-            x: root.dev(root.padPx)
-            width: grid.width
-            y: valueRow.y + valueRow.height + root.dev(1)
-            height: root.dev(root.rowPx - 1)
-            verticalAlignment: Text.AlignVCenter
-            elide: Text.ElideRight
-            font.family: Appearance.font.family.monospace
-            font.pixelSize: Appearance.font.pixelSize.smaller
-            color: Appearance.colors.colSubtext
-            text: Translation.tr("C copy color  ⇧ rgb")
         }
     }
 }

@@ -6,7 +6,6 @@ import qs.modules.common.widgets
 import qs.services
 import QtQuick
 import QtQuick.Controls
-import Qt.labs.synchronizer
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -30,10 +29,8 @@ PanelWindow {
     // Modes
     // TODO: Ask: sidebar AI
     enum SnipAction { Copy, Edit, CharRecognition, Record, RecordWithSound } 
-    enum SelectionMode { RectCorners, Circle }
     enum Phase { Select, Post }
     property var action: RegionSelection.SnipAction.Copy
-    property var selectionMode: RegionSelection.SelectionMode.RectCorners
     property var phase: RegionSelection.Phase.Select
     signal dismiss()
 
@@ -77,7 +74,6 @@ PanelWindow {
     property real dragDiffY: 0
     property bool draggedAway: (dragDiffX !== 0 || dragDiffY !== 0)
     property bool dragging: false
-    property list<point> points: []
     property var mouseButton: null
     property bool screenshotReady: false
     property bool shiftHeld: false
@@ -105,7 +101,6 @@ PanelWindow {
             root.draggingY = root.pointerY;
             root.dragDiffX = root.pointerX - root.dragStartX;
             root.dragDiffY = root.pointerY - root.dragStartY;
-            root.points.push({ x: root.pointerX, y: root.pointerY });
         }
     }
     readonly property list<var> windowRegions: RegionFunctions.filterWindowRegionsByLayers(
@@ -143,9 +138,8 @@ PanelWindow {
     }
 
     // Config
-    property bool isCircleSelection: (root.selectionMode === RegionSelection.SelectionMode.Circle)
-    property bool enableWindowRegions: Config.options.regionSelector.targetRegions.windows && !isCircleSelection
-    property bool enableLayerRegions: Config.options.regionSelector.targetRegions.layers && !isCircleSelection
+    property bool enableWindowRegions: Config.options.regionSelector.targetRegions.windows
+    property bool enableLayerRegions: Config.options.regionSelector.targetRegions.layers
     property bool enableContentRegions: Config.options.regionSelector.targetRegions.content
 
     // Target
@@ -318,7 +312,6 @@ PanelWindow {
         Quickshell.execDetached(command);
         if (root.action == RegionSelection.SnipAction.Record || root.action == RegionSelection.SnipAction.RecordWithSound) {
             root.phase = RegionSelection.Phase.Post
-            root.selectionMode = RegionSelection.SelectionMode.RectCorners
         } else {
             root.dismiss();
         }
@@ -332,7 +325,19 @@ PanelWindow {
         }
     }
 
+    // The frozen background is copied from the live screen after this window maps. Anything drawn before
+    // that copy arrives ends up in it (the loupe did, at 0,0), so the UI waits for it.
+    property bool uiReady: frozenScreen.hasContent || frozenTimeout.expired
+    Timer { // never leave the selector invisible if the copy fails
+        id: frozenTimeout
+        property bool expired: false
+        interval: 500
+        running: root.visible
+        onTriggered: expired = true
+    }
+
     ScreencopyView { // For freezing
+        id: frozenScreen
         anchors.fill: parent
         live: false
         captureSource: root.screen
@@ -369,12 +374,14 @@ PanelWindow {
     MouseArea {
         id: mouseArea
         anchors.fill: parent
+        opacity: root.uiReady ? 1 : 0 // not `visible`: it must keep receiving the pointer
         // lok draws its own pixel-snapped crosshair while selecting
         cursorShape: (Appearance.lok && root.phase === RegionSelection.Phase.Select) ? Qt.BlankCursor : Qt.CrossCursor
         acceptedButtons: Appearance.lok ? (Qt.LeftButton | Qt.RightButton | Qt.MiddleButton) : (Qt.LeftButton | Qt.RightButton)
         hoverEnabled: true
 
         onEntered: {
+            if (mouseX === 0 && mouseY === 0) return; // no real position yet
             root.pointerX = mouseX;
             root.pointerY = mouseY;
             root.pointerInitialized = true;
@@ -407,19 +414,6 @@ PanelWindow {
                     root.setRegionToTargeted();
                 }
             }
-            // Circle dragging?
-            else if (root.selectionMode === RegionSelection.SelectionMode.Circle) {
-                const padding = Config.options.regionSelector.circle.padding + Config.options.regionSelector.circle.strokeWidth / 2;
-                const dragPoints = (root.points.length > 0) ? root.points : [{ x: root.pointerX, y: root.pointerY }];
-                const maxX = Math.max(...dragPoints.map(p => p.x));
-                const minX = Math.min(...dragPoints.map(p => p.x));
-                const maxY = Math.max(...dragPoints.map(p => p.y));
-                const minY = Math.min(...dragPoints.map(p => p.y));
-                root.regionX = minX - padding;
-                root.regionY = minY - padding;
-                root.regionWidth = maxX - minX + padding * 2;
-                root.regionHeight = maxY - minY + padding * 2;
-            }
             root.snip();
         }
         onPositionChanged: (mouse) => {
@@ -433,7 +427,6 @@ PanelWindow {
             root.draggingY = mouse.y;
             root.dragDiffX = mouse.x - root.dragStartX;
             root.dragDiffY = mouse.y - root.dragStartY;
-            root.points.push({ x: mouse.x, y: mouse.y });
         }
         onWheel: (wheel) => { // lok: loupe zoom
             const loupe = lokLoupe.item;
@@ -448,7 +441,6 @@ PanelWindow {
         Loader {
             z: 2
             anchors.fill: parent
-            active: root.selectionMode === RegionSelection.SelectionMode.RectCorners
             sourceComponent: RectCornersSelectionDetails {
                 regionX: root.regionX
                 regionY: root.regionY
@@ -462,23 +454,12 @@ PanelWindow {
             }
         }
 
-        Loader {
-            z: 2
-            anchors.fill: parent
-            active: root.selectionMode === RegionSelection.SelectionMode.Circle
-            sourceComponent: CircleSelectionDetails {
-                color: root.selectionBorderColor
-                overlayColor: root.overlayColor
-                points: root.points
-            }
-        }
-
         // lok: 1-device-px crosshair at the sampled pixel (replaces the system cursor while selecting).
         // Fixed black/white: it sits over arbitrary screen content.
         Item {
             id: customCrosshair
             z: 9998
-            visible: Appearance.lok && root.phase === RegionSelection.Phase.Select && (mouseArea.containsMouse || root.pointerInitialized)
+            visible: Appearance.lok && root.phase === RegionSelection.Phase.Select && mouseArea.containsMouse && root.pointerInitialized
             readonly property real px: 1.0 / root.monitorScale
             x: Math.floor(root.pointerX * root.monitorScale) / root.monitorScale
             y: Math.floor(root.pointerY * root.monitorScale) / root.monitorScale
@@ -494,7 +475,7 @@ PanelWindow {
             id: lokLoupe
             z: 9999
             active: Appearance.lok
-            visible: root.phase === RegionSelection.Phase.Select && !root.dragging
+            visible: root.phase === RegionSelection.Phase.Select && !root.dragging && mouseArea.containsMouse && root.pointerInitialized
             readonly property real offset: 15 // 20 device px at 1.333
             function snap(v) { return Math.round(v * root.monitorScale) / root.monitorScale; }
             x: snap((root.pointerX + offset + width > root.width)
@@ -527,7 +508,6 @@ PanelWindow {
             x: root.dragging ? root.regionX + root.regionWidth : mouseArea.mouseX
             y: root.dragging ? root.regionY + root.regionHeight : mouseArea.mouseY
             action: root.action
-            selectionMode: root.selectionMode
         }
 
         // Window regions
@@ -644,15 +624,6 @@ PanelWindow {
             }
             spacing: 6
 
-            OptionsToolbar {
-                Synchronizer on action {
-                    property alias source: root.action
-                }
-                Synchronizer on selectionMode {
-                    property alias source: root.selectionMode
-                }
-                onDismiss: root.dismiss();
-            }
             ToolbarPairedFab {
                 anchors.verticalCenter: parent.verticalCenter
                 iconText: "close"

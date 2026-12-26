@@ -37,6 +37,7 @@ Item {
 
     DashedBorder {
         id: selectionBorder
+        visible: root.regionWidth > 0 || root.regionHeight > 0 // else a dot at 0,0 before the first drag
         z: 9
         anchors {
             left: parent.left
