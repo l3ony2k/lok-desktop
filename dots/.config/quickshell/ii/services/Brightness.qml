@@ -102,7 +102,7 @@ Singleton {
         property real brightnessMultiplier: 1.0
         property real multipliedBrightness: Math.max(0, Math.min(1, brightness * (Config.options.light.antiFlashbang.enable ? brightnessMultiplier : 1)))
         property bool ready: false
-        property bool animateChanges: !monitor.isDdc
+        property bool animateChanges: !monitor.isDdc && monitor.ready
 
         onBrightnessChanged: {
             if (!monitor.ready) return;
@@ -118,6 +118,9 @@ Singleton {
             }
         }
         onMultipliedBrightnessChanged: {
+            // Value just read from the hardware: writing it back (animated from 0) dimmed the screen a bit
+            // more on every start and every monitor change.
+            if (!monitor.ready) return;
             if (monitor.animationEnabled) syncBrightness();
             else setTimer.restart();
         }
@@ -160,7 +163,7 @@ Singleton {
                 const rawValueRounded = Math.max(Math.floor(brightnessValue * monitor.rawMaxBrightness), 1);
                 setProc.exec(["ddcutil", "-b", busNum, "setvcp", "10", rawValueRounded]);
             } else {
-                const valuePercentNumber = Math.floor(brightnessValue * 100);
+                const valuePercentNumber = Math.round(brightnessValue * 100);
                 let valuePercent = `${valuePercentNumber}%`;
                 if (valuePercentNumber == 0) valuePercent = "1"; // Prevent fully black
                 setProc.exec(["brightnessctl", "--class", "backlight", "s", valuePercent, "--quiet"])
