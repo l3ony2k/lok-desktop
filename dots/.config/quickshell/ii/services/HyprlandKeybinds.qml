@@ -38,7 +38,7 @@ Singleton {
                     const parsed = JSON.parse(text)
                     const extraBinds = [
                         // fcitx5-vinput via keyd [capslock] -> f14/f15/f16 (XF86Launch5..7)
-                        { modmask: 2, key: "V", description: "Voice: Dictation (tap toggle / hold PTT)" },
+                        { modmask: 2, key: "V", description: "Voice: Dictation (tap or hold)" },
                         { modmask: 2, key: "M", description: "Voice: Command palette (/asr, /scene)" },
                         { modmask: 2, key: "C", description: "Voice: Voice command on selection" },
 
@@ -54,9 +54,9 @@ Singleton {
                         { modmask: 2, key: "W / R", description: "Navigation: Backspace / Delete" },
                         { modmask: 2, key: "BackSpace", description: "Navigation: Delete whole line" },
                         { modmask: 2, key: "Space", description: "Navigation: Enter (Ctrl+Space = IME)" },
-                        { modmask: 8, key: "← / → / ↑ / ↓", description: "Navigation: Home / End / PgUp / PgDn (Right Alt)" },
-                        { modmask: 8, key: "BackSpace", description: "Navigation: Delete (Right Alt)" },
-                        { modmask: 8, key: "Brightness", description: "Navigation: Keyboard backlight (Right Alt)" }
+                        { modmask: 0, key: "RAlt ← / → / ↑ / ↓", description: "Navigation: Home / End / PgUp / PgDn" },
+                        { modmask: 0, key: "RAlt BackSpace", description: "Navigation: Delete" },
+                        { modmask: 0, key: "RAlt Brightness", description: "Navigation: Keyboard backlight" }
                     ]
                     root.keybinds = parsed.concat(extraBinds)
                     var groups = []

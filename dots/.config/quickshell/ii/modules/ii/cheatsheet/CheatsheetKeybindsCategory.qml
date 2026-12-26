@@ -158,7 +158,7 @@ Column {
     }
 
     Column {
-        spacing: 4
+        spacing: root.shrink > 0 ? 2 : 4
         Repeater {
             id: repeater
             model: {
