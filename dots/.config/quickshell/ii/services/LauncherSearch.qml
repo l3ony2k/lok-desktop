@@ -1,5 +1,6 @@
 pragma Singleton
 
+import qs
 import qs.modules.common
 import qs.modules.common.models
 import qs.modules.common.functions
@@ -118,12 +119,36 @@ Singleton {
     property var allActions: searchActions.filter(a => !(a.action === "konachanwallpaper" && Config.options.policies.weeb === 0) && !(a.action === "accentcolor" && Appearance.lok)).concat(userActionScripts)
 
     property string mathResult: ""
-    property bool commandExists: false // the first word of the query is something that can be run
+    // Names of everything in PATH, read when search opens, so "is this a command?" is answered while typing
+    // (an asynchronous check let a quick Enter search the web instead of running the command).
+    property var commandNames: ({})
+    readonly property bool commandExists: {
+        const word = StringUtils.cleanPrefix(root.query, Config.options.search.prefix.shellCommand).trim().split(/\s+/)[0];
+        return word.includes("/") || Object.prototype.hasOwnProperty.call(root.commandNames, word);
+    }
+    Process {
+        id: commandNamesProc
+        running: true
+        command: ["bash", "-c", 'IFS=:; for d in $PATH; do [ -d "$d" ] && ls -1 "$d"; done | sort -u']
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const names = {};
+                for (const n of text.split("\n")) if (n) names[n] = true;
+                root.commandNames = names;
+            }
+        }
+    }
+    Connections {
+        target: GlobalStates
+        function onOverviewOpenChanged() {
+            if (GlobalStates.overviewOpen) commandNamesProc.running = true;
+        }
+    }
     // Without the "=" prefix, only calculate what looks like a calculation: qalc reads any word as a product of units.
     function looksLikeMath(q) {
         return q.startsWith(Config.options.search.prefix.math) || (/\d/.test(q) && /^[\d\s.(+-]|[+*/^%=]|\b(to|in)\b/.test(q));
     }
-    onQueryChanged: { root.mathResult = ""; root.commandExists = false; nonAppResultsTimer.restart(); } // never show the previous query's answer
+    onQueryChanged: { root.mathResult = ""; nonAppResultsTimer.restart(); } // never show the previous query's answer
     property bool clipboardWorkSafetyActive: {
         const enabled = Config.options.workSafety.enable.clipboard;
         const sensitiveNetwork = (StringUtils.stringListContainsSubstring(Network.networkName.toLowerCase(), Config.options.workSafety.triggerCondition.networkNameKeywords));
@@ -147,16 +172,7 @@ Singleton {
             }
             if (root.looksLikeMath(root.query)) mathProc.calculateExpression(expr);
             else mathProc.running = false;
-            commandProc.running = false;
-            commandProc.command = ["bash", "-c", 'command -v -- "$1" >/dev/null', "_",
-                StringUtils.cleanPrefix(root.query, Config.options.search.prefix.shellCommand).trim().split(/\s+/)[0]];
-            commandProc.running = true;
         }
-    }
-
-    Process {
-        id: commandProc
-        onExited: exitCode => { if (exitCode === 0) root.commandExists = true; }
     }
 
     Process {
@@ -325,7 +341,7 @@ Singleton {
                 if (cleanedCommand.startsWith(Config.options.search.prefix.shellCommand)) {
                     cleanedCommand = cleanedCommand.slice(Config.options.search.prefix.shellCommand.length);
                 }
-                Quickshell.execDetached(["bash", "-c", root.query.startsWith('sudo') ? `${Config.options.apps.terminal} fish -C '${cleanedCommand}'` : cleanedCommand]);
+                Quickshell.execDetached(["bash", "-c", root.query.startsWith('sudo') ? `${Config.options.apps.terminal} zsh -ic '${StringUtils.shellSingleQuoteEscape(cleanedCommand)}; exec zsh'` : cleanedCommand]);
             }
         });
         const webSearchResultObject = resultComp.createObject(null, {
