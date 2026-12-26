@@ -12,11 +12,13 @@ LazyLoader {
     property Item hoverTarget
     default property Item contentItem
     property real popupBackgroundMargin: 0
+    property int keyboardFocus: WlrKeyboardFocus.None
 
     active: hoverTarget && hoverTarget.containsMouse
 
     component: PanelWindow {
         id: popupWindow
+        screen: root.hoverTarget?.QsWindow?.window?.screen ?? null // the bar's own screen
         color: "transparent"
 
         anchors.left: !Config.options.bar.vertical || (Config.options.bar.vertical && !Config.options.bar.bottom)
@@ -67,6 +69,7 @@ LazyLoader {
         }
         WlrLayershell.namespace: "quickshell:popup"
         WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: root.keyboardFocus
 
         StyledRectangularShadow {
             target: popupBackground
