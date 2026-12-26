@@ -9,6 +9,8 @@
 #     so the machine stays reachable (SSH/Tailscale).
 # Otherwise (battery, coffee off) logind suspends-then-hibernates; nothing to do here.
 # Another monitor in use (docked) -> logind ignores the lid; only the laptop panel goes dark (2026-12-27).
+# Hyprland relights every screen on the next mouse move or key (misc:*_enables_dpms), the closed panel
+# too; disabling the panel instead would move its windows, so that is accepted.
 # Lid opened -> panel on (harmless when it is already on).
 
 coffee_on() {
