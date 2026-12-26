@@ -18,6 +18,9 @@ set -u
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/lok-shell"
 STATE="$STATE_DIR/current"
 II_CONFIG="$HOME/.config/illogical-impulse/config.json"
+# jemalloc settings for ii (2026-12-26): fewer arenas, free pages returned after 1 s. Measured 348 -> 214 MB
+# fresh, 459 -> 301 MB after opening every panel, same CPU. Programs launched from ii inherit it.
+II_ENV="env MALLOC_CONF=narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true" # same line in ii-restart
 export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
 export HYPRLAND_INSTANCE_SIGNATURE=${HYPRLAND_INSTANCE_SIGNATURE:-$(ls -t "$XDG_RUNTIME_DIR/hypr" 2>/dev/null | head -1)}
 export WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-wayland-1}
@@ -87,7 +90,7 @@ start() { # $1 = shell, started inside Hyprland
         hypr_exec noctalia
         if wait_noctalia_ipc; then sync_noctalia; else say "Noctalia did not answer on IPC"; return 1; fi
     else
-        hypr_exec 'qs -c ii'
+        hypr_exec "$II_ENV qs -c ii"
         sleep 1
         ii_running || { say "ii did not start (see ii-restart --check)"; return 1; }
     fi
@@ -122,7 +125,7 @@ case "${1:-status}" in
             ( wait_noctalia_ipc && sync_noctalia ) &
             exec noctalia
         fi
-        exec qs -c "${qsConfig:-ii}"
+        exec $II_ENV qs -c "${qsConfig:-ii}"
         ;;
     sync) noctalia_running && sync_noctalia ;;
     -h|--help|help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//' ;;
