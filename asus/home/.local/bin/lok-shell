@@ -99,10 +99,17 @@ start() { # $1 = shell, started inside Hyprland
 switch_to() {
     local to=$1
     case "$to" in ii|noctalia) ;; *) echo "unknown shell: $to" >&2; exit 2 ;; esac
+    local from; from=$(current)
     save "$to"
     if [ "$to" = noctalia ]; then stop_ii; else stop_noctalia; fi
     if running "$to"; then echo "$to (already running)"; return 0; fi
-    start "$to" && echo "$to"
+    if start "$to"; then echo "$to"; return 0; fi
+    # Never leave the desktop without a shell: go back to the one that worked.
+    [ "$from" = "$to" ] && return 1
+    if [ "$to" = noctalia ]; then stop_noctalia; else stop_ii; fi
+    save "$from"
+    start "$from" && say "$to did not start, back to $from"
+    return 1
 }
 
 case "${1:-status}" in
