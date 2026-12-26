@@ -15,7 +15,14 @@ import qs.modules.common
 Singleton {
     id: root
     property string sort: "mem" // mem | cpu
-    property int count: 5
+    readonly property int cardCount: 5
+    readonly property int detailCount: 15 // while the processes detail page is open
+    property int count: cardCount
+    function setCount(n) {
+        if (n === root.count) return;
+        root.count = n;
+        if (n > root.info.top.length) root.refresh();
+    }
     property var info: ({ top: [], restCount: 0, restMem: 0 })
     readonly property bool active: GlobalStates.sidebarLeftOpen
     property bool pending: false

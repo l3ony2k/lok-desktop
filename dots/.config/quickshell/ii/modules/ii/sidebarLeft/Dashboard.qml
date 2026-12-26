@@ -32,6 +32,7 @@ Item {
 
     onActiveFocusChanged: if (activeFocus) scratchArea.focusEnd()
     onLiveChanged: if (!live) detail = ""
+    onDetailChanged: TopApps.setCount(detail === "proc" ? TopApps.detailCount : TopApps.cardCount)
     // Esc leaves a detail page first; otherwise it falls through and closes the sidebar
     Keys.onEscapePressed: event => {
         if (root.detail !== "") { root.detail = ""; event.accepted = true; }
@@ -306,8 +307,31 @@ Item {
     }
 
     // ---------- processes ----------
-    component ProcessesCard: Rectangle {
+    component ProcessesCard: Rectangle { // read-only top 5; click for the detail page, which has the actions
+        Layout.fillWidth: true
+        implicitHeight: procList.implicitHeight + root.pad * 2
+        color: procMouse.containsMouse ? Appearance.colors.colLayer2Hover : Appearance.colors.colLayer2
+        LokFrame { color: Appearance.colors.colLokDivider }
+        MouseArea { // under the list, so the sort headers keep their own clicks
+            id: procMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.detail = "proc"
+        }
+        ProcList {
+            id: procList
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: root.pad }
+        }
+    }
+
+    component ProcList: ColumnLayout {
         id: procCard
+        property bool detailed: false // detail page: more rows, with the End/Kill menu
+        readonly property int rowCount: detailed ? TopApps.detailCount : TopApps.cardCount
+        readonly property var shown: Array.from(info.top).slice(0, rowCount)
+        readonly property var hiddenApps: Array.from(info.top).slice(rowCount)
+        spacing: 2
         readonly property string sort: TopApps.sort
         readonly property var info: TopApps.info
         function setSort(k) { TopApps.setSort(k); }
@@ -325,11 +349,6 @@ Item {
             "wireplumber", "dbus-daemon", "dbus-broker", "greetd", "NetworkManager", "sddm", "kwin_wayland", "plasmashell"]
         function canEnd(app) { return app.mine && !protectedNames.includes(app.name); }
         Timer { id: confirmTimeout; interval: 3000; onTriggered: procCard.confirmFor = "" }
-        Layout.fillWidth: true
-        implicitHeight: procColumn.implicitHeight + root.pad * 2
-        color: Appearance.colors.colLayer2
-        LokFrame { color: Appearance.colors.colLokDivider }
-
         Process { id: killProc }
         function endApp(app, signal) {
             if (!canEnd(app)) return;
@@ -341,79 +360,75 @@ Item {
             procCard.menuFor = "";
         }
 
-        ColumnLayout {
-            id: procColumn
-            anchors { left: parent.left; right: parent.right; top: parent.top; margins: root.pad }
-            spacing: 2
-            RowLayout {
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.bottomMargin: 4
+            spacing: root.gap
+            MaterialSymbol { visible: !procCard.detailed; text: "list"; iconSize: Appearance.font.pixelSize.normal; color: Appearance.colors.colSubtext }
+            StyledText { Layout.fillWidth: true; text: procCard.detailed ? Translation.tr("Name") : Translation.tr("Top processes"); color: Appearance.colors.colSubtext; font.pixelSize: Appearance.font.pixelSize.smallie }
+            SortHeader { label: Translation.tr("Memory"); key: "mem"; current: procCard.sort; onPicked: k => procCard.setSort(k); Layout.preferredWidth: procCard.memCol }
+            SortHeader { label: "% CPU"; key: "cpu"; current: procCard.sort; onPicked: k => procCard.setSort(k); Layout.preferredWidth: procCard.cpuCol }
+            Item { visible: procCard.detailed; Layout.preferredWidth: 24 }
+        }
+        Repeater {
+            // always rowCount rows: the first sample lands after the sidebar has opened, and rows
+            // appearing then pushed every card above up
+            model: {
+                const rows = Array.from(procCard.shown);
+                while (rows.length < procCard.rowCount) rows.push({ name: "", mem: 0, cpu: 0, pids: [], mine: false, placeholder: true });
+                return rows;
+            }
+            ColumnLayout {
+                id: procRow
+                required property var modelData
+                readonly property bool placeholder: modelData.placeholder ?? false
+                opacity: placeholder ? 0 : 1
+                enabled: !placeholder
                 Layout.fillWidth: true
-                Layout.bottomMargin: 4
-                spacing: root.gap
-                MaterialSymbol { text: "list"; iconSize: Appearance.font.pixelSize.normal; color: Appearance.colors.colSubtext }
-                StyledText { Layout.fillWidth: true; text: Translation.tr("Top processes"); color: Appearance.colors.colSubtext; font.pixelSize: Appearance.font.pixelSize.smallie }
-                SortHeader { label: Translation.tr("Memory"); key: "mem"; current: procCard.sort; onPicked: k => procCard.setSort(k); Layout.preferredWidth: procCard.memCol }
-                SortHeader { label: "% CPU"; key: "cpu"; current: procCard.sort; onPicked: k => procCard.setSort(k); Layout.preferredWidth: procCard.cpuCol }
-                Item { Layout.preferredWidth: 24 }
-            }
-            Repeater {
-                // always TopApps.count rows: the first sample lands after the sidebar has opened, and rows
-                // appearing then pushed every card above up
-                model: {
-                    const rows = Array.from(procCard.info.top);
-                    while (rows.length < TopApps.count) rows.push({ name: "", mem: 0, cpu: 0, pids: [], mine: false, placeholder: true });
-                    return rows;
-                }
-                ColumnLayout {
-                    id: procRow
-                    required property var modelData
-                    readonly property bool placeholder: modelData.placeholder ?? false
-                    opacity: placeholder ? 0 : 1
-                    enabled: !placeholder
+                spacing: 2
+                RowLayout {
                     Layout.fillWidth: true
-                    spacing: 2
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 24
-                        spacing: root.gap
-                        StyledText { Layout.fillWidth: true; text: procRow.modelData.name; elide: Text.ElideRight; font.pixelSize: Appearance.font.pixelSize.smallie }
-                        StyledText { Layout.preferredWidth: procCard.memCol; horizontalAlignment: Text.AlignRight; text: MachineStats.formatBytes(procRow.modelData.mem, 2); font.pixelSize: Appearance.font.pixelSize.smallie }
-                        StyledText {
-                            Layout.preferredWidth: procCard.cpuCol; horizontalAlignment: Text.AlignRight
-                            text: procRow.modelData.cpu.toFixed(1)
-                            color: procRow.modelData.cpu >= 90 ? Appearance.colors.colError : Appearance.colors.colOnLayer2
-                            font.pixelSize: Appearance.font.pixelSize.smallie
-                        }
-                        RippleButton {
-                            Layout.preferredWidth: 24; Layout.preferredHeight: 24
-                            toggled: procCard.menuFor === procRow.modelData.name
-                            colBackground: "transparent"
-                            onClicked: procCard.menuFor = toggled ? "" : procRow.modelData.name
-                            contentItem: MaterialSymbol { anchors.centerIn: parent; text: "more_vert"; iconSize: Appearance.font.pixelSize.normal; color: Appearance.colors.colSubtext }
-                        }
+                    Layout.preferredHeight: 24
+                    spacing: root.gap
+                    StyledText { Layout.fillWidth: true; text: procRow.modelData.name; elide: Text.ElideRight; font.pixelSize: Appearance.font.pixelSize.smallie }
+                    StyledText { Layout.preferredWidth: procCard.memCol; horizontalAlignment: Text.AlignRight; text: MachineStats.formatBytes(procRow.modelData.mem, 2); font.pixelSize: Appearance.font.pixelSize.smallie }
+                    StyledText {
+                        Layout.preferredWidth: procCard.cpuCol; horizontalAlignment: Text.AlignRight
+                        text: procRow.modelData.cpu.toFixed(1)
+                        color: procRow.modelData.cpu >= 90 ? Appearance.colors.colError : Appearance.colors.colOnLayer2
+                        font.pixelSize: Appearance.font.pixelSize.smallie
                     }
-                    RowLayout { // actions for this app
-                        visible: !procRow.placeholder && procCard.menuFor === procRow.modelData.name
-                        Layout.fillWidth: true
-                        Layout.bottomMargin: 4
-                        spacing: 4
-                        StyledText {
-                            Layout.fillWidth: true
-                            text: !procRow.modelData.mine ? Translation.tr("not yours: can't end")
-                                : procCard.protectedNames.includes(procRow.modelData.name) ? Translation.tr("protected")
-                                : procCard.confirmFor.startsWith(procRow.modelData.name + ":") ? Translation.tr("click again to confirm")
-                                : Translation.tr("%1 process(es)").arg(procRow.modelData.pids.length)
-                            color: Appearance.colors.colSubtext
-                            font.pixelSize: Appearance.font.pixelSize.smaller
-                        }
-                        SmallButton { label: procCard.confirmFor === procRow.modelData.name + ":TERM" ? Translation.tr("Confirm") : Translation.tr("End"); enabled: procCard.canEnd(procRow.modelData); onClicked: procCard.endApp(procRow.modelData, "TERM") }
-                        SmallButton { label: procCard.confirmFor === procRow.modelData.name + ":KILL" ? Translation.tr("Confirm") : Translation.tr("Kill"); enabled: procCard.canEnd(procRow.modelData); alert: true; onClicked: procCard.endApp(procRow.modelData, "KILL") }
+                    RippleButton {
+                        visible: procCard.detailed
+                        Layout.preferredWidth: 24; Layout.preferredHeight: 24
+                        toggled: procCard.menuFor === procRow.modelData.name
+                        colBackground: "transparent"
+                        onClicked: procCard.menuFor = toggled ? "" : procRow.modelData.name
+                        contentItem: MaterialSymbol { anchors.centerIn: parent; text: "more_vert"; iconSize: Appearance.font.pixelSize.normal; color: Appearance.colors.colSubtext }
                     }
                 }
+                RowLayout { // actions for this app
+                    visible: !procRow.placeholder && procCard.menuFor === procRow.modelData.name
+                    Layout.fillWidth: true
+                    Layout.bottomMargin: 4
+                    spacing: 4
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: !procRow.modelData.mine ? Translation.tr("not yours: can't end")
+                            : procCard.protectedNames.includes(procRow.modelData.name) ? Translation.tr("protected")
+                            : procCard.confirmFor.startsWith(procRow.modelData.name + ":") ? Translation.tr("click again to confirm")
+                            : Translation.tr("%1 process(es)").arg(procRow.modelData.pids.length)
+                        color: Appearance.colors.colSubtext
+                        font.pixelSize: Appearance.font.pixelSize.smaller
+                    }
+                    SmallButton { label: procCard.confirmFor === procRow.modelData.name + ":TERM" ? Translation.tr("Confirm") : Translation.tr("End"); enabled: procCard.canEnd(procRow.modelData); onClicked: procCard.endApp(procRow.modelData, "TERM") }
+                    SmallButton { label: procCard.confirmFor === procRow.modelData.name + ":KILL" ? Translation.tr("Confirm") : Translation.tr("Kill"); enabled: procCard.canEnd(procRow.modelData); alert: true; onClicked: procCard.endApp(procRow.modelData, "KILL") }
+                }
             }
-            CardFooter {
-                Layout.topMargin: 4
-                text: procCard.info.top.length === 0 ? " " : Translation.tr("%1 other processes using %2").arg(procCard.info.restCount).arg(MachineStats.formatBytes(procCard.info.restMem, 0))
-            }
+        }
+        CardFooter {
+            Layout.topMargin: 4
+            text: procCard.info.top.length === 0 ? " " : Translation.tr("%1 other processes using %2").arg(procCard.info.restCount + procCard.hiddenApps.reduce((n, a) => n + a.pids.length, 0)).arg(MachineStats.formatBytes(procCard.info.restMem + procCard.hiddenApps.reduce((n, a) => n + a.mem, 0), 0))
         }
     }
 
@@ -632,7 +647,7 @@ Item {
         }
 
         StyledText { id: freqProbe; visible: false; text: "10.0 GHz"; font.pixelSize: Appearance.font.pixelSize.smaller }
-        readonly property var titles: ({ cpu: "CPU", gpu: "GPU", mem: "MEM", disk: Translation.tr("Disk"), net: Translation.tr("Network"), fan: Translation.tr("Fan"), battery: Translation.tr("Battery") })
+        readonly property var titles: ({ proc: Translation.tr("Top processes"), cpu: "CPU", gpu: "GPU", mem: "MEM", disk: Translation.tr("Disk"), net: Translation.tr("Network"), fan: Translation.tr("Fan"), battery: Translation.tr("Battery") })
         function peakOf(list, floor) { return Math.max(floor, ...Array.prototype.slice.call(list)); }
         function norm(list, peak) { return Array.prototype.slice.call(list).map(v => v / peak); }
 
@@ -652,6 +667,13 @@ Item {
                     width: detailFlick.width
                     spacing: root.gap * 1.5
 
+                    // Processes
+                    Loader {
+                        Layout.fillWidth: true
+                        visible: active
+                        active: dv.kind === "proc"
+                        sourceComponent: ProcList { detailed: true }
+                    }
                     // CPU
                     DetailGraph { visible: dv.kind === "cpu"; label: Translation.tr("Usage"); value: `${Math.round(ResourceUsage.cpuUsage * 100)}%`; values: ResourceUsage.cpuUsageHistory }
                     DetailGraph { visible: dv.kind === "cpu"; label: Translation.tr("Package temperature"); value: `${Math.round(MachineStats.cpuTemp)}°C`; values: MachineStats.cpuTempHistory }
