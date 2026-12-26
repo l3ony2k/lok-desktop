@@ -101,12 +101,6 @@ Singleton {
             }
         },
         {
-            action: "todo",
-            execute: args => {
-                Todo.addTask(args);
-            }
-        },
-        {
             action: "wallpaper",
             execute: () => {
                 Hyprland.dispatch(`hl.dsp.global("quickshell:wallpaperSelectorToggle")`)
@@ -121,7 +115,7 @@ Singleton {
     ]
 
     // Combined built-in and user actions
-    property var allActions: searchActions.filter(a => a.action !== "todo" || Config.options.sidebar.todo.enable).concat(userActionScripts)
+    property var allActions: searchActions.filter(a => !(a.action === "konachanwallpaper" && Config.options.policies.weeb === 0) && !(a.action === "accentcolor" && Appearance.lok)).concat(userActionScripts)
 
     property string mathResult: ""
     property bool clipboardWorkSafetyActive: {

@@ -68,10 +68,6 @@ Singleton {
             }
 
             property JsonObject sidebar: JsonObject {
-                property JsonObject bottomGroup: JsonObject {
-                    property bool collapsed: false
-                    property int tab: 0
-                }
             }
 
             property JsonObject booru: JsonObject {
@@ -145,20 +141,6 @@ Singleton {
                     property real y: 42
                     property real width: 460
                     property real height: 330
-                }
-            }
-
-            property JsonObject timer: JsonObject {
-                property JsonObject pomodoro: JsonObject {
-                    property bool running: false
-                    property int start: 0
-                    property bool isBreak: false
-                    property int cycle: 0
-                }
-                property JsonObject stopwatch: JsonObject {
-                    property bool running: false
-                    property int start: 0
-                    property list<var> laps: []
                 }
             }
         }

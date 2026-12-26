@@ -422,7 +422,7 @@ Singleton {
 
             property JsonObject notifications: JsonObject {
                 property int timeout: 7000
-                property JsonObject monitor: JsonObject {
+                property JsonObject forceMonitor: JsonObject {
                     property bool enable: false
                     property string name: "" // Name of the monitor to show notifications on, like "eDP-1". Find out with 'hyprctl monitors' command
                 }
@@ -524,9 +524,6 @@ Singleton {
 
             property JsonObject sidebar: JsonObject {
                 property bool keepRightSidebarLoaded: true
-                property JsonObject todo: JsonObject {
-                    property bool enable: true // false: no To Do tab, clock-popup row, task count or launcher action
-                }
                 property JsonObject dashboard: JsonObject { // lok: scratchpad + machine monitor tab
                     property bool enable: false
                 }
@@ -590,7 +587,6 @@ Singleton {
 
             property JsonObject sounds: JsonObject {
                 property bool battery: false
-                property bool pomodoro: false
                 property string theme: "freedesktop"
             }
 
@@ -600,12 +596,6 @@ Singleton {
                 property string shortDateFormat: "dd/MM"
                 property string dateWithYearFormat: "dd/MM/yyyy"
                 property string dateFormat: "ddd, dd/MM"
-                property JsonObject pomodoro: JsonObject {
-                    property int breakTime: 300
-                    property int cyclesBeforeLongBreak: 4
-                    property int focus: 1500
-                    property int longBreak: 900
-                }
                 property bool secondPrecision: false
             }
 
