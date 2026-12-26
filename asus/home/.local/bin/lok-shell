@@ -18,9 +18,9 @@ set -u
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/lok-shell"
 STATE="$STATE_DIR/current"
 II_CONFIG="$HOME/.config/illogical-impulse/config.json"
-# jemalloc settings for ii (2026-12-26): fewer arenas, free pages returned after 1 s. Measured 348 -> 214 MB
+# jemalloc settings for ii (2026-12-26): no huge pages (2026-12-27, they pile up over hours), fewer arenas, free pages returned after 1 s. Measured 348 -> 214 MB
 # fresh, 459 -> 301 MB after opening every panel, same CPU. Programs launched from ii inherit it.
-II_ENV="env MALLOC_CONF=narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true" # same line in ii-restart
+II_ENV="env MALLOC_CONF=thp:never,metadata_thp:disabled,narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true" # same line in ii-restart
 export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
 export HYPRLAND_INSTANCE_SIGNATURE=${HYPRLAND_INSTANCE_SIGNATURE:-$(ls -t "$XDG_RUNTIME_DIR/hypr" 2>/dev/null | head -1)}
 export WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-wayland-1}

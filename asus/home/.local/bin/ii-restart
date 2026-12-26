@@ -21,9 +21,9 @@
 #   ii-restart --baseline record today's "own component not found" hits as accepted
 set -u
 CFG=${II_CONFIG:-ii}
-# jemalloc settings for ii (2026-12-26): fewer arenas, free pages returned after 1 s. Measured 348 -> 214 MB
+# jemalloc settings for ii (2026-12-26): no huge pages (2026-12-27, they pile up over hours), fewer arenas, free pages returned after 1 s. Measured 348 -> 214 MB
 # fresh, 459 -> 301 MB after opening every panel, same CPU. Programs launched from ii inherit it.
-II_ENV="env MALLOC_CONF=narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true" # same line in lok-shell
+II_ENV="env MALLOC_CONF=thp:never,metadata_thp:disabled,narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0,background_thread:true" # same line in lok-shell
 DIR="$HOME/.config/quickshell/$CFG"
 STAMP="$HOME/.cache/ii-restart.stamp"
 LINT=/usr/lib/qt6/bin/qmllint
