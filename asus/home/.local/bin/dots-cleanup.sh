@@ -128,25 +128,17 @@ step "Notification daemon"
 ok "skipped: quickshell already owns org.freedesktop.Notifications"
 
 ##############################################################################
-# 4. Scoped passwordless sudo for package management
+# 4. sudo credential cache
 #
-# Only pacman/paru/yay are passwordless. Everything else still prompts.
-# This is deliberately NOT a blanket NOPASSWD: ALL.
+# One `sudo -v` covers every terminal for 15 minutes.
 ##############################################################################
 step "Configuring sudo"
 
 SUDOERS_PKG=/etc/sudoers.d/10-pkg-nopasswd
 SUDOERS_TIMEOUT=/etc/sudoers.d/20-timestamp-timeout
 
-# Scoped NOPASSWD for package tools only.
-cat >"$SUDOERS_PKG" <<'EOF'
-# Managed by dots-cleanup.sh
-# Allow passwordless package management only. Any other sudo use still prompts.
-Cmnd_Alias PKG_TOOLS = /usr/bin/pacman, /usr/bin/paru, /usr/bin/yay
-leon ALL=(root) NOPASSWD: PKG_TOOLS
-EOF
-chmod 0440 "$SUDOERS_PKG"
-chown root:root "$SUDOERS_PKG"
+# Package tools need the password or fingerprint like everything else (since 2026-12-26).
+rm -f "$SUDOERS_PKG"
 
 # Session-wide sudo credential cache: 15 minutes instead of the default 5.
 # timestamp_type=global shares one cache across all terminals owned by the
@@ -161,7 +153,7 @@ chown root:root "$SUDOERS_TIMEOUT"
 
 # Validate the whole sudoers tree; roll back our files if anything is wrong.
 if ! visudo -c -q >/dev/null 2>&1; then
-  rm -f "$SUDOERS_PKG" "$SUDOERS_TIMEOUT"
+  rm -f "$SUDOERS_TIMEOUT"
   die "sudoers validation failed; removed our files to avoid locking you out"
 fi
 ok "sudoers files validated"
@@ -229,8 +221,7 @@ Summary
   removed    network-manager-applet, nm-connection-editor, libnma,
              paru-bin, paru-bin-debug, xarchiver
   installed  ${MISSING_BUILD_DEPS[*]:-<none needed>} (as build deps)
-  sudo       passwordless for pacman/paru/yay only
-             credential timeout 15 min, per terminal
+  sudo       credential timeout 15 min, shared by all terminals
   yay        sudoloop enabled
 
 Notes

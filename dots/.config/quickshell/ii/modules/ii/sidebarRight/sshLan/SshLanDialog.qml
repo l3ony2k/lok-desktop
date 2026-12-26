@@ -60,18 +60,10 @@ WindowDialog {
 
             StyledText {
                 Layout.fillWidth: true
-                color: SshLan.rootLogin === "yes" && SshLan.rootPassword === "locked"
-                    ? Appearance.colors.colError
-                    : Appearance.colors.colOnSurfaceVariant
+                color: Appearance.colors.colOnSurfaceVariant
                 font.pixelSize: Appearance.font.pixelSize.smaller
                 wrapMode: Text.Wrap
-                text: {
-                    if (SshLan.rootLogin !== "yes")
-                        return Translation.tr("Root password login: off (enabled with the toggle above)");
-                    if (SshLan.rootPassword === "locked")
-                        return Translation.tr("Root password login: on, but root has no password — run sudo passwd root");
-                    return Translation.tr("Root password login: on, allowed from the range above");
-                }
+                text: Translation.tr("Sign-in: SSH keys only, passwords are off")
             }
         }
     }

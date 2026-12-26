@@ -20,8 +20,8 @@ readonly PORT=22
 readonly TAG=ssh-lan-toggle
 readonly UFW=/usr/bin/ufw
 readonly DEFAULT_RANGE=192.168.0.0/16
-# Root password login exists only while LAN access is on. `prohibit-password`
-# is OpenSSH's default, so without this drop-in `ssh root@…` is key-only.
+# SSH is key-only (sshd_config.d/10-key-only.conf). Older versions of this helper wrote
+# this drop-in to allow root password login; on/off only remove a leftover copy.
 readonly ROOT_LOGIN_CONF=/etc/ssh/sshd_config.d/50-ssh-lan-root-login.conf
 readonly SHADOW=/etc/shadow
 
@@ -100,21 +100,6 @@ reload_sshd() {
         || true
 }
 
-enable_root_login() {
-    mkdir -p /etc/ssh/sshd_config.d
-    cat > "$ROOT_LOGIN_CONF" <<'EOF'
-# Written by ssh-lan-toggle while LAN SSH access is enabled.
-# Removed again when the toggle is switched off.
-PermitRootLogin yes
-EOF
-    chmod 0644 "$ROOT_LOGIN_CONF"
-    if ! sshd -t 2>/dev/null; then
-        rm -f "$ROOT_LOGIN_CONF"
-        die "sshd rejected the root-login drop-in; rolled back"
-    fi
-    reload_sshd
-}
-
 disable_root_login() {
     local removed=0
     if [[ -f $ROOT_LOGIN_CONF ]]; then
@@ -160,7 +145,7 @@ cmd_on() {
     systemctl enable --now sshd.service >/dev/null 2>&1 || true
     "$UFW" allow from "$range" to any port "$PORT" proto tcp comment "$TAG" >/dev/null \
         || die "ufw could not add the rule (is ufw installed and enabled?)"
-    enable_root_login
+    disable_root_login
     cmd_status
 }
 
