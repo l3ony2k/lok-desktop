@@ -118,6 +118,12 @@ Singleton {
     property var allActions: searchActions.filter(a => !(a.action === "konachanwallpaper" && Config.options.policies.weeb === 0) && !(a.action === "accentcolor" && Appearance.lok)).concat(userActionScripts)
 
     property string mathResult: ""
+    property bool commandExists: false // the first word of the query is something that can be run
+    // Without the "=" prefix, only calculate what looks like a calculation: qalc reads any word as a product of units.
+    function looksLikeMath(q) {
+        return q.startsWith(Config.options.search.prefix.math) || (/\d/.test(q) && /^[\d\s.(+-]|[+*/^%=]|\b(to|in)\b/.test(q));
+    }
+    onQueryChanged: { root.mathResult = ""; root.commandExists = false; nonAppResultsTimer.restart(); } // never show the previous query's answer
     property bool clipboardWorkSafetyActive: {
         const enabled = Config.options.workSafety.enable.clipboard;
         const sensitiveNetwork = (StringUtils.stringListContainsSubstring(Network.networkName.toLowerCase(), Config.options.workSafety.triggerCondition.networkNameKeywords));
@@ -139,8 +145,18 @@ Singleton {
             if (expr.startsWith(Config.options.search.prefix.math)) {
                 expr = expr.slice(Config.options.search.prefix.math.length);
             }
-            mathProc.calculateExpression(expr);
+            if (root.looksLikeMath(root.query)) mathProc.calculateExpression(expr);
+            else mathProc.running = false;
+            commandProc.running = false;
+            commandProc.command = ["bash", "-c", 'command -v -- "$1" >/dev/null', "_",
+                StringUtils.cleanPrefix(root.query, Config.options.search.prefix.shellCommand).trim().split(/\s+/)[0]];
+            commandProc.running = true;
         }
+    }
+
+    Process {
+        id: commandProc
+        onExited: exitCode => { if (exitCode === 0) root.commandExists = true; }
     }
 
     Process {
@@ -284,7 +300,6 @@ Singleton {
         }
 
         ////////////////// Init ///////////////////
-        nonAppResultsTimer.restart();
         const mathResultObject = resultComp.createObject(null, {
             name: root.mathResult,
             verb: Translation.tr("Copy"),
@@ -351,8 +366,9 @@ Singleton {
         const startsWithMathPrefix = root.query.startsWith(Config.options.search.prefix.math);
         const startsWithShellCommandPrefix = root.query.startsWith(Config.options.search.prefix.shellCommand);
         const startsWithWebSearchPrefix = root.query.startsWith(Config.options.search.prefix.webSearch);
+        const showMath = root.mathResult !== "" && root.looksLikeMath(root.query);
         if (startsWithNumber || startsWithMathPrefix) {
-            result.push(mathResultObject);
+            if (showMath) result.push(mathResultObject);
         } else if (startsWithShellCommandPrefix) {
             result.push(commandResultObject);
         } else if (startsWithWebSearchPrefix) {
@@ -367,12 +383,15 @@ Singleton {
 
         /// Math result, command, web search ///
         if (Config.options.search.prefix.showDefaultActionsWithoutPrefix) {
-            if (!startsWithShellCommandPrefix)
-                result.push(commandResultObject);
-            if (!startsWithNumber && !startsWithMathPrefix)
+            if (showMath && !startsWithNumber && !startsWithMathPrefix)
                 result.push(mathResultObject);
+            // Enter on a word that is neither an app nor a command searches the web instead of running it
+            if (!startsWithShellCommandPrefix && root.commandExists)
+                result.push(commandResultObject);
             if (!startsWithWebSearchPrefix)
                 result.push(webSearchResultObject);
+            if (!startsWithShellCommandPrefix && !root.commandExists)
+                result.push(commandResultObject);
         }
 
         return result;

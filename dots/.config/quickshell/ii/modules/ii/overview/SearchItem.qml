@@ -288,6 +288,7 @@ RippleButton {
                     required property var modelData
                     property var iconType: modelData.iconType
                     property string iconName: modelData.iconName ?? ""
+                    readonly property bool hasThemeIcon: iconType === LauncherSearchResult.IconType.System && iconName !== "" && Quickshell.iconPath(iconName, true).length > 0 // else a symbol, never the magenta squares
                     implicitHeight: 34
                     implicitWidth: 34
 
@@ -299,17 +300,17 @@ RippleButton {
                         anchors.centerIn: parent
                         Loader {
                             anchors.centerIn: parent
-                            active: actionButton.iconType === LauncherSearchResult.IconType.Material || actionButton.iconName === ""
+                            active: !actionButton.hasThemeIcon
                             sourceComponent: MaterialSymbol {
                                 // Desktop actions rarely ship an icon; pick one from the action name instead of one generic glyph for all
-                                text: actionButton.iconName || root.iconForAction(actionButton.modelData.name)
+                                text: (actionButton.iconType === LauncherSearchResult.IconType.Material && actionButton.iconName) || root.iconForAction(actionButton.modelData.name)
                                 font.pixelSize: Appearance.font.pixelSize.hugeass
                                 color: root.colForeground
                             }
                         }
                         Loader {
                             anchors.centerIn: parent
-                            active: actionButton.iconType === LauncherSearchResult.IconType.System && actionButton.iconName !== ""
+                            active: actionButton.hasThemeIcon
                             sourceComponent: IconImage {
                                 source: Quickshell.iconPath(actionButton.iconName)
                                 implicitSize: 20

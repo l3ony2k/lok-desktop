@@ -95,10 +95,19 @@ Singleton {
                 .sort((a, b) => b.score - a.score)
                 .map(item => item.entry)
         }
-        return Fuzzy.go(search, preppedLauncherNames, {
+        const byName = Fuzzy.go(search, preppedLauncherNames, {
             all: true,
             key: "name"
         }).map(r => r.obj.entry);
+        const q = search.trim().toLowerCase();
+        if (q.length < 2) return byName;
+        // Order: a word of the name starts with the query, then what the app is ("terminal", "files",
+        // "browser": generic name and keywords, most used first), then the looser fuzzy matches.
+        const startsWord = text => (" " + (text ?? "").toLowerCase().replace(/[-_.;,/()]/g, " ")).includes(" " + q);
+        const strong = byName.filter(e => startsWord(e.name));
+        const byKind = launcherList.filter(e => !strong.includes(e) && (startsWord(e.genericName) || (e.keywords ?? []).some(k => startsWord(k))))
+            .sort((a, b) => LauncherFrequency.score(b.id) - LauncherFrequency.score(a.id));
+        return [...strong, ...byKind, ...byName.filter(e => !strong.includes(e) && !byKind.includes(e))];
     }
     function iconExists(iconName) {
         if (!iconName || iconName.length == 0) return false;
