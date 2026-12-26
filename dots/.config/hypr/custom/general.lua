@@ -2,7 +2,7 @@
 -- output rule below wins over the base `scale = 1.25` rule.
 --
 -- Panel: BOE NE140QDM-NX5, 2560x1600 @ 120Hz, 300x190mm (~13.98", 215.9 PPI)
--- Scale 1.3333 (4/3) -> 1920x1200 logical -> 161.9 effective PPI.
+-- Scale 1.6 -> 1600x1000 logical -> 134.9 effective PPI.
 --
 -- Hyprland snaps scale to rungs that yield an integer logical resolution, so
 -- only these are actually valid on this panel:
@@ -109,7 +109,7 @@ hl.monitor({
     output = "eDP-1",
     mode = "2560x1600@120",
     position = "0x0",
-    scale = 1.3333334,
+    scale = 1.6,
     bitdepth = 10,
     -- Panel EDID is ~Display P3 (139% sRGB area, D65 white). Hyprland's
     -- default `cm = srgb` sends sRGB values straight to the wide-gamut panel,
