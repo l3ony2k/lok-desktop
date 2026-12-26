@@ -95,6 +95,8 @@ DialogListItem {
                     if (root.device?.paired) {
                         root.device?.forget();
                     } else {
+                        if (root.device)
+                            root.device.trusted = true;
                         root.device?.pair();
                     }
                 }
@@ -106,6 +108,8 @@ DialogListItem {
                     if (root.device?.connected) {
                         root.device.disconnect();
                     } else {
+                        if (root.device && !root.device.trusted)
+                            root.device.trusted = true;
                         root.device.connect();
                     }
                 }

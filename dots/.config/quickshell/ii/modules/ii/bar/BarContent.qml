@@ -149,14 +149,13 @@ Item { // Bar content region
         }
     }
 
-    MouseArea { // Centred clock (centerClock layout)
+    Item { // Centred clock (centerClock layout)
         id: centerClockArea
         visible: root.centerClock
         anchors.centerIn: parent // the bar's exact centre, independent of the other sections
         z: 1
         implicitWidth: centerClockGroup.implicitWidth
         implicitHeight: centerClockGroup.implicitHeight
-        onPressed: GlobalStates.sidebarRightOpen = !GlobalStates.sidebarRightOpen
         BarGroup {
             id: centerClockGroup
             anchors.fill: parent
@@ -248,6 +247,11 @@ Item { // Bar content region
 
                 UtilButtons {
                     visible: (Config.options.bar.verbose && root.useShortenedForm === 0) && hasContent
+                    Layout.alignment: Qt.AlignVCenter
+                }
+
+                PodsIndicator {
+                    visible: (root.useShortenedForm < 2 && Pods.connected)
                     Layout.alignment: Qt.AlignVCenter
                 }
 
@@ -419,6 +423,7 @@ Item { // Bar content region
             }
 
             // centerClock: status cluster, right-to-left
+            // Screen order (left-to-right): Pods -> UtilButtons -> PrivacyDots -> SystemMonitor -> Battery -> Weather
             Loader {
                 active: root.centerClock && Config.options.bar.weather.enable
                 visible: active
@@ -431,10 +436,6 @@ Item { // Bar content region
                 Layout.leftMargin: Appearance.lok ? 3.5 : 8 // resource monitor keeps 4 px of its own padding
                 Layout.alignment: Qt.AlignVCenter
             }
-            UtilButtons {
-                visible: root.centerClock && Config.options.bar.verbose && root.useShortenedForm === 0 && hasContent
-                Layout.alignment: Qt.AlignVCenter
-            }
             SystemMonitor {
                 visible: root.centerClock
                 Layout.leftMargin: 8
@@ -442,7 +443,17 @@ Item { // Bar content region
             }
             PrivacyDots { // lok: mic / camera / location / screen-capture dots, left of the monitor
                 visible: root.centerClock && Appearance.lok
+                Layout.leftMargin: 3
                 Layout.rightMargin: -5 // RTL row: pulls in toward the monitor -> 21 device px gap, like the other groups
+                Layout.alignment: Qt.AlignVCenter
+            }
+            UtilButtons {
+                visible: root.centerClock && Config.options.bar.verbose && root.useShortenedForm === 0 && hasContent
+                Layout.alignment: Qt.AlignVCenter
+            }
+            PodsIndicator {
+                visible: root.centerClock && root.useShortenedForm < 2 && Pods.connected
+                Layout.rightMargin: 2
                 Layout.alignment: Qt.AlignVCenter
             }
 

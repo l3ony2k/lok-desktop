@@ -11,6 +11,7 @@ MouseArea {
     readonly property var chargeState: Battery.chargeState
     readonly property bool isCharging: Battery.isCharging
     readonly property bool isPluggedIn: Battery.isPluggedIn
+    readonly property bool isPluggedOrFull: isPluggedIn || chargeState == UPowerDeviceState.FullyCharged
     readonly property real percentage: Battery.percentage
     readonly property bool isLow: percentage <= Config.options.battery.low / 100
 
@@ -41,14 +42,46 @@ MouseArea {
         anchors.centerIn: parent
         spacing: 4
         readonly property color tint: (root.isLow && !root.isCharging) ? Appearance.m3colors.m3error : Appearance.colors.colOnLayer1
-        MaterialSymbol {
+        Item {
             Layout.alignment: Qt.AlignVCenter
-            iconSize: Appearance.font.pixelSize.larger
-            color: (root.isLow && !root.isCharging) ? lokBattery.tint : Appearance.colors.colSubtext
-            text: switch (PowerProfiles.profile) {
-                case PowerProfile.PowerSaver: return "energy_savings_leaf";
-                case PowerProfile.Performance: return "speed";
-                default: return "balance";
+            implicitWidth: profileIcon.implicitWidth
+            implicitHeight: profileIcon.implicitHeight
+
+            MaterialSymbol {
+                id: profileIcon
+                anchors.centerIn: parent
+                iconSize: Appearance.font.pixelSize.larger
+                color: (root.isLow && !root.isCharging) ? lokBattery.tint : Appearance.colors.colSubtext
+                text: switch (PowerProfiles.profile) {
+                    case PowerProfile.PowerSaver: return "energy_savings_leaf";
+                    case PowerProfile.Performance: return "speed";
+                    default: return Icons.getBatteryIcon(Math.round(root.percentage * 100));
+                }
+            }
+
+            Rectangle { // corner charging badge with bar-coloured cutout
+                visible: root.isPluggedOrFull
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.rightMargin: -2
+                anchors.bottomMargin: -2
+                width: 11
+                height: 11
+                radius: width / 2
+                color: Appearance.colors.colLayer0
+
+                StyledText {
+                    anchors.centerIn: parent
+                    renderType: Text.NativeRendering
+                    font {
+                        family: Appearance.font.family.iconMaterial
+                        pixelSize: 11
+                        hintingPreference: Font.PreferNoHinting
+                        variableAxes: ({ "FILL": 1, "opsz": 20 })
+                    }
+                    color: profileIcon.color
+                    text: "bolt"
+                }
             }
         }
         StyledText {
@@ -56,14 +89,6 @@ MouseArea {
             font.pixelSize: Appearance.font.pixelSize.small
             color: lokBattery.tint
             text: Math.round(root.percentage * 100) + "%"
-        }
-        MaterialSymbol { // charging marker
-            visible: root.isCharging
-            Layout.alignment: Qt.AlignVCenter
-            Layout.leftMargin: -2
-            iconSize: Appearance.font.pixelSize.normal
-            color: Appearance.colors.colSubtext
-            text: "bolt"
         }
     }
 

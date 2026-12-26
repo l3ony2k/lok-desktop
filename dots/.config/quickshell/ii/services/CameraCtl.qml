@@ -104,8 +104,10 @@ Singleton {
                 root.syncedThisSession = true;
                 root.pending = ["sync"];
             }
-        } else if (cmd === "off" || cmd === "on" || cmd === "sync") {
+        } else if (cmd === "off" || cmd === "on" || (cmd === "sync" && !BluetoothStatus.connected)) {
             wpRestart.running = true;
+            root.pending = ["status"];
+        } else if (cmd === "sync") {
             root.pending = ["status"];
         } else if (cmd === "recover") {
             if (p.result === "ok")
