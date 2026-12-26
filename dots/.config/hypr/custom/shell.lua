@@ -107,6 +107,9 @@ function M.bind_keys()
 
     -- Screenshots, OCR, recording (ii's fallbacks work without ii)
     shell_bind("SUPER + ALT + S", g("regionScreenshot"), n .. "screenshot-region")
+    -- F5 position (KEY_SYSRQ = Print): the snip tool instead of a silent full-screen copy (2026-12-26).
+    -- Ctrl + F5 (Ctrl + Print) still takes the full screen: file + clipboard.
+    shell_bind("Print", g("regionScreenshot"), n .. "screenshot-region", { description = "Utilities: Screen snip (F5 key)" })
     unbind_all("SUPER + SHIFT + A") -- Google Lens removed (2026-12-26): it uploaded the snip to uguu.se
     shell_bind("SUPER + SHIFT + X", g("regionOcr"),
         [[pidof slurp || (grim -g "$(slurp $SLURP_ARGS)" /tmp/ocr_image.png && tesseract /tmp/ocr_image.png stdout -l "$(tesseract --list-langs | awk 'NR>1{print $1}' | paste -sd+)" | wl-copy; rm -f /tmp/ocr_image.png)]])
