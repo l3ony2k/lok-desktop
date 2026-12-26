@@ -117,7 +117,6 @@ Item { // Bar content region
                 Layout.alignment: Qt.AlignVCenter
                 Layout.leftMargin: leftSidebarButton.visible ? 8 : (Appearance.lok ? 20 : Appearance.roundingSpace.screenRounding)
                 sourceComponent: BarGroup {
-                    padding: leftWorkspaces.widgetPadding
                     Workspaces {
                         id: leftWorkspaces
                         Layout.fillHeight: true
@@ -200,7 +199,6 @@ Item { // Bar content region
             id: middleCenterGroup
             visible: !root.centerClock
             anchors.verticalCenter: parent.verticalCenter
-            padding: workspacesWidget.widgetPadding
 
             Workspaces {
                 id: workspacesWidget

@@ -51,7 +51,7 @@ Scope {
                 const cut = (from, to, holes) => {
                     let parts = [[from, to]];
                     for (const [h1, h2] of holes)
-                        parts = parts.flatMap(([p1, p2]) => (h2 <= p1 || h1 >= p2) ? [[p1, p2]] : [[p1, h1], [h2, p2]]);
+                        parts = parts.reduce((acc, [p1, p2]) => acc.concat((h2 <= p1 || h1 >= p2) ? [[p1, p2]] : [[p1, h1], [h2, p2]]), []); // no flatMap in QML's JS
                     return parts.filter(([p1, p2]) => p2 - p1 >= root.corner);
                 };
                 const g = root.grab, c = root.corner;
@@ -140,6 +140,8 @@ Scope {
                                 Hyprland.dispatch(`hl.dsp.window.resize({x=0, y=${dy}, relative=true, window="address:${handle.spec.addrY}"})`);
                             }
                         }
+                        // moving/resizing a floating window emits no event: refresh, so a covered part goes away before the click
+                        onEntered: if (!handle.dragging) HyprlandData.updateWindowList()
                         onPressed: mouse => {
                             handle.frozenLeft = handle.margins.left;
                             handle.frozenTop = handle.margins.top;
