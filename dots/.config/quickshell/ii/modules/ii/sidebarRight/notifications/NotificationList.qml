@@ -32,6 +32,8 @@ Item {
 
     // Placeholder when list is empty: centred in the list's area, above the status row
     Item {
+        id: placeholderArea
+        clip: true
         anchors {
             left: parent.left
             right: parent.right
@@ -40,7 +42,7 @@ Item {
             bottomMargin: listview.anchors.bottomMargin
         }
         PagePlaceholder {
-            shown: Notifications.list.length === 0
+            shown: Notifications.list.length === 0 && placeholderArea.height >= 28
             icon: "notifications_active"
             description: Translation.tr("Nothing")
             shape: MaterialShape.Shape.Ghostish

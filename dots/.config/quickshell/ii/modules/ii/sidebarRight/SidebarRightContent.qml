@@ -76,11 +76,13 @@ Item {
         radius: Appearance.rounding.screenRounding - Appearance.sizes.hyprlandGapsOut + 1
 
         ColumnLayout {
+            id: sidebarLayout
             anchors.fill: parent
             anchors.margins: sidebarPadding
             spacing: sidebarPadding
 
             SystemButtonRow {
+                id: systemButtonRow
                 Layout.fillHeight: false
                 Layout.fillWidth: true
                 // Layout.margins: 10
@@ -107,23 +109,37 @@ Item {
             }
 
             LoaderedQuickPanelImplementation {
+                id: androidQuickPanelLoader
                 styleName: "android"
+                Layout.fillHeight: false
+                Layout.preferredHeight: item ? item.implicitHeight : 0
+                Layout.maximumHeight: {
+                    const topHeight = systemButtonRow.implicitHeight + systemButtonRow.Layout.topMargin;
+                    const slidersHeight = slidersLoader.visible ? (slidersLoader.implicitHeight + sidebarLayout.spacing) : 0;
+                    const centerMin = centerWidgetGroup.visible
+                        ? (centerWidgetGroup.Layout.minimumHeight + sidebarLayout.spacing)
+                        : sidebarLayout.spacing;
+                    return Math.max(120, sidebarLayout.height - topHeight - slidersHeight - centerMin - sidebarLayout.spacing);
+                }
                 sourceComponent: AndroidQuickPanel {
                     editMode: root.editMode
                 }
             }
 
             CenterWidgetGroup {
+                id: centerWidgetGroup
+                visible: !root.editMode
                 Layout.alignment: Qt.AlignHCenter
                 Layout.fillHeight: true
                 Layout.fillWidth: true
+                Layout.minimumHeight: 110
             }
 
-            BottomWidgetGroup {
-                Layout.alignment: Qt.AlignHCenter
-                Layout.fillHeight: false
+            Item {
+                id: editModeSpacer
+                visible: root.editMode
+                Layout.fillHeight: true
                 Layout.fillWidth: true
-                Layout.preferredHeight: implicitHeight
             }
         }
     }

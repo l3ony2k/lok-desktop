@@ -10,9 +10,17 @@ import Quickshell.Bluetooth
 DelegateChooser {
     id: root
     property bool editMode: false
+    property var rowEntries: []
     required property real baseCellWidth
     required property real baseCellHeight
     required property real spacing
+
+    function sizeFor(type, fallback) {
+        for (let i = 0; i < rowEntries.length; i++) {
+            if (rowEntries[i] && rowEntries[i].type === type) return rowEntries[i].size;
+        }
+        return fallback ?? 1;
+    }
     signal openAudioOutputDialog()
     signal openAudioInputDialog()
     signal openBluetoothDialog()
@@ -30,11 +38,11 @@ DelegateChooser {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
         onOpenMenu: {
             root.openNightLightDialog()
         }
@@ -44,11 +52,11 @@ DelegateChooser {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
         onOpenMenu: {
             root.openAudioOutputDialog()
         }
@@ -58,11 +66,11 @@ DelegateChooser {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
         onOpenMenu: {
             root.openBluetoothDialog()
         }
@@ -72,33 +80,33 @@ DelegateChooser {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
     } }
 
     DelegateChoice { roleValue: "colorPicker"; AndroidColorPickerToggle {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
     } }
 
     DelegateChoice { roleValue: "darkMode"; AndroidDarkModeToggle {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
     } }
 
     // ASUS 2026-11-09: IPU6 camera (privacy + post-hibernate recovery)
@@ -106,44 +114,44 @@ DelegateChooser {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
     } }
 
     DelegateChoice { roleValue: "easyEffects"; AndroidEasyEffectsToggle {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
     } }
 
     DelegateChoice { roleValue: "gameMode"; AndroidGameModeToggle {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
     } }
 
     DelegateChoice { roleValue: "idleInhibitor"; AndroidIdleInhibitorToggle {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
         onOpenMenu: root.openCoffeeDialog()
     } }
 
@@ -151,11 +159,11 @@ DelegateChooser {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
         onOpenMenu: root.openTailscaleDialog()
     } }
 
@@ -163,11 +171,11 @@ DelegateChooser {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
         onOpenMenu: root.openMihomoDialog()
     } }
 
@@ -175,22 +183,22 @@ DelegateChooser {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
     } }
 
     DelegateChoice { roleValue: "sshLan"; AndroidSshLanToggle {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
         onOpenMenu: root.openSshLanDialog()
     } }
 
@@ -198,22 +206,22 @@ DelegateChooser {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
         onOpenMenu: root.openWindowGapsDialog()
     } }
     DelegateChoice { roleValue: "mic"; AndroidMicToggle {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
         onOpenMenu: {
             root.openAudioInputDialog()
         }
@@ -223,22 +231,22 @@ DelegateChooser {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
     } }
 
     DelegateChoice { roleValue: "network"; AndroidNetworkToggle {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
         onOpenMenu: {
             root.openWifiDialog()
         }
@@ -248,11 +256,11 @@ DelegateChooser {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
         onOpenMenu: {
             root.openNightLightDialog()
         }
@@ -262,43 +270,43 @@ DelegateChooser {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
     } }
 
     DelegateChoice { roleValue: "onScreenKeyboard"; AndroidOnScreenKeyboardToggle {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
     } }
 
     DelegateChoice { roleValue: "powerProfile"; AndroidPowerProfileToggle {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
     } }
 
     DelegateChoice { roleValue: "screenSnip"; AndroidScreenSnipToggle {
         required property var modelData
         buttonData: modelData
         editMode: root.editMode
-        expandedSize: modelData.size > 1
+        expandedSize: cellSize > 1
         baseCellWidth: root.baseCellWidth
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
-        cellSize: modelData.size
+        cellSize: root.sizeFor(modelData.type, modelData.size)
     } }
 }

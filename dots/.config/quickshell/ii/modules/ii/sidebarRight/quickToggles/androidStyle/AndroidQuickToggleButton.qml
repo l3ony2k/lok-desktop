@@ -190,40 +190,64 @@ GroupButton {
         hoverEnabled: true
         acceptedButtons: Qt.AllButtons
 
-        function configIndex() {
-            const toggleList = Config.options.sidebar.quickToggles.android.toggles;
-            for (let i = 0; i < toggleList.length; i++) {
-                if (toggleList[i] && toggleList[i].type === root.buttonData.type) return i;
-            }
-            return -1;
-        }
-
         function toggleEnabled() {
             const toggleList = Config.options.sidebar.quickToggles.android.toggles;
-            const index = configIndex();
-            if (index < 0) {
-                toggleList.push({ type: root.buttonData.type, size: 1 });
-            } else {
-                toggleList.splice(index, 1);
+            const buttonType = root.buttonData.type;
+            const next = [];
+            let found = false;
+            for (let i = 0; i < toggleList.length; i++) {
+                const entry = toggleList[i];
+                if (!entry) continue;
+                if (entry.type === buttonType) {
+                    found = true;
+                } else {
+                    next.push({ type: entry.type, size: entry.size });
+                }
             }
+            if (!found) {
+                next.push({ type: buttonType, size: 1 });
+            }
+            Config.options.sidebar.quickToggles.android.toggles = next;
         }
 
         function toggleSize() {
             const toggleList = Config.options.sidebar.quickToggles.android.toggles;
-            const index = configIndex();
-            if (index < 0) return;
-            toggleList[index].size = 3 - toggleList[index].size; // Alternate between 1 and 2
+            const buttonType = root.buttonData.type;
+            let changed = false;
+            const next = [];
+            for (let i = 0; i < toggleList.length; i++) {
+                const entry = toggleList[i];
+                if (!entry) continue;
+                if (entry.type === buttonType) {
+                    changed = true;
+                    next.push({ type: entry.type, size: 3 - entry.size });
+                } else {
+                    next.push({ type: entry.type, size: entry.size });
+                }
+            }
+            if (changed) {
+                Config.options.sidebar.quickToggles.android.toggles = next;
+            }
         }
 
         function movePositionBy(offset) {
             const toggleList = Config.options.sidebar.quickToggles.android.toggles;
-            const index = configIndex();
+            const buttonType = root.buttonData.type;
+            const next = [];
+            let index = -1;
+            for (let i = 0; i < toggleList.length; i++) {
+                const entry = toggleList[i];
+                if (!entry) continue;
+                if (entry.type === buttonType && index < 0) index = next.length;
+                next.push({ type: entry.type, size: entry.size });
+            }
             if (index < 0) return;
             const targetIndex = index + offset;
-            if (targetIndex < 0 || targetIndex >= toggleList.length) return;
-            const temp = toggleList[index];
-            toggleList[index] = toggleList[targetIndex];
-            toggleList[targetIndex] = temp;
+            if (targetIndex < 0 || targetIndex >= next.length) return;
+            const temp = next[index];
+            next[index] = next[targetIndex];
+            next[targetIndex] = temp;
+            Config.options.sidebar.quickToggles.android.toggles = next;
         }
 
         onReleased: (event) => {
@@ -237,12 +261,12 @@ GroupButton {
             toggleSize();
         }
         onWheel: (event) => {
+            event.accepted = true;
             if (event.angleDelta.y < 0) { // Move to right
                 movePositionBy(1);
             } else if (event.angleDelta.y > 0) { // Move to left
                 movePositionBy(-1);
             }
-            event.accepted = true;
         }
     }
 

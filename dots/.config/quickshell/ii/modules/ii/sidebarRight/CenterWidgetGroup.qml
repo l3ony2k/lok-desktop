@@ -9,6 +9,7 @@ import QtQuick.Layouts
 
 Rectangle {
     id: root
+    clip: true
     radius: Appearance.rounding.normal
     // lok: a card, same as the left sidebar's (layer 2 + divider frame); the only filled container
     color: Appearance.lok ? Appearance.colors.colLayer2 : Appearance.colors.colLayer1

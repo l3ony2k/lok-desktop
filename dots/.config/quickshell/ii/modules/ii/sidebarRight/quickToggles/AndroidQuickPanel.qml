@@ -14,6 +14,7 @@ AbstractQuickPanel {
     Layout.fillWidth: true
 
     // Sizes
+    clip: true
     implicitHeight: (editMode ? contentItem.implicitHeight : usedRows.implicitHeight) + root.verticalPadding * 2
     Behavior on implicitHeight {
         animation: Appearance.animation.elementMove.numberAnimation.createObject(this)
@@ -31,6 +32,9 @@ AbstractQuickPanel {
         return Appearance.lok ? Math.floor(availableWidth / root.columns / 3) * 3 : availableWidth / root.columns
     }
     readonly property real baseCellHeight: Appearance.lok ? 57 : 56
+    readonly property real gridOffsetX: Appearance.lok
+        ? Math.round((contentItem.width - (root.baseCellWidth * root.columns + root.spacing * (root.columns - 1))) / 2 * Appearance.dpr) / Appearance.dpr
+        : 0
 
     // Toggles
     readonly property list<string> availableToggleTypes: ["network", "bluetooth", "camera", "idleInhibitor", "easyEffects", "nightLight", "darkMode", "mihomo", "tailscale", "sshLan", "windowGaps", "batteryLimit", "gameMode", "screenSnip", "colorPicker", "onScreenKeyboard", "mic", "audio", "notifications", "powerProfile","musicRecognition", "antiFlashbang"]
@@ -42,6 +46,14 @@ AbstractQuickPanel {
         return types.map(type => { return { type: type, size: 1 } })
     }
     readonly property list<var> unusedToggleRows: toggleRowsForList(unusedToggles)
+
+    function sameRowTypes(a, b) {
+        if (!a || !b || a.length !== b.length) return false;
+        for (let i = 0; i < a.length; i++) {
+            if (!a[i] || !b[i] || a[i].type !== b[i].type) return false;
+        }
+        return true;
+    }
 
     function toggleRowsForList(togglesList) {
         var rows = [];
@@ -63,21 +75,31 @@ AbstractQuickPanel {
         return rows;
     }
 
-    Column {
-        id: contentItem
+    Flickable {
+        id: flickable
         anchors {
             fill: parent
             margins: root.padding
             topMargin: root.verticalPadding
             bottomMargin: root.verticalPadding
         }
-        spacing: 12
-        
+        clip: true
+        contentWidth: width
+        contentHeight: root.editMode ? contentItem.implicitHeight : usedRows.implicitHeight
+        interactive: contentHeight > height
+        boundsBehavior: Flickable.StopAtBounds
+        onInteractiveChanged: if (!interactive) contentY = 0
+
         Column {
-            id: usedRows
-            spacing: root.spacing
-            // lok: centre the grid; offset in whole device pixels
-            x: Appearance.lok ? Math.round((contentItem.width - (root.baseCellWidth * root.columns + root.spacing * (root.columns - 1))) / 2 * Appearance.dpr) / Appearance.dpr : 0
+            id: contentItem
+            width: flickable.width
+            spacing: 12
+
+            Column {
+                id: usedRows
+                spacing: root.spacing
+                // lok: centre the grid; offset in whole device pixels
+                x: root.gridOffsetX
 
             Repeater {
                 id: usedRowsRepeater
@@ -87,15 +109,22 @@ AbstractQuickPanel {
                 delegate: ButtonGroup {
                     id: toggleRow
                     required property int index
-                    property var modelData: root.toggleRows[index]
+                    readonly property var rowEntries: root.toggleRows[index] ?? []
+                    property var stableRowItems: []
                     spacing: root.spacing
 
-                    Repeater {
-                        model: ScriptModel {
-                            values: toggleRow?.modelData ?? []
-                            objectProp: "type"
+                    function syncRowItems() {
+                        if (!root.sameRowTypes(rowEntries, stableRowItems)) {
+                            stableRowItems = rowEntries.map(item => ({ type: item.type, size: item.size }));
                         }
+                    }
+                    onRowEntriesChanged: syncRowItems()
+                    Component.onCompleted: syncRowItems()
+
+                    Repeater {
+                        model: toggleRow.stableRowItems
                         delegate: AndroidToggleDelegateChooser {
+                            rowEntries: toggleRow.rowEntries
                             editMode: root.editMode
                             baseCellWidth: root.baseCellWidth
                             baseCellHeight: root.baseCellHeight
@@ -132,6 +161,7 @@ AbstractQuickPanel {
 
         FadeLoader {
             shown: root.editMode
+            x: root.gridOffsetX
             sourceComponent: Column {
                 id: unusedRows
                 spacing: root.spacing
@@ -143,15 +173,22 @@ AbstractQuickPanel {
                     delegate: ButtonGroup {
                         id: unusedToggleRow
                         required property int index
-                        property var modelData: root.unusedToggleRows[index]
+                        readonly property var rowEntries: root.unusedToggleRows[index] ?? []
+                        property var stableRowItems: []
                         spacing: root.spacing
 
-                        Repeater {
-                            model: ScriptModel {
-                                values: unusedToggleRow?.modelData ?? []
-                                objectProp: "type"
+                        function syncRowItems() {
+                            if (!root.sameRowTypes(rowEntries, stableRowItems)) {
+                                stableRowItems = rowEntries.map(item => ({ type: item.type, size: item.size }));
                             }
+                        }
+                        onRowEntriesChanged: syncRowItems()
+                        Component.onCompleted: syncRowItems()
+
+                        Repeater {
+                            model: unusedToggleRow.stableRowItems
                             delegate: AndroidToggleDelegateChooser {
+                                rowEntries: unusedToggleRow.rowEntries
                                 editMode: root.editMode
                                 baseCellWidth: root.baseCellWidth
                                 baseCellHeight: root.baseCellHeight
@@ -162,5 +199,11 @@ AbstractQuickPanel {
                 }
             }
         }
+    }
+    }
+
+    ScrollEdgeFade {
+        target: flickable
+        color: Appearance.lok ? Appearance.colors.colLayer2 : Appearance.colors.colLayer1
     }
 }
