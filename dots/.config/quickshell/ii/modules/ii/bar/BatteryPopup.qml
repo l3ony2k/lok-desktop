@@ -75,12 +75,6 @@ StyledPopup {
                         : Translation.tr("default")
                 }
             }
-            StyledText { // health: a quiet footer, not a tile
-                Layout.alignment: Qt.AlignHCenter
-                text: Translation.tr("Health %1% of design").arg(Math.round(Battery.health))
-                font.pixelSize: Appearance.font.pixelSize.smaller
-                color: Appearance.colors.colSubtext
-            }
         }
     }
 
