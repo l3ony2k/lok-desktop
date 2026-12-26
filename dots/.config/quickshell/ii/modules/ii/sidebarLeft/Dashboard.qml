@@ -253,7 +253,7 @@ Item {
                     visible: MachineStats.hasBattery
                     Layout.columnSpan: 2
                     rowGap: root.gap
-                    icon: MachineStats.batteryStatus === "Charging" ? "battery_charging_full" : "battery_android_full"
+                    icon: MachineStats.batteryStatus === "Charging" && !BatteryLimit.held ? "battery_charging_full" : "battery_android_full"
                     detailKey: "battery"
                     title: Translation.tr("Battery · %1 cycles").arg(MachineStats.batteryCycles)
                     badge: Translation.tr("%1% health").arg(Math.round(MachineStats.batteryHealth * 100))
@@ -281,7 +281,7 @@ Item {
                                 return Translation.tr("Discharging %1").arg(w) + (h > 0 ? ` · ${Math.floor(h)}:${String(Math.round((h % 1) * 60)).padStart(2, "0")} ${Translation.tr("left")}` : "");
                             if (MachineStats.batteryStatus === "Charging" && MachineStats.batteryPower >= 0.5)
                                 return Translation.tr("Charging %1").arg(w);
-                            return Translation.tr("On AC · holding");
+                            return BatteryLimit.held ? Translation.tr("On AC · charging paused") : Translation.tr("On AC");
                         }
                     }
                 }
@@ -746,7 +746,7 @@ Item {
                     DetailGraph { visible: dv.kind === "battery"; label: Translation.tr("Power"); value: `${MachineStats.batteryPower.toFixed(1)} W`; values: dv.norm(MachineStats.batteryPowerHistory, dv.peakOf(MachineStats.batteryPowerHistory, 15)) }
                     DetailRows {
                         visible: dv.kind === "battery"
-                        rows: [[Translation.tr("Status"), MachineStats.batteryStatus],
+                        rows: [[Translation.tr("Status"), BatteryLimit.held ? Translation.tr("Charging paused at the limit") : MachineStats.batteryStatus],
                                [Translation.tr("Charge"), `${MachineStats.batteryPercent}%`],
                                [Translation.tr("Capacity"), `${Math.round(MachineStats.batteryChargeFull / 1000)} / ${Math.round(MachineStats.batteryChargeDesign / 1000)} mAh`],
                                [Translation.tr("Health"), `${Math.round(MachineStats.batteryHealth * 100)}%`],

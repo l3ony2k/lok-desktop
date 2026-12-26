@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.UPower
 
 /**
  * Battery charge limit (ASUS CX54, 2026-11-12): 60 / 80 / 100 %.
@@ -28,6 +29,10 @@ Singleton {
     property string lastError: ""
 
     readonly property bool active: limit > 0 && limit < 100
+    // At the limit the EC stops charging, but the kernel still reports "Charging" with 0 A.
+    readonly property int resumeAt: limit - 5
+    readonly property bool held: active && !UPower.onBattery && Battery.energyRate <= 0.01
+        && Battery.percentage * 100 >= resumeAt
     readonly property string icon: limit >= 100 ? "battery_charging_full"
         : limit >= 80 ? "battery_charging_80" : "battery_charging_60"
     readonly property string statusText: {
