@@ -44,7 +44,7 @@ Singleton {
                 if (lowerSummary.startsWith(startsWithKeyword)) {
                     return type;
                 }
-            } else if (lowerSummary.includes(keyword)) {
+            } else if (new RegExp("\\b" + keyword).test(lowerSummary)) { // at a word start: "Invoice" is not "voice"
                 return type;
             }
         }
