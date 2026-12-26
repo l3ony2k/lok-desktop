@@ -16,7 +16,7 @@ import Quickshell.Services.Pipewire
  *   camera    off = CameraCtl privacy block;  active = an app reads a camera: a PipeWire link from a
  *                                              VideoSource that is not the screencast portal, or a
  *                                              process holding /dev/video* directly (libcamera apps)
- *   remote    off = sshd not running;        active = an established inbound SSH connection
+ *   remote    off = nothing listens on port 22; active = an established inbound SSH connection
  *   screen    never off;                       active = Hyprland "screencast" event / portal stream
  * IPC for testing the look: qs -c ii ipc call privacy simulate camera active|idle|off|real
  */
@@ -71,12 +71,28 @@ Singleton {
             }
         }
     }
+    // The scan costs a /proc walk, so it only runs while the camera hardware is powered (the IPU
+    // runtime-suspends when nothing streams, even though WirePlumber holds the nodes open), plus
+    // every 15 s for cameras on another bus (USB). No status file: scan every tick, as before.
+    property int camTicks: 0
+    FileView {
+        id: camPower
+        path: "/sys/bus/pci/devices/0000:00:05.0/power/runtime_status"
+        printErrors: false
+        onLoaded: root.camTick(text().trim() !== "suspended")
+        onLoadFailed: root.camTick(true)
+    }
+    function camTick(powered) {
+        if (CameraCtl.privacy) return;
+        const slow = root.camTicks++ % 6 === 0;
+        if ((powered || slow || root.cameraDirectApps.length > 0) && !camProc.running) camProc.running = true;
+    }
     Timer {
         interval: 2500
         running: !CameraCtl.privacy
         repeat: true
         triggeredOnStart: true
-        onTriggered: if (!camProc.running) camProc.running = true
+        onTriggered: camPower.reload()
         onRunningChanged: if (!running) root.cameraDirectApps = []
     }
     readonly property var screenApps: uniq(portalLinks.map(g => appName(g.target)).concat(hyprScreencastOwner ? [hyprScreencastOwner] : []))
@@ -109,23 +125,65 @@ Singleton {
     }
 
     // ---------- remote: inbound SSH (polled) ----------
-    // off = sshd not running; active = an established connection to port 22. Peers on the tailnet
-    // are named from `tailscale status` ("macbook (Tailscale)"), others shown by address.
+    // off = nothing listens on port 22; active = an established connection to port 22. Read from
+    // /proc/net/tcp{,6}, so a poll starts no process. Peers on the tailnet are named from
+    // `tailscale status` ("macbook (Tailscale)"), asked only when an unknown address shows up.
     property bool sshdUp: false
-    property var remotePeers: []
+    property var remoteIps: []
+    property var tailnetNames: ({}) // ip -> name
+    property real tailnetAskedAt: 0
+    readonly property var remotePeers: remoteIps.map(ip => tailnetNames[ip] ? `${tailnetNames[ip]} (Tailscale)` : ip)
+    property var tcp4: ({ up: false, ips: [] })
+    property var tcp6: ({ up: false, ips: [] })
+
+    // Kernel hex address -> text. Each 32-bit word is little-endian.
+    function hexToIp(hex) {
+        const v4 = h => [6, 4, 2, 0].map(i => parseInt(h.substr(i, 2), 16)).join(".");
+        if (hex.length === 8) return v4(hex);
+        if (hex.startsWith("0000000000000000FFFF0000")) return v4(hex.slice(24)); // v4-mapped
+        const groups = [];
+        for (let w = 0; w < 32; w += 8) {
+            const h = hex.substr(w, 8);
+            groups.push(h.substr(6, 2) + h.substr(4, 2), h.substr(2, 2) + h.substr(0, 2));
+        }
+        const text = groups.map(g => parseInt(g, 16).toString(16)).join(":");
+        // "::" for the longest run of zero groups
+        const runs = (`:${text}:`.match(/(:0)+(?=:)/g) ?? []).sort((x, y) => y.length - x.length);
+        if (!runs[0] || runs[0].length < 4) return text;
+        return `:${text}:`.replace(runs[0] + ":", "::").replace(/^:(?!:)/, "").replace(/([^:]):$/, "$1");
+    }
+    function parseTcp(text) {
+        const out = { up: false, ips: [] };
+        for (const line of text.split("\n")) {
+            const f = line.trim().split(/\s+/);
+            if (!f[1]?.endsWith(":0016")) continue; // local port 22
+            if (f[3] === "0A") out.up = true; // LISTEN
+            else if (f[3] === "01") out.ips.push(hexToIp(f[2].split(":")[0])); // ESTABLISHED
+        }
+        return out;
+    }
+    function updateRemote() {
+        root.sshdUp = tcp4.up || tcp6.up;
+        const ips = uniq(tcp4.ips.concat(tcp6.ips)).sort();
+        if (JSON.stringify(ips) !== JSON.stringify(root.remoteIps)) root.remoteIps = ips;
+        if (ips.some(ip => !(ip in root.tailnetNames)) && Date.now() - root.tailnetAskedAt > 60000 && !tailnetProc.running) {
+            root.tailnetAskedAt = Date.now();
+            tailnetProc.running = true;
+        }
+    }
+    FileView { id: tcp4File; path: "/proc/net/tcp"; onLoaded: { root.tcp4 = root.parseTcp(text()); root.updateRemote(); } }
+    FileView { id: tcp6File; path: "/proc/net/tcp6"; printErrors: false; onLoaded: { root.tcp6 = root.parseTcp(text()); root.updateRemote(); } }
     Process {
-        id: remoteProc
-        command: ["sh", "-c", "systemctl is-active -q sshd && echo sshd=1 || echo sshd=0; "
-            + "ts=$(tailscale status 2>/dev/null); "
-            + "ss -Htn state established '( sport = :22 )' | awk '{print $NF}' | sed 's/:[0-9]*$//; s/^\\[//; s/\\]$//; s/^::ffff://' | sort -u | "
-            + "while read ip; do n=$(printf '%s\\n' \"$ts\" | awk -v ip=\"$ip\" '$1==ip{print $2}'); "
-            + "if [ -n \"$n\" ]; then echo \"peer=$n (Tailscale)\"; else echo \"peer=$ip\"; fi; done"]
+        id: tailnetProc
+        command: ["tailscale", "status"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const lines = text.split("\n");
-                root.sshdUp = lines.includes("sshd=1");
-                const peers = lines.filter(l => l.startsWith("peer=")).map(l => l.slice(5));
-                if (JSON.stringify(peers) !== JSON.stringify(root.remotePeers)) root.remotePeers = peers;
+                const names = {};
+                for (const line of text.split("\n")) {
+                    const f = line.trim().split(/\s+/);
+                    if (/^[0-9a-f.:]+$/.test(f[0]) && f[1]) names[f[0]] = f[1];
+                }
+                root.tailnetNames = names;
             }
         }
     }
@@ -133,8 +191,7 @@ Singleton {
         interval: 3000
         running: true
         repeat: true
-        triggeredOnStart: true
-        onTriggered: if (!remoteProc.running) remoteProc.running = true
+        onTriggered: { tcp4File.reload(); tcp6File.reload(); }
     }
 
     // ---------- states ----------

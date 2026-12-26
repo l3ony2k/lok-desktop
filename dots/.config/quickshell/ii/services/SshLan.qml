@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs
 
 /**
  * LAN-wide SSH access, governed by ufw.
@@ -86,7 +87,7 @@ Singleton {
         if (helperProc.running)
             return;
         helperProc.command = ["sudo", "-n", "/usr/local/bin/ssh-lan-toggle"].concat(args);
-        // Status polls run every 10 s; they must not make the tile look busy.
+        // Status polls repeat; they must not make the tile look busy.
         busy = args[0] !== "status";
         helperProc.running = true;
     }
@@ -150,9 +151,12 @@ Singleton {
         }
     }
 
+    // Only the right sidebar shows this: poll while it is open, plus one read at startup and on
+    // every open (2026-12-26; polling around the clock was most of the shell's idle CPU).
+    Component.onCompleted: root.refresh()
     Timer {
         interval: 10000
-        running: true
+        running: GlobalStates.sidebarRightOpen
         repeat: true
         triggeredOnStart: true
         onTriggered: {

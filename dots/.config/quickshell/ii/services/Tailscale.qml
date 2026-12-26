@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs
 import qs.modules.common
 
 /**
@@ -322,9 +323,12 @@ Singleton {
         }
     }
 
+    // Only the right sidebar shows this: poll while it is open, plus one read at startup and on
+    // every open (2026-12-26; polling around the clock was most of the shell's idle CPU).
+    Component.onCompleted: root.refresh()
     Timer {
         interval: 3000
-        running: true
+        running: GlobalStates.sidebarRightOpen
         repeat: true
         triggeredOnStart: true
         onTriggered: root.refresh()
