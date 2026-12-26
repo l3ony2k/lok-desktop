@@ -15,11 +15,11 @@ WindowDialog {
     id: root
     property var screen: root.QsWindow.window?.screen
     property var brightnessMonitor: Brightness.getMonitorForScreen(screen)
-    backgroundHeight: 700
 
     WindowDialogTitle {
         text: Translation.tr("Eye protection")
     }
+    WindowDialogSeparator { visible: Appearance.lok }
     
     WindowDialogSectionHeader {
         text: Translation.tr("Night Light")
@@ -164,8 +164,8 @@ WindowDialog {
                 leftMargin: 4
                 rightMargin: 4
             }
-            value: root.brightnessMonitor.brightness
-            onMoved: root.brightnessMonitor.setBrightness(value)
+            value: root.brightnessMonitor?.brightness ?? 0
+            onMoved: root.brightnessMonitor?.setBrightness(value)
         }
     }
 

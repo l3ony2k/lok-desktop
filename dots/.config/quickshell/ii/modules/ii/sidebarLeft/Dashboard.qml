@@ -277,8 +277,9 @@ Item {
                         readonly property real h: MachineStats.batteryHoursLeft
                         text: {
                             const w = MachineStats.batteryPower.toFixed(1) + " W";
+                            const mins = Math.round(h * 60); // whole minutes first, so it never reads 2:60
                             if (MachineStats.batteryStatus === "Discharging")
-                                return Translation.tr("Discharging %1").arg(w) + (h > 0 ? ` · ${Math.floor(h)}:${String(Math.round((h % 1) * 60)).padStart(2, "0")} ${Translation.tr("left")}` : "");
+                                return Translation.tr("Discharging %1").arg(w) + (h > 0 ? ` · ${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, "0")} ${Translation.tr("left")}` : "");
                             if (MachineStats.batteryStatus === "Charging" && MachineStats.batteryPower >= 0.5)
                                 return Translation.tr("Charging %1").arg(w);
                             return BatteryLimit.held ? Translation.tr("On AC · charging paused") : Translation.tr("On AC");
@@ -604,7 +605,7 @@ Item {
         }
         Process {
             id: freqProc
-            command: ["bash", "-c", "cat /sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_cur_freq"]
+            command: ["bash", "-c", "ls -v /sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_cur_freq | xargs cat"]
             stdout: StdioCollector { onStreamFinished: {
                 const f = text.trim().split("\n").map(Number);
                 dv.cores = dv.cores.map((c, i) => ({ use: c.use, mhz: (f[i] ?? 0) / 1000 }));

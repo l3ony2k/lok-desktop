@@ -48,6 +48,7 @@ Item {
                 root.showBluetoothDialog = false;
                 root.showAudioOutputDialog = false;
                 root.showAudioInputDialog = false;
+                root.showNightLightDialog = false;
                 root.showTailscaleDialog = false;
                 root.showMihomoDialog = false;
                 root.showSshLanDialog = false;
@@ -162,6 +163,7 @@ Item {
         shownPropertyString: "showBluetoothDialog"
         dialog: BluetoothDialog {}
         onShownChanged: {
+            if (!Bluetooth.defaultAdapter) return;
             if (!shown) {
                 Bluetooth.defaultAdapter.discovering = false;
             } else {
@@ -221,8 +223,16 @@ Item {
         readonly property bool shown: root[shownPropertyString]
         anchors.fill: parent
 
-        onShownChanged: if (shown) toggleDialogLoader.active = true;
-        active: shown
+        // The window hides with the sidebar, so a closing animation never finishes there: drop the
+        // dialog at once, otherwise it is still open the next time the sidebar opens.
+        onShownChanged: {
+            if (shown) {
+                if (item) item.show = true;
+                else toggleDialogLoader.active = true;
+            } else if (!GlobalStates.sidebarRightOpen) toggleDialogLoader.active = false;
+            else if (item) item.show = false;
+        }
+        active: false
         onActiveChanged: {
             if (active) {
                 item.show = true;

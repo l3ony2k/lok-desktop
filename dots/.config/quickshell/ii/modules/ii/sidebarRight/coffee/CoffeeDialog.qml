@@ -47,13 +47,14 @@ WindowDialog {
     }
 
     WindowDialogParagraph {
+        id: effectParagraph
         Layout.fillWidth: true
         Layout.minimumHeight: effectMetrics.lineSpacing * 5
         verticalAlignment: Text.AlignTop
         text: Idle.effectText + " " + Idle.lidText
         FontMetrics {
             id: effectMetrics
-            font: parent.font
+            font: effectParagraph.font
         }
     }
 

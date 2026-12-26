@@ -18,15 +18,18 @@ WindowDialog {
     }
 
     WindowDialogSeparator {
-        Layout.topMargin: -22
-        Layout.leftMargin: 0
-        Layout.rightMargin: 0
+        // lok: edge to edge under the title, like the other dialogs
+        readonly property real side: Appearance.lok ? -Appearance.roundingSpace.large + Appearance.sizes.hairline : 0
+        Layout.topMargin: Appearance.lok ? -8 : -22
+        Layout.leftMargin: side
+        Layout.rightMargin: side
     }
 
     VolumeDialogContent {
         isSink: root.isSink
     }
 
+    WindowDialogSeparator { visible: Appearance.lok }
     WindowDialogButtonRow {
         DialogButton {
             buttonText: Translation.tr("Details")

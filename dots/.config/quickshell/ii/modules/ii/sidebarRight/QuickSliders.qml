@@ -62,6 +62,7 @@ Rectangle {
                 value: Audio.sink?.audio?.volume ?? 0
                 onMoved: {
                     Audio.sink.audio.volume = value
+                    if (value > 0) Audio.sink.audio.muted = false // dragging means you want to hear it
                 }
             }
         }
@@ -79,6 +80,7 @@ Rectangle {
                 value: Audio.source?.audio?.volume ?? 0
                 onMoved: {
                     Audio.source.audio.volume = value
+                    if (value > 0) Audio.source.audio.muted = false
                 }
             }
         }
