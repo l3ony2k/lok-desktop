@@ -53,8 +53,8 @@ AbstractOverlayWidget {
     property int resizeYDirection: getYResizeDirection(mouseY)
     draggable: GlobalStates.overlayOpen
     drag.target: undefined
-    animateXPos: !dragHandler.active
-    animateYPos: !dragHandler.active
+    animateXPos: !dragHandler.active && placed
+    animateYPos: !dragHandler.active && placed
     z: dragHandler.active ? 2 : 1
     cursorShape: {
         if (dragHandler.active) return root.resizing ? cursorShape : Qt.ArrowCursor;
@@ -74,9 +74,37 @@ AbstractOverlayWidget {
     }
 
     // Positioning & sizing
+    // Positions are saved together with the screen size they were set on. On another size the free space
+    // around the widget is scaled (edge stays edge, centre stays centre) and the result kept on screen;
+    // the saved values only change when the user moves or resizes the widget.
+    readonly property real screenWidth: root.parent?.width ?? 0
+    readonly property real screenHeight: root.parent?.height ?? 0
+    function centerX(w) { return (w - contentColumn.width) / 2 - root.resizeMargin; }
+    function centerY(h) { return (h - contentContainer.height) / 2 - titleBar.implicitHeight + border.border.width - root.resizeMargin; }
+    function place(pos, size, now, saved, center) {
+        if (now <= 0) return pos;
+        let p = pos;
+        if (saved > 0 && saved !== now) {
+            if (Math.abs(pos - center(saved)) <= 2) p = center(now);
+            else if (saved > size) p = pos * (now - size) / (saved - size);
+        }
+        return Math.max(0, Math.min(p, now - size));
+    }
+    readonly property real placedX: place(persistentStateEntry.x, implicitWidth, screenWidth, persistentStateEntry.screenWidth, centerX)
+    readonly property real placedY: place(persistentStateEntry.y, implicitHeight, screenHeight, persistentStateEntry.screenHeight, centerY)
+    property bool placed: false // no slide-in from the first layout pass
+    Timer { id: placedTimer; interval: 200; running: true; onTriggered: root.placed = true }
+    onScreenWidthChanged: { placed = false; placedTimer.restart(); }
+    onScreenHeightChanged: { placed = false; placedTimer.restart(); }
     // lok: snap the frame (x + resizeMargin) to whole device pixels (scale 1.333), else the hairlines smear
-    x: Appearance.lok ? Math.round((persistentStateEntry.x + resizeMargin) * Appearance.dpr) / Appearance.dpr - resizeMargin : Math.round(persistentStateEntry.x) // Round or it'll be blurry
-    y: Appearance.lok ? Math.round((persistentStateEntry.y + resizeMargin) * Appearance.dpr) / Appearance.dpr - resizeMargin : Math.round(persistentStateEntry.y) // Round or it'll be blurry
+    readonly property real snappedX: Appearance.lok ? Math.round((placedX + resizeMargin) * Appearance.dpr) / Appearance.dpr - resizeMargin : Math.round(placedX) // Round or it'll be blurry
+    readonly property real snappedY: Appearance.lok ? Math.round((placedY + resizeMargin) * Appearance.dpr) / Appearance.dpr - resizeMargin : Math.round(placedY) // Round or it'll be blurry
+    x: snappedX
+    y: snappedY
+    function followSaved() { // dragging, resizing and centring overwrite the bindings
+        root.x = Qt.binding(() => root.snappedX);
+        root.y = Qt.binding(() => root.snappedY);
+    }
     pinned: persistentStateEntry.pinned
     clickthrough: persistentStateEntry.clickthrough
     drag {
@@ -125,6 +153,7 @@ AbstractOverlayWidget {
             return;
         }
         // Resizing setup
+        root.savePosition(); // resize maths below start from the saved values
         root.resizing = true;
         root.resizeXDirection = getXResizeDirection(event.x);
         root.resizeYDirection = getYResizeDirection(event.y);
@@ -155,6 +184,7 @@ AbstractOverlayWidget {
             if (!active) {
                 root.resizing = false;
                 root.savePosition();
+                root.followSaved();
             }
         }
         xAxis.minimum: 0
@@ -180,14 +210,15 @@ AbstractOverlayWidget {
         persistentStateEntry.y = Math.round(yPos);
         persistentStateEntry.width = Math.round(width);
         persistentStateEntry.height = Math.round(height);
+        persistentStateEntry.screenWidth = root.screenWidth;
+        persistentStateEntry.screenHeight = root.screenHeight;
     }
 
     function center() {
         const targetX = (root.parent.width - contentColumn.width) / 2 - root.resizeMargin
         const targetY = (root.parent.height - contentContainer.height) / 2 - titleBar.implicitHeight + border.border.width - root.resizeMargin
-        root.x = targetX
-        root.y = targetY
         root.savePosition(targetX, targetY)
+        root.followSaved()
     }
 
     visible: GlobalStates.overlayOpen || actuallyPinned
@@ -303,8 +334,8 @@ AbstractOverlayWidget {
                 Layout.margins: root.fancyBorders ? root.padding : 0
                 Layout.topMargin: -border.border.width // Border of a rectangle is drawn inside its bounds, so we do this to make the gap not too big
                 Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
-                implicitWidth: Math.max(root.persistentStateEntry.width, root.minimumWidth)
-                implicitHeight: Math.max(root.persistentStateEntry.height, root.minimumHeight)
+                implicitWidth: Math.max(root.screenWidth > 0 ? Math.min(root.persistentStateEntry.width, root.screenWidth - 2 * (root.resizeMargin + root.padding)) : root.persistentStateEntry.width, root.minimumWidth)
+                implicitHeight: Math.max(root.screenHeight > 0 ? Math.min(root.persistentStateEntry.height, root.screenHeight - titleBar.implicitHeight - 2 * (root.resizeMargin + root.padding)) : root.persistentStateEntry.height, root.minimumHeight)
                 children: [root.contentItem]
             }
         }

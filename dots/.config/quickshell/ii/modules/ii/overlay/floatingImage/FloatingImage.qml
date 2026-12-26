@@ -24,6 +24,8 @@ StyledOverlayWidget {
         root.persistentStateEntry.y = Math.round(yPos);
         root.persistentStateEntry.width = 0
         root.persistentStateEntry.height = 0
+        root.persistentStateEntry.screenWidth = root.screenWidth;
+        root.persistentStateEntry.screenHeight = root.screenHeight;
     }
 
     onImageSourceChanged: {
