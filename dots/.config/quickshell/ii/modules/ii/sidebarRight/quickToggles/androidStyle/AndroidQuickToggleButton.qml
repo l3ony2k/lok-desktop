@@ -133,10 +133,10 @@ GroupButton {
                     text: root.buttonIcon
                 }
 
-                // State layer
+                // State layer (lok: none, the hovered tile already changes as a whole)
                 Loader {
                     anchors.fill: parent
-                    active: (root.expandedSize && root.altAction)
+                    active: root.splitLook
                     sourceComponent: Rectangle {
                         radius: iconBackground.radius
                         color: ColorUtils.transparentize(root.colIcon, iconMouseArea.containsPress ? 0.88 : iconMouseArea.containsMouse ? 0.95 : 1)
@@ -277,6 +277,7 @@ GroupButton {
 
     StyledToolTip {
         extraVisibleCondition: root.tooltipText !== ""
+        maximumWidth: 340 // the sidebar window clips anything wider than itself
         text: root.tooltipText
     }
 }

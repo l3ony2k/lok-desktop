@@ -10,8 +10,9 @@ Item {
     property bool shown: false
     property real horizontalPadding: 10
     property real verticalPadding: 5
+    property real maximumWidth: Infinity
     property alias font: tooltipTextObject.font
-    implicitWidth: tooltipTextObject.implicitWidth + 2 * root.horizontalPadding
+    implicitWidth: tooltipTextObject.width + 2 * root.horizontalPadding
     implicitHeight: tooltipTextObject.implicitHeight + 2 * root.verticalPadding
 
     property bool isVisible: backgroundRectangle.implicitHeight > 0
@@ -25,7 +26,7 @@ Item {
         color: Appearance?.colors.colTooltip ?? "#3C4043"
         radius: Appearance?.rounding.verysmall ?? 7
         opacity: shown ? 1 : 0
-        implicitWidth: shown ? (tooltipTextObject.implicitWidth + 2 * root.horizontalPadding) : 0
+        implicitWidth: shown ? (tooltipTextObject.width + 2 * root.horizontalPadding) : 0
         implicitHeight: shown ? (tooltipTextObject.implicitHeight + 2 * root.verticalPadding) : 0
         clip: true
         border.width: 0 // lok: LokFrame below (border drops sides at 1.333 scale)
@@ -45,6 +46,7 @@ Item {
         StyledText {
             id: tooltipTextObject
             anchors.centerIn: parent
+            width: Math.min(Math.ceil(implicitWidth), root.maximumWidth - 2 * root.horizontalPadding)
             text: root.text
             font.pixelSize: Appearance?.font.pixelSize.smaller ?? 14
             font.hintingPreference: Font.PreferNoHinting // Prevent shaky text

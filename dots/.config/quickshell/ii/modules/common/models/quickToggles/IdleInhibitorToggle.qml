@@ -16,5 +16,5 @@ QuickToggleModel {
     mainAction: () => {
         Idle.toggleInhibit()
     }
-    tooltipText: Idle.effectText + "\n" + (Idle.inhibit ? Translation.tr("Click: back to Auto") : Translation.tr("Click: awake for 1 h")) + "\n" + Translation.tr("Right-click: screen, duration")
+    tooltipText: Translation.tr("Awake: %1").arg(statusText) + "\n" + (Idle.inhibit ? Translation.tr("Click: back to Auto") : Translation.tr("Click: awake for 1 h")) + "\n" + Translation.tr("Right-click: screen, duration")
 }

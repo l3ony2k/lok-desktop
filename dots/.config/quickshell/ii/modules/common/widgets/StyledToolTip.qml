@@ -8,6 +8,7 @@ ToolTip {
     id: root
     property bool extraVisibleCondition: true
     property bool alternativeVisibleCondition: false
+    property real maximumWidth: Infinity // longer lines wrap
 
     readonly property bool internalVisibleCondition: (extraVisibleCondition && (parent.hovered === undefined || parent?.hovered)) || alternativeVisibleCondition
     verticalPadding: 5
@@ -30,5 +31,6 @@ ToolTip {
         shown: root.internalVisibleCondition
         horizontalPadding: root.horizontalPadding
         verticalPadding: root.verticalPadding
+        maximumWidth: root.maximumWidth
     }
 }
