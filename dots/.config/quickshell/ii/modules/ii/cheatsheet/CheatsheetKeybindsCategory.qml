@@ -15,11 +15,16 @@ Column {
     required property string categoryName
     readonly property bool isCategorized: categoryName?.length > 0
     property int maxBindWidth: 0
-    // lok: one key-column width for the whole sheet, so descriptions line up across sections
-    property var widthHost: null
-    readonly property int effectiveBindWidth: (Appearance.lok && widthHost) ? widthHost.sharedBindWidth : maxBindWidth
+    // lok: LokCheatsheetKeybinds sets one key-column width per column, so stacked sections line up
+    property int maxTextWidth: 0
+    readonly property real titleWidth: titleText.implicitWidth
+    property int columnBindWidth: 0
+    readonly property int effectiveBindWidth: Math.max(columnBindWidth, maxBindWidth)
     property real columnSpacing: 40
     property real titleSpacing: 7
+    property int shrink: 0 // px taken off the configured font sizes (lok sheet on small screens)
+    readonly property int keySize: Config.options.cheatsheet.fontSize.key - shrink
+    readonly property int commentSize: (Config.options.cheatsheet.fontSize.comment || Appearance.font.pixelSize.smaller) - shrink
 
     // Excellent symbol explaination and source :
     // http://xahlee.info/comp/unicode_computing_symbols.html
@@ -103,8 +108,9 @@ Column {
     spacing: titleSpacing
 
     StyledText {
+        id: titleText
         text: root.isCategorized ? root.categoryName : "Uncategorized"
-        font.pixelSize: Appearance.font.pixelSize.title
+        font.pixelSize: Appearance.font.pixelSize.title - root.shrink * 2
     }
 
     function hasDescription(bind) {
@@ -179,10 +185,7 @@ Column {
             spacing: 16
             Row {
                 id: modRow
-                Component.onCompleted: {
-                    root.maxBindWidth = Math.max(root.maxBindWidth, implicitWidth)
-                    if (root.widthHost) root.widthHost.sharedBindWidth = Math.max(root.widthHost.sharedBindWidth, implicitWidth)
-                }
+                Component.onCompleted: root.maxBindWidth = Math.max(root.maxBindWidth, Math.ceil(implicitWidth))
                 width: root.effectiveBindWidth
                 spacing: 4
                 Repeater {
@@ -195,7 +198,7 @@ Column {
                     delegate: KeyboardKey {
                         required property var modelData
                         key: root.transformKey(modelData)
-                        pixelSize: Config.options.cheatsheet.fontSize.key
+                        pixelSize: root.keySize
                     }
                 }
                 StyledText {
@@ -209,7 +212,7 @@ Column {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: !keyBlacklist.includes(bindLine.keyData.key)
                     key: root.transformKey(bindLine.keyData.key)
-                    pixelSize: Config.options.cheatsheet.fontSize.key
+                    pixelSize: root.keySize
                     color: Appearance.colors.colOnLayer0
                 }
             }
@@ -219,9 +222,10 @@ Column {
                 implicitHeight: commentText.implicitHeight
                 StyledText {
                     id: commentText
+                    Component.onCompleted: root.maxTextWidth = Math.max(root.maxTextWidth, Math.ceil(implicitWidth))
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: parent.left
-                    font.pixelSize: Config.options.cheatsheet.fontSize.comment || Appearance.font.pixelSize.smaller
+                    font.pixelSize: root.commentSize
                     text: root.transformDescription(bindLine.keyData, bindLine.categoryName)
                 }
             }

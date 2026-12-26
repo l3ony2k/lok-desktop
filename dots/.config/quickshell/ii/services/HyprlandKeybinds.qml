@@ -67,7 +67,10 @@ Singleton {
                             groups.push(group)
                         }
                     }
-                    root.keybindCategories = groups
+                    // most looked-up sections first; anything new keeps its bind order at the end
+                    const order = ["Shell", "Utilities", "Window", "Workspace", "Session", "App", "Media", "Screen", "Voice", "Navigation"]
+                    const rank = g => order.includes(g) ? order.indexOf(g) : order.length
+                    root.keybindCategories = groups.map((g, i) => [g, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0])
                 } catch (e) {
                     console.error("[CheatsheetKeybinds] Error parsing keybinds:", e)
                 }

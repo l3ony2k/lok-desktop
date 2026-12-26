@@ -171,7 +171,11 @@ Scope { // Scope
                             }
                         }
 
-                        CheatsheetKeybinds {}
+                        Loader {
+                            sourceComponent: Appearance.lok ? lokSheet : plainSheet
+                            Component { id: lokSheet; LokCheatsheetKeybinds {} }
+                            Component { id: plainSheet; CheatsheetKeybinds {} }
+                        }
                         CheatsheetPeriodicTable {}
                     }
                 }

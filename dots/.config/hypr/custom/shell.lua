@@ -72,26 +72,27 @@ function M.bind_keys()
     local qsScripts = "$HOME/.config/quickshell/ii/scripts"
 
     -- Launcher / overview / clipboard / emoji
-    shell_bind("SUPER + Space", g("searchOnlyToggle"), n .. "panel-toggle launcher")
-    shell_bind("SUPER + Tab", g("overviewWorkspacesToggle"), n .. "window-switcher")
+    shell_bind("SUPER + Space", g("searchOnlyToggle"), n .. "panel-toggle launcher", { description = "Shell: Search" })
+    shell_bind("SUPER + Tab", g("overviewWorkspacesToggle"), n .. "window-switcher", { description = "Shell: Overview" })
     shell_bind("XF86LaunchA", g("overviewWorkspacesToggle"), n .. "window-switcher")
-    shell_bind("SUPER + V", g("overviewClipboardToggle"), n .. "panel-toggle clipboard")
-    shell_bind("SUPER + Period", g("overviewEmojiToggle"), n .. "panel-toggle launcher /emo")
+    shell_bind("SUPER + V", g("overviewClipboardToggle"), n .. "panel-toggle clipboard", { description = "Utilities: Clipboard history" })
+    shell_bind("SUPER + Period", g("overviewEmojiToggle"), n .. "panel-toggle launcher /emo", { description = "Utilities: Emoji picker" })
 
     -- Sidebars: ii's left sidebar is the system/scratchpad side, right is toggles + notifications
     for _, k in ipairs({ "SUPER + A", "SUPER + B", "SUPER + O" }) do
-        shell_bind(k, g("sidebarLeftToggle"), n .. "panel-toggle control-center system")
+        shell_bind(k, g("sidebarLeftToggle"), n .. "panel-toggle control-center system", k == "SUPER + A" and { description = "Shell: Left sidebar" } or nil)
     end
     shell_bind("SUPER + ALT + A", g("sidebarLeftToggleDetach"), n .. "panel-toggle control-center system")
-    shell_bind("SUPER + N", g("sidebarRightToggle"), n .. "panel-toggle control-center")
-    shell_bind("SUPER + M", g("mediaControlsToggle"), n .. "panel-toggle control-center media")
-    shell_bind("SUPER + J", g("barToggle"), n .. "bar-toggle")
-    shell_bind("CTRL + ALT + Delete", g("sessionToggle"), n .. "panel-toggle session")
+    shell_bind("SUPER + N", g("sidebarRightToggle"), n .. "panel-toggle control-center", { description = "Shell: Right sidebar" })
+    shell_bind("SUPER + M", g("mediaControlsToggle"), n .. "panel-toggle control-center media", { description = "Shell: Media controls" })
+    shell_bind("SUPER + J", g("barToggle"), n .. "bar-toggle", { description = "Shell: Show or hide the bar" })
+    shell_bind("CTRL + ALT + Delete", g("sessionToggle"), n .. "panel-toggle session", { description = "Session: Session menu" })
 
     -- ii-only surfaces: say so instead of doing nothing
-    shell_bind("SUPER + Slash", g("cheatsheetToggle"), only_in_ii("Cheatsheet"))
-    shell_bind("SUPER + K", g("oskToggle"), only_in_ii("On-screen keyboard"))
-    shell_bind("SUPER + G", g("overlayToggle"), only_in_ii("Widget overlay"))
+    shell_bind("SUPER + Slash", g("cheatsheetToggle"), only_in_ii("Cheatsheet"), { description = "Shell: This cheatsheet" })
+    shell_bind("SUPER + K", g("oskToggle"), only_in_ii("On-screen keyboard"), { description = "Shell: On-screen keyboard" })
+    shell_bind("SUPER + G", g("overlayToggle"), only_in_ii("Widget overlay"), { description = "Shell: Widget overlay" })
+    -- Every key above and below carries a description: the cheatsheet (Super + /) only lists binds that have one.
     unbind_all("SUPER + SHIFT + T") -- screen translation removed (2026-12-26): it uploaded the screen to uguu.se
 
     -- Brightness (volume keys use wpctl in both shells and stay as they are)
@@ -101,23 +102,23 @@ function M.bind_keys()
         n .. "brightness-down", { locked = true, repeating = true })
 
     -- Wallpaper and theme
-    shell_bind("CTRL + SUPER + T", g("wallpaperSelectorToggle"), n .. "panel-toggle wallpaper")
-    shell_bind("CTRL + SUPER + ALT + T", g("wallpaperSelectorRandom"), n .. "wallpaper-random")
-    shell_bind("CTRL + SUPER + SHIFT + D", g("toggleLightDark"), n .. "theme-mode-toggle")
+    shell_bind("CTRL + SUPER + T", g("wallpaperSelectorToggle"), n .. "panel-toggle wallpaper", { description = "Shell: Change wallpaper" })
+    shell_bind("CTRL + SUPER + ALT + T", g("wallpaperSelectorRandom"), n .. "wallpaper-random", { description = "Shell: Random wallpaper" })
+    shell_bind("CTRL + SUPER + SHIFT + D", g("toggleLightDark"), n .. "theme-mode-toggle", { description = "Shell: Light or dark mode" })
 
     -- Screenshots, OCR, recording (ii's fallbacks work without ii)
-    shell_bind("SUPER + ALT + S", g("regionScreenshot"), n .. "screenshot-region")
+    shell_bind("SUPER + ALT + S", g("regionScreenshot"), n .. "screenshot-region", { description = "Utilities: Screen snip" })
     -- F5 position (KEY_SYSRQ = Print): the snip tool instead of a silent full-screen copy (2026-12-26).
     -- Ctrl + F5 (Ctrl + Print) still takes the full screen: file + clipboard.
     shell_bind("Print", g("regionScreenshot"), n .. "screenshot-region", { description = "Utilities: Screen snip (F5 key)" })
     unbind_all("SUPER + SHIFT + A") -- Google Lens removed (2026-12-26): it uploaded the snip to uguu.se
     shell_bind("SUPER + SHIFT + X", g("regionOcr"),
-        [[pidof slurp || (grim -g "$(slurp $SLURP_ARGS)" /tmp/ocr_image.png && tesseract /tmp/ocr_image.png stdout -l "$(tesseract --list-langs | awk 'NR>1{print $1}' | paste -sd+)" | wl-copy; rm -f /tmp/ocr_image.png)]])
-    shell_bind("SUPER + SHIFT + R", g("regionRecord"), qsScripts .. "/videos/record.sh", { locked = true })
+        [[pidof slurp || (grim -g "$(slurp $SLURP_ARGS)" /tmp/ocr_image.png && tesseract /tmp/ocr_image.png stdout -l "$(tesseract --list-langs | awk 'NR>1{print $1}' | paste -sd+)" | wl-copy; rm -f /tmp/ocr_image.png)]], { description = "Utilities: Text recognition >> clipboard" })
+    shell_bind("SUPER + SHIFT + R", g("regionRecord"), qsScripts .. "/videos/record.sh", { locked = true, description = "Utilities: Record region (no sound)" })
     shell_bind("SUPER + ALT + R", g("regionRecord"), qsScripts .. "/videos/record.sh", { locked = true })
 
     -- Settings: ii's settings app vs. Noctalia's settings window
-    shell_bind("SUPER + I", settingsApp, n .. "settings-toggle")
+    shell_bind("SUPER + I", settingsApp, n .. "settings-toggle", { description = "Shell: Settings" })
 
     -- Restart the current shell (ii still goes through the ii-restart check)
     unbind_all("CTRL + SUPER + R")
