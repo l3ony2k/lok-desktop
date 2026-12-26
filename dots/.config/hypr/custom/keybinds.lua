@@ -94,10 +94,18 @@ hl.bind("SUPER + ALT + S",
 -- AI summary of the selection needs ollama, which is not installed: the key did nothing (2026-12-27)
 hl.unbind("SUPER + SHIFT + ALT + mouse:273")
 
---##! Volume up also unmutes, like dragging the slider (2026-12-27)
+--##! Full-screen screenshot: one capture for file and clipboard, with a message (2026-12-27)
+hl.unbind("CTRL + Print")
+hl.bind("CTRL + Print", hl.dsp.exec_cmd([[d="$(xdg-user-dir PICTURES)/Screenshots"; mkdir -p "$d"; f="$d/Screenshot_$(date +%Y-%m-%d_%H.%M.%S).png"; if grim -o "$(hyprctl activeworkspace -j | jq -r .monitor)" "$f"; then wl-copy < "$f"; notify-send -e -t 2500 -a Screenshot -i camera-photo "Screenshot copied and saved" "$f"; else notify-send -a Screenshot -i camera-photo "Screenshot failed"; fi]]),
+    { locked = true, description = "Utilities: Full screen >> clipboard & file" })
+hl.unbind("CTRL + ALT + R")
+hl.bind("CTRL + ALT + R", hl.dsp.exec_cmd("$HOME/.config/quickshell/ii/scripts/videos/record.sh --fullscreen"),
+    { locked = true, description = "Utilities: Record screen (no sound)" })
+
+--##! Volume up also unmutes, like dragging the slider; 0.99 = the shell's volume limit (2026-12-27)
 hl.unbind("XF86AudioRaiseVolume")
 hl.bind("XF86AudioRaiseVolume",
-    hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ -l 1.5"),
+    hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ -l 0.99"),
     { locked = true, repeating = true })
 
 --##! Shell switch: ii <-> Noctalia (2026-12-06)

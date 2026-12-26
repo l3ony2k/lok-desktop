@@ -32,13 +32,16 @@ Singleton {
         const cropToStdout = `${cropBase} -`
         const cropInPlace = `${cropBase} '${StringUtils.shellSingleQuoteEscape(screenshotPath)}'`
         const cleanup = `rm '${StringUtils.shellSingleQuoteEscape(screenshotPath)}'`
+        // Short message after the capture; -e: not kept in the notification list
+        const say = (title, body = "") => `notify-send -e -t 2500 -a Screenshot -i camera-photo '${title}' ${body}`
+        const failed = say("Screenshot failed")
         const slurpRegion = `${rx},${ry} ${rw}x${rh}`
         const annotationCommand = `${Config.options.regionSelector.annotation.useSatty ? "satty" : "swappy"} -f -`;
         switch (action) {
             case ScreenshotAction.Action.Copy:
                 if (saveDir === "") {
                     // not saving the screenshot, just copy to clipboard
-                    return ["bash", "-c", `${cropToStdout} | wl-copy && ${cleanup}`]
+                    return ["bash", "-c", `set -o pipefail; if ${cropToStdout} | wl-copy; then ${cleanup}; ${say("Screenshot copied")}; else ${failed}; fi`]
                     break;
                 }
                 return [
@@ -47,7 +50,7 @@ Singleton {
                     saveFileName="screenshot-$(date '+%Y-%m-%d_%H.%M.%S').png" && \
                     savePath="${saveDir}/$saveFileName" && \
                     ${cropToStdout} | tee >(wl-copy) > "$savePath" && \
-                    ${cleanup}`
+                    ${cleanup} && ${say("Screenshot copied and saved", '"$savePath"')} || ${failed}`
                 ]
 
                 break;
@@ -55,7 +58,7 @@ Singleton {
                 return ["bash", "-c", `${cropToStdout} | ${annotationCommand} && ${cleanup}`]
                 break;
             case ScreenshotAction.Action.CharRecognition:
-                return ["bash", "-c", `${cropInPlace} && tesseract '${StringUtils.shellSingleQuoteEscape(screenshotPath)}' stdout -l $(tesseract --list-langs | awk 'NR>1{print $1}' | tr '\\n' '+' | sed 's/\\+$/\\n/') | wl-copy && ${cleanup}`]
+                return ["bash", "-c", `${cropInPlace} && t=$(tesseract '${StringUtils.shellSingleQuoteEscape(screenshotPath)}' stdout -c preserve_interword_spaces=1 -l $(tesseract --list-langs | awk 'NR>1 && $1 != "osd" {print $1}' | tr '\\n' '+' | sed 's/\\+$/\\n/')); ${cleanup}; if [ -n "$(tr -d '[:space:]' <<< "$t")" ]; then printf %s "$t" | wl-copy; ${say("Text copied", '"$(head -c 120 <<< "$t")"')}; else ${say("No text found")}; fi`]
                 break;
             case ScreenshotAction.Action.Record:
                 return ["bash", "-c", `${Directories.recordScriptPath} --region '${slurpRegion}'`]
