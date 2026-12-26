@@ -220,6 +220,7 @@ Scope {
                         id: sessionFirmwareReboot
                         buttonIcon: "settings_applications"
                         buttonText: Translation.tr("Reboot to firmware settings")
+                        shortText: Translation.tr("Firmware")
                         onClicked: {
                             Session.rebootToFirmware();
                             sessionRoot.hide();
@@ -234,15 +235,9 @@ Scope {
                 }
 
                 DescriptionLabel {
+                    visible: !Appearance.lok // lok: every tile carries its own label
                     Layout.alignment: Qt.AlignHCenter
-                    // lok: the label names the hovered tile (session tiles have no tooltip in lok)
-                    text: {
-                        if (Appearance.lok) for (let i = 0; i < sessionGrid.children.length; i++) {
-                            const c = sessionGrid.children[i];
-                            if (c.hovered && c.buttonText) return c.buttonText;
-                        }
-                        return sessionRoot.subtitle;
-                    }
+                    text: sessionRoot.subtitle
                 }
             }
 

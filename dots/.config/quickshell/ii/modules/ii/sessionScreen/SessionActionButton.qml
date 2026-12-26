@@ -8,6 +8,7 @@ RippleButton {
 
     property string buttonIcon
     property string buttonText
+    property string shortText: buttonText // lok: label inside the tile
     property bool keyboardDown: false
     property real size: 120
 
@@ -49,13 +50,27 @@ RippleButton {
         }
     }
 
-    contentItem: MaterialSymbol {
-        id: icon
-        anchors.fill: parent
-        color: button.colText
-        horizontalAlignment: Text.AlignHCenter
-        iconSize: 45
-        text: buttonIcon
+    contentItem: Item {
+        MaterialSymbol {
+            id: icon
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: Appearance.lok ? -10 : 0
+            color: button.colText
+            horizontalAlignment: Text.AlignHCenter
+            iconSize: Appearance.lok ? 40 : 45
+            text: buttonIcon
+        }
+        StyledText {
+            visible: Appearance.lok
+            anchors {
+                horizontalCenter: parent.horizontalCenter
+                bottom: parent.bottom
+                bottomMargin: 8
+            }
+            font.pixelSize: Appearance.font.pixelSize.smaller
+            color: button.colText
+            text: button.shortText
+        }
     }
 
     LokFrame {
