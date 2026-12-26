@@ -33,7 +33,7 @@ Singleton {
         const cropInPlace = `${cropBase} '${StringUtils.shellSingleQuoteEscape(screenshotPath)}'`
         const cleanup = `rm '${StringUtils.shellSingleQuoteEscape(screenshotPath)}'`
         // Short message after the capture; -e: not kept in the notification list
-        const say = (title, body = "") => `notify-send -e -t 2500 -a Screenshot -i camera-photo '${title}' ${body}`
+        const say = (title, body = "") => `notify-send -e -t 2500 -a Screenshot '${title}' ${body}`
         const failed = say("Screenshot failed")
         const slurpRegion = `${rx},${ry} ${rw}x${rh}`
         const annotationCommand = `${Config.options.regionSelector.annotation.useSatty ? "satty" : "swappy"} -f -`;

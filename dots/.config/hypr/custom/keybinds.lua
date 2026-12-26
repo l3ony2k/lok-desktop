@@ -96,7 +96,7 @@ hl.unbind("SUPER + SHIFT + ALT + mouse:273")
 
 --##! Full-screen screenshot: one capture for file and clipboard, with a message (2026-12-27)
 hl.unbind("CTRL + Print")
-hl.bind("CTRL + Print", hl.dsp.exec_cmd([[d="$(xdg-user-dir PICTURES)/Screenshots"; mkdir -p "$d"; f="$d/Screenshot_$(date +%Y-%m-%d_%H.%M.%S).png"; if grim -o "$(hyprctl activeworkspace -j | jq -r .monitor)" "$f"; then wl-copy < "$f"; notify-send -e -t 2500 -a Screenshot -i camera-photo "Screenshot copied and saved" "$f"; else notify-send -a Screenshot -i camera-photo "Screenshot failed"; fi]]),
+hl.bind("CTRL + Print", hl.dsp.exec_cmd([[d="$(xdg-user-dir PICTURES)/Screenshots"; mkdir -p "$d"; f="$d/Screenshot_$(date +%Y-%m-%d_%H.%M.%S).png"; if grim -o "$(hyprctl activeworkspace -j | jq -r .monitor)" "$f"; then wl-copy < "$f"; notify-send -e -t 2500 -a Screenshot "Screenshot copied and saved" "$f"; else notify-send -a Screenshot "Screenshot failed"; fi]]),
     { locked = true, description = "Utilities: Full screen >> clipboard & file" })
 hl.unbind("CTRL + ALT + R")
 hl.bind("CTRL + ALT + R", hl.dsp.exec_cmd("$HOME/.config/quickshell/ii/scripts/videos/record.sh --fullscreen"),

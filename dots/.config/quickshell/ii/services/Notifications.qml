@@ -67,7 +67,7 @@ Singleton {
         onTriggered: () => {
             const index = root.list.findIndex((notif) => notif.notificationId === notificationId);
             const notifObject = root.list[index];
-            print("[Notifications] Notification timer triggered for ID: " + notificationId + ", transient: " + notifObject?.isTransient);
+            if (!notifObject) { destroy(); return; } // dismissed before it timed out
             if (notifObject.isTransient) root.discardNotification(notificationId);
             else root.timeoutNotification(notificationId);
             destroy()
@@ -75,6 +75,7 @@ Singleton {
     }
 
     property bool silent: false
+    readonly property int maxKept: 200 // oldest ones go first
     property int unread: 0
     property var filePath: Directories.notificationsPath
     property list<Notif> list: []
@@ -91,7 +92,7 @@ Singleton {
     }
 
     function stringifyList(list) {
-        return JSON.stringify(list.map((notif) => notifToJSON(notif)), null, 2);
+        return JSON.stringify(list.filter((notif) => !notif.isTransient).map((notif) => notifToJSON(notif)), null, 2);
     }
     
     onListChanged: {
@@ -168,18 +169,21 @@ Singleton {
                 "time": Date.now(),
             });
 			root.list = [...root.list, newNotifObject];
+            if (root.list.length > root.maxKept) root.discardNotification(root.list[0].notificationId);
             root.persistImages(newNotifObject);
 
-            // Popup
-            if (!root.popupInhibited) {
-                newNotifObject.popup = true;
-                if (notification.expireTimeout != 0) {
+            // Popup. Transient ones ("copied", "saved") are never kept: they expire even when no popup is
+            // shown, and leave no unread mark.
+            const isTransient = newNotifObject.isTransient;
+            if (!root.popupInhibited || isTransient) {
+                newNotifObject.popup = !root.popupInhibited;
+                if (notification.expireTimeout != 0 || isTransient) {
                     newNotifObject.timer = notifTimerComponent.createObject(root, {
                         "notificationId": newNotifObject.notificationId,
-                        "interval": notification.expireTimeout < 0 ? (Config?.options.notifications.timeout ?? 7000) : notification.expireTimeout,
+                        "interval": notification.expireTimeout <= 0 ? (Config?.options.notifications.timeout ?? 7000) : notification.expireTimeout,
                     });
                 }
-                root.unread++;
+                if (!isTransient) root.unread++;
             }
             root.notify(newNotifObject);
             // console.log(notifToString(newNotifObject));
@@ -277,7 +281,7 @@ Singleton {
     function cancelTimeout(id) {
         const index = root.list.findIndex((notif) => notif.notificationId === id);
         if (root.list[index] != null)
-            root.list[index].timer.stop();
+            root.list[index].timer?.stop();
     }
 
     function timeoutNotification(id) {
