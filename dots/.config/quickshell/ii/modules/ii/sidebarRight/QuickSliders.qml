@@ -97,14 +97,18 @@ Rectangle {
         
         MaterialSymbol {
             id: icon
-            property bool nearFull: quickSlider.value >= 0.9
+            // lok: one fixed spot for every slider; the icon only steps left of the handle while
+            // the handle would cross it. Material keeps following the handle from 90 % up.
+            readonly property real handleGap: quickSlider.width - (quickSlider.handle.x + quickSlider.handle.width) // free space right of the handle
+            readonly property bool underHandle: handleGap > 6 && handleGap < 14 + width + 6
+            property bool nearFull: Appearance.lok ? handleGap < 14 + width + 6 : quickSlider.value >= 0.9
             anchors {
                 verticalCenter: quickSlider.verticalCenter
-                right: nearFull ? quickSlider.handle.right : quickSlider.right
-                rightMargin: nearFull ? 14 : 8
+                right: nearFull && !Appearance.lok ? quickSlider.handle.right : quickSlider.right
+                rightMargin: Appearance.lok ? (underHandle ? handleGap + 14 : 14) : nearFull ? 14 : 8
             }
             iconSize: 20
-            color: nearFull && !quickSlider.muted ? (Appearance.lok ? Appearance.colors.colOnMeterFill : Appearance.colors.colOnPrimary) : Appearance.colors.colOnSecondaryContainer
+            color: quickSlider.muted && Appearance.lok ? Appearance.colors.colSubtext : nearFull && !quickSlider.muted ? (Appearance.lok ? Appearance.colors.colOnMeterFill : Appearance.colors.colOnPrimary) : Appearance.colors.colOnSecondaryContainer
             text: quickSlider.materialSymbol
 
             Behavior on color {
