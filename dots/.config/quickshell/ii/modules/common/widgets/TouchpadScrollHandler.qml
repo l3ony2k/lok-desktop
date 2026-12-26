@@ -19,7 +19,7 @@ MouseArea {
     property bool active: false
 
     parent: flickable
-    anchors.fill: flickable
+    anchors.fill: parent // not `flickable`: the declared parent is its contentItem until `parent` applies
     z: 1000
     acceptedButtons: Qt.NoButton
     enabled: gain > 0 && gain !== 1

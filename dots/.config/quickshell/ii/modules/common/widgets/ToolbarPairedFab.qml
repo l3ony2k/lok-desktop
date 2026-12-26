@@ -21,6 +21,7 @@ Item {
         z: Appearance.lok ? 1 : 0 // lok: the frame sits on top of the fill, not under it
         sourceComponent: StyledRectangularShadow {
             target: fabWidget
+            anchors.fill: parent // the Loader covers fabWidget; anchoring to it from in here is not allowed
             radius: fabWidget.buttonRadius
         }
     }
