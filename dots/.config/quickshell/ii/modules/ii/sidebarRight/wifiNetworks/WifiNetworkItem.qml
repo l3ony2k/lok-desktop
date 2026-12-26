@@ -51,6 +51,15 @@ DialogListItem {
             }
         }
 
+        StyledText { // Why the last attempt failed
+            Layout.fillWidth: true
+            Layout.topMargin: 4
+            visible: text.length > 0
+            text: Network.wifiErrorSsid === root.wifiNetwork?.ssid ? Network.wifiError : ""
+            font.pixelSize: Appearance.font.pixelSize.smaller
+            color: Appearance.colors.colError
+        }
+
         ColumnLayout { // Password
             id: passwordPrompt
             Layout.topMargin: 8

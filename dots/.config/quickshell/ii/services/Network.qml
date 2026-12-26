@@ -6,6 +6,8 @@ pragma ComponentBehavior: Bound
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import qs.modules.common
+import qs.services
 import qs.services.network
 
 /**
@@ -21,6 +23,9 @@ Singleton {
     property bool wifiScanning: false
     property bool wifiConnecting: connectProc.running
     property WifiAccessPoint wifiConnectTarget
+    // Why the last connection attempt failed, shown in that network's row
+    property string wifiErrorSsid: ""
+    property string wifiError: ""
     readonly property list<WifiAccessPoint> wifiNetworks: []
     readonly property WifiAccessPoint active: wifiNetworks.find(n => n.active) ?? null
     readonly property list<var> friendlyWifiNetworks: [...wifiNetworks].sort((a, b) => {
@@ -72,8 +77,21 @@ Singleton {
         accessPoint.askingPassword = false;
         root.wifiConnectTarget = accessPoint;
         // We use this instead of `nmcli connection up SSID` because this also creates a connection profile
-        connectProc.exec(["nmcli", "dev", "wifi", "connect", accessPoint.ssid])
+        root.runConnect(accessPoint, "");
+    }
 
+    // One path for both cases. With a password: put it into the saved profile, or let nmcli create the
+    // profile when there is none (`connection modify` alone fails for a network never joined before).
+    function runConnect(accessPoint: WifiAccessPoint, password: string): void {
+        root.wifiErrorSsid = "";
+        root.wifiError = "";
+        connectProc.lastError = "";
+        connectProc.triedPassword = password.length > 0;
+        connectProc.exec({
+            "environment": { "LANG": "C", "LC_ALL": "C", "SSID": accessPoint.ssid, "PASSWORD": password },
+            "command": ["bash", "-c", 'if [ -z "$PASSWORD" ] || nmcli connection modify "$SSID" wifi-sec.psk "$PASSWORD" 2>/dev/null; '
+                + 'then exec nmcli dev wifi connect "$SSID"; else exec nmcli dev wifi connect "$SSID" password "$PASSWORD"; fi']
+        });
     }
 
     function disconnectWifiNetwork(): void {
@@ -87,13 +105,8 @@ Singleton {
     function changePassword(network: WifiAccessPoint, password: string, username = ""): void {
         // TODO: enterprise wifi with username
         network.askingPassword = false;
-        changePasswordProc.exec({
-            "environment": {
-                "PASSWORD": password,
-                "SSID": network.ssid
-            },
-            "command": ["bash", "-c", 'nmcli connection modify "$SSID" wifi-sec.psk "$PASSWORD"']
-        })
+        root.wifiConnectTarget = network;
+        root.runConnect(network, password);
     }
 
     Process {
@@ -102,10 +115,8 @@ Singleton {
 
     Process {
         id: connectProc
-        environment: ({
-            LANG: "C",
-            LC_ALL: "C"
-        })
+        property string lastError: ""
+        property bool triedPassword: false
         stdout: SplitParser {
             onRead: line => {
                 // print(line)
@@ -115,14 +126,18 @@ Singleton {
         stderr: SplitParser {
             onRead: line => {
                 // print("err:", line)
-                if (line.includes("Secrets were required")) {
-                    root.wifiConnectTarget.askingPassword = true
-                }
+                if (line.trim().length > 0) connectProc.lastError = line;
             }
         }
         onExited: (exitCode, exitStatus) => {
-            root.wifiConnectTarget.askingPassword = (exitCode !== 0)
-            root.wifiConnectTarget = null
+            const target = root.wifiConnectTarget; // null when the network vanished from the scan meanwhile
+            root.wifiConnectTarget = null;
+            if (!target || exitCode === 0) return;
+            const secrets = /secrets were required|psk|802-11-wireless-security/i.test(connectProc.lastError);
+            target.askingPassword = target.isSecure;
+            if (secrets && !connectProc.triedPassword) return; // first contact: just ask
+            root.wifiErrorSsid = target.ssid;
+            root.wifiError = secrets ? Translation.tr("Wrong password") : Translation.tr("Could not connect");
         }
     }
 
@@ -130,14 +145,6 @@ Singleton {
         id: disconnectProc
         stdout: SplitParser {
             onRead: getNetworks.running = true
-        }
-    }
-
-    Process {
-        id: changePasswordProc
-        onExited: { // Re-attempt connection after changing password
-            connectProc.running = false
-            connectProc.running = true
         }
     }
 
@@ -190,9 +197,10 @@ Singleton {
             let hasWifi = false;
             let wifiStatus = "disconnected";
             lines.forEach(line => {
-                if (line.includes("ethernet") && line.includes("connected"))
+                const [type, state = ""] = line.split(":"); // "disconnected" contains "connected": compare exactly
+                if (type === "ethernet" && /^connected\b/.test(state))
                     hasEthernet = true;
-                else if (line.includes("wifi:")) {
+                else if (type === "wifi") {
                     if (line.includes("disconnected")) {
                         wifiStatus = "disconnected"
                     }
