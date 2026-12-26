@@ -155,6 +155,7 @@ WindowDialog {
         // lok: switch rows keep their 10 px hover padding outside the content edge
         Layout.leftMargin: Appearance.lok ? -10 : 0
         Layout.rightMargin: Appearance.lok ? -10 : 0
+        Layout.fillHeight: true
 
         WindowDialogSlider {
             anchors {
@@ -168,39 +169,6 @@ WindowDialog {
         }
     }
 
-    WindowDialogSectionHeader {
-        text: Translation.tr("Gamma")
-    }
-
-    WindowDialogSeparator {
-        Layout.topMargin: -22
-        Layout.leftMargin: 0
-        Layout.rightMargin: 0
-    }
-
-    Column {
-        id: gammaColumn
-        Layout.topMargin: -16
-        Layout.fillWidth: true
-        // lok: switch rows keep their 10 px hover padding outside the content edge
-        Layout.leftMargin: Appearance.lok ? -10 : 0
-        Layout.rightMargin: Appearance.lok ? -10 : 0
-        Layout.fillHeight: true
-
-        WindowDialogSlider {
-            anchors {
-                left: parent.left
-                right: parent.right
-                leftMargin: 4
-                rightMargin: 4
-            }
-            from: Hyprsunset.gammaLowerLimit / 100
-            value: Hyprsunset.gamma / 100
-            onMoved: Hyprsunset.setGamma(value * 100)
-            tooltipContent: `${Math.round(value * 100)}%`
-        }
-    }
-    
     WindowDialogSeparator { // footer divider like the other dialogs
         visible: Appearance.lok
     }

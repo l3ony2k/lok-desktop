@@ -90,7 +90,7 @@ Item { // Bar content region
         // Visual content
         ScrollHint {
             reveal: barLeftSideMouseArea.hovered
-            icon: Hyprsunset.gamma === 100 ? "light_mode" : "wb_twilight"
+            icon: "light_mode"
             tooltipText: Translation.tr("Scroll to change brightness")
             side: "left"
             z: 10 // above the sidebar buttons (their hover fill is opaque in lok)
