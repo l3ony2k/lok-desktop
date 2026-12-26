@@ -390,7 +390,7 @@ MouseArea {
             anchors.verticalCenter: parent.verticalCenter
             fill: 1
             text: pair.icon
-            font.family: pair.iconFamily
+            font.family: Appearance.lok ? Appearance.font.family.iconLok : pair.iconFamily
             iconSize: Appearance.font.pixelSize.huge
             animateChange: true
             color: pair.color

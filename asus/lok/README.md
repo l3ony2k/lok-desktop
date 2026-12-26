@@ -6,8 +6,11 @@ A greyscale, square, thin-line style on top of end-4's ii. Switch it with `appea
 - ii code: every change checks `Appearance.lok`, so `material` keeps upstream's behaviour.
 - Colours: `scripts/colors/lok/lok_palette.py` and `apply-lok.sh` (called by `switchwall.sh`). They also write
   `~/.config/hypr/custom/lok.lua` (generated: rounding 0, 1 px grey border, no shadow), which `custom/general.lua` loads.
-- Icons: `fonts/LokIcons*.ttf`, installed to `~/.local/share/fonts/lok-icons/`. They are Tabler Icons 300/200 (MIT)
-  with Material Symbols name ligatures. Rebuild with `icon-build/build_lok_icons.py <tabler ttf> "Lok Icons" LokIcons.ttf`.
+- Icons: `fonts/LokCarbon.ttf` (IBM Carbon 11.94.0, Apache-2.0, `fonts/LICENSE.carbon`), installed to
+  `~/.local/share/fonts/lok-icons/`, reached through Material Symbols name ligatures. Carbon is drawn on a 32 px grid, so
+  `MaterialSymbol.qml` snaps icons to 32 device px (20 logical at scale 1.6). Mapping: `icon-build/carbon-map.py`; rebuild with
+  `icon-build/build_lok_carbon.py`, then regenerate the name list in `lokIcons.js` if names were added.
+  The earlier Tabler font (`fonts/LokIcons*.ttf`, MIT, `build_lok_icons.py`) is kept.
 - Wallpapers, installed to `~/Pictures/Wallpapers/`:
   - `wallpapers/lok-dots-{dark,light}.png`: a dot grid made for lok.
   - `wallpapers/wallhaven-7jmgey-lok.png` and `-lok-light.png`: the ASCII "Creation of Adam" hands, from wallhaven

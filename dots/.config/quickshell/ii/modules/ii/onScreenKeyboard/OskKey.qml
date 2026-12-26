@@ -112,7 +112,7 @@ RippleButton {
         anchors.rightMargin: Appearance.lok ? 8 : 0
         fontSizeMode: Appearance.lok ? Text.HorizontalFit : Text.FixedSize
         minimumPixelSize: 9
-        font.family: (isBackspace || isEnter) ? Appearance.font.family.iconMaterial : Appearance.font.family.main
+        font.family: (isBackspace || isEnter) ? (Appearance.lok ? Appearance.font.family.iconLok : Appearance.font.family.iconMaterial) : Appearance.font.family.main
         font.pixelSize: root.shape == "fn" ? Appearance.font.pixelSize.small : 
             (isBackspace || isEnter) ? Appearance.font.pixelSize.huge :
             Appearance.font.pixelSize.large

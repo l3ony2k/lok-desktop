@@ -262,8 +262,8 @@ Singleton {
             property string numbers: Config.options.appearance.fonts.numbers
             property string title: Config.options.appearance.fonts.title
             property string iconMaterial: "Material Symbols Sharp"
-            // lok: Tabler Icons glyphs behind Material Symbols names (fonts/LokIcons*.ttf)
-            property string iconLok: "Lok Icons"
+            // lok: IBM Carbon glyphs behind Material Symbols names (asus/lok/fonts/LokCarbon.ttf)
+            property string iconLok: "Lok Carbon"
             property string iconNerd: Config.options.appearance.fonts.iconNerd
             property string monospace: Config.options.appearance.fonts.monospace
             property string reading: Config.options.appearance.fonts.reading

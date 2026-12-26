@@ -1,5 +1,6 @@
 import qs.modules.common
 import QtQuick
+import Quickshell
 import "lokIcons.js" as LokIcons
 
 StyledText {
@@ -7,14 +8,22 @@ StyledText {
     property real iconSize: Appearance?.font.pixelSize.small ?? 16
     property real fill: 0
     property real truncatedFill: fill.toFixed(1) // Reduce memory consumption spikes from constant font remapping
-    // lok style: draw the same Material Symbols name with Tabler glyphs ("Lok Icons" ligatures);
+    // lok style: draw the same Material Symbols name with IBM Carbon glyphs ("Lok Carbon" ligatures);
     // names the font does not know keep the Material font.
     readonly property bool useLokIcons: (Appearance?.lok ?? false) && LokIcons.has(root.text)
+    // Carbon is drawn on a 32 px grid with 2 px strokes, so sizes near 32 device px become
+    // exactly 32 (20 logical at scale 1.6); others go to the nearest multiple of 8 device px.
+    readonly property real lokIconSize: {
+        const dpr = root.QsWindow.window?.devicePixelRatio || Appearance?.dpr || 1;
+        const px = root.iconSize * dpr;
+        const snapped = (px >= 26.8 && px <= 38.8) ? 32 : Math.max(16, Math.round(px / 8) * 8);
+        return Math.max(1, Math.round(snapped / dpr));
+    }
     renderType: Text.NativeRendering
     font {
         hintingPreference: Font.PreferNoHinting
         family: root.useLokIcons ? Appearance.font.family.iconLok : (Appearance?.font.family.iconMaterial ?? "Material Symbols Rounded")
-        pixelSize: iconSize
+        pixelSize: root.useLokIcons ? root.lokIconSize : iconSize
         weight: root.useLokIcons ? Font.Normal : Font.Normal + (Font.DemiBold - Font.Normal) * truncatedFill
         variableAxes: root.useLokIcons ? ({}) : {
             "FILL": truncatedFill,

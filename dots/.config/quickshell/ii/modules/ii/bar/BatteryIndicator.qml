@@ -74,13 +74,13 @@ MouseArea {
                     anchors.centerIn: parent
                     renderType: Text.NativeRendering
                     font {
-                        family: Appearance.font.family.iconMaterial
-                        pixelSize: 11
+                        family: Appearance.lok ? Appearance.font.family.iconLok : Appearance.font.family.iconMaterial
+                        pixelSize: Appearance.lok ? 10 : 11
                         hintingPreference: Font.PreferNoHinting
-                        variableAxes: ({ "FILL": 1, "opsz": 20 })
+                        variableAxes: Appearance.lok ? ({}) : ({ "FILL": 1, "opsz": 20 })
                     }
                     color: profileIcon.color
-                    text: "bolt"
+                    text: Appearance.lok ? "bolt_filled" : "bolt"
                 }
             }
         }
