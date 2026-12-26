@@ -22,7 +22,8 @@ Item {
     // lok: 9 logical = 12 device px at 1.333, so every inset and gap between cards is a whole pixel (same on both sidebars)
     readonly property real gap: Appearance.lok ? 9 : 8
     readonly property real pad: 12
-    readonly property real minScratchHeight: 160
+    readonly property real minScratchHeight: 120
+    readonly property real graphHeight: 24 // tiles: sized so the whole page fits 1000 logical px without scrolling
     // "" = card grid, otherwise the key of the card whose detail page is open
     property string detail: ""
     // heavier sampling (processes, per-core, meminfo...) only while the sidebar is open
@@ -102,7 +103,7 @@ Item {
         // ---------- Monitor ----------
         Item {
         Layout.fillWidth: true
-        Layout.preferredHeight: Math.min(monitorGrid.implicitHeight, root.height - root.minScratchHeight - root.gap * 3)
+        Layout.preferredHeight: Math.min(monitorGrid.implicitHeight, root.height - root.minScratchHeight - root.gap * (Appearance.lok ? 1 : 3))
         Flickable {
             id: monitorFlick
             anchors.fill: parent
@@ -173,7 +174,7 @@ Item {
                     }
                     Item {
                         Layout.fillWidth: true
-                        implicitHeight: 32
+                        implicitHeight: root.graphHeight
                         Rectangle { // used fraction, flat meter
                             anchors.verticalCenter: parent.verticalCenter
                             width: parent.width
@@ -234,7 +235,7 @@ Item {
                                 readonly property bool selected: MachineStats.fanMode === modelData[0]
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: 1
-                                implicitHeight: 28
+                                implicitHeight: 24
                                 padding: 4
                                 buttonText: modelData[1]
                                 colBackground: selected ? Appearance.colors.colPrimary : Appearance.colors.colLayer2
@@ -250,6 +251,7 @@ Item {
                 Card {
                     visible: MachineStats.hasBattery
                     Layout.columnSpan: 2
+                    rowGap: root.gap
                     icon: MachineStats.batteryStatus === "Charging" ? "battery_charging_full" : "battery_android_full"
                     detailKey: "battery"
                     title: Translation.tr("Battery · %1 cycles").arg(MachineStats.batteryCycles)
@@ -813,6 +815,7 @@ Item {
     component Card: Rectangle {
         id: card
         property string detailKey: ""
+        property real rowGap: 6
         property alias icon: cardHeader.icon
         property alias title: cardHeader.title
         property alias badge: cardHeader.badge
@@ -836,12 +839,12 @@ Item {
         ColumnLayout {
             id: cardColumn
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: root.pad }
-            spacing: root.gap
+            spacing: card.rowGap
             CardHeader { id: cardHeader }
             ColumnLayout {
                 id: cardBody
                 Layout.fillWidth: true
-                spacing: root.gap
+                spacing: card.rowGap
             }
         }
     }
@@ -879,7 +882,7 @@ Item {
         id: line
         property list<real> values
         Layout.fillWidth: true
-        implicitHeight: 32
+        implicitHeight: root.graphHeight
         Rectangle { // baseline
             anchors.bottom: parent.bottom
             width: parent.width
@@ -901,7 +904,7 @@ Item {
         property list<real> values
         readonly property int count: 16
         Layout.fillWidth: true
-        implicitHeight: 32
+        implicitHeight: root.graphHeight
         Rectangle {
             anchors.bottom: parent.bottom
             width: parent.width
