@@ -7,16 +7,14 @@ import qs.modules.common.functions
 import qs.modules.common.widgets
 
 QuickToggleModel {
-    name: Translation.tr("Caffeine")
+    name: Translation.tr("Awake")
 
     toggled: Idle.inhibit
     icon: "coffee"
-    statusText: Idle.inhibit ? (Idle.keepScreen ? Translation.tr("%1 · screen on").arg(Idle.remainingText) : Idle.remainingText) : ""
+    statusText: Idle.mode === "screen" ? Translation.tr("Screen on · %1").arg(Idle.remainingText) : Idle.mode === "awake" ? Idle.remainingText : Translation.tr("Auto")
     hasMenu: true
     mainAction: () => {
         Idle.toggleInhibit()
     }
-    tooltipText: Idle.inhibit
-        ? Translation.tr("Caffeine: %1\nClick: off\nRight-click: duration, screen").arg(Idle.remainingText)
-        : Translation.tr("Caffeine (decaf)\nClick: on for 1 h\nRight-click: duration, screen")
+    tooltipText: Idle.effectText + "\n" + (Idle.inhibit ? Translation.tr("Click: back to Auto") : Translation.tr("Click: awake for 1 h")) + "\n" + Translation.tr("Right-click: screen, duration")
 }

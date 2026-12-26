@@ -466,7 +466,7 @@ Item {
         borderColor: alert && enabled ? Appearance.colors.colError : Appearance.colors.colLokDivider
     }
 
-    // ---------- status row: camera, mic, coffee, coffee keep-screen ----------
+    // ---------- status row: camera, mic, awake, awake + screen ----------
     component StatusRow: Rectangle {
         Layout.fillWidth: true
         implicitHeight: statusRowLayout.implicitHeight + root.pad
@@ -489,17 +489,20 @@ Item {
                 alert: parent.parent.micInUse && !parent.parent.micMuted
                 onClicked: Audio.toggleMicMute()
             }
-            StatusCell { // Caffeine: click = on for 1 h / off; duration lives in the right sidebar tile's dialog
+            // Awake and Screen are two levels of Idle.mode: at most one is lit, clicking the lit one returns to
+            // Auto. At rest the first cell says what Auto does now. Duration: the right sidebar tile's dialog.
+            StatusCell {
                 glyph: "coffee"
-                label: Idle.inhibit ? Idle.remainingText : Translation.tr("Decaf")
-                selected: Idle.inhibit
-                onClicked: Idle.toggleInhibit()
+                label: Idle.mode === "awake" ? Idle.remainingText : Idle.mode === "screen" ? Translation.tr("Awake")
+                    : Idle.plugged ? Translation.tr("On AC") : Translation.tr("Sleeps")
+                selected: Idle.mode === "awake"
+                onClicked: Idle.setMode(selected ? "auto" : "awake")
             }
-            StatusCell { // Caffeine option: keep the screen on as well (remembered while Caffeine is off); the fill shows "on"
+            StatusCell {
                 glyph: "monitor"
-                label: Translation.tr("Screen")
-                selected: Idle.keepScreen
-                onClicked: Idle.setKeepScreen(!Idle.keepScreen)
+                label: Idle.mode === "screen" ? Idle.remainingText : Translation.tr("Screen")
+                selected: Idle.mode === "screen"
+                onClicked: Idle.setMode(selected ? "auto" : "screen")
             }
         }
     }
