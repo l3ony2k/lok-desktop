@@ -1,10 +1,56 @@
 #!/usr/bin/env bash
-# Run hyprlock with the machine config in ~/.config/hypr/custom/ (kept across
-# dots updates; the dots' ~/.config/hypr/hyprlock.conf is not). Fingerprint
-# there goes through the rust-fp-fprintd shim. (asus-arch-ops 2026-11-12)
-# exec keeps the process name "hyprlock", so `pidof hyprlock` still works.
+# Single entry point for every lock path (Quickshell LockScreen.qml, hypridle
+# lock_cmd, lid, keybinds): they all run `hyprlock` from PATH, which is this.
+# Uses the machine config in ~/.config/hypr/custom/ (kept across dots updates);
+# fingerprint goes through the rust-fp-fprintd shim. (asus-arch-ops 2026-11-12)
+#
+# 2026-12-11: one hyprlock at a time, and none left behind.
+# - A guard lock (flock) is held while a hyprlock started here runs. A second
+#   request while it is held means the screen is already locked: do nothing.
+#   Before this, every repeated request (hypridle's 5-min lock while already
+#   locked, lid + logind at once) started another hyprlock that the compositor
+#   refused but that never exited.
+# - Watchdog: hyprlock 0.9.8 can hang after "Unlocked, exiting!" and keep the
+#   fingerprint claim. Once that line is logged, give it 5 s, then SIGKILL.
+#   The session is already unlocked at that point, so killing is safe.
+# - If a request arrives while the previous hyprlock is in that hang window,
+#   wait for the watchdog instead of dropping the request.
 cfg="$HOME/.config/hypr/custom/hyprlock.conf"
-if [ -r "$cfg" ]; then
-    exec /usr/bin/hyprlock -c "$cfg" "$@"
+args=()
+[ -r "$cfg" ] && args=(-c "$cfg")
+
+run="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+guard="$run/hyprlock-guard.lock"
+log="$run/hyprlock.log"
+events="$run/hyprlock-guard.events"
+done_re='Unlocked, exiting!|Seems we got yeeten'
+
+exec 9>"$guard"
+if ! flock -n 9; then
+    if grep -qE "$done_re" "$log" 2>/dev/null; then
+        flock -w 10 9 || { echo "$(date -Is) guard busy after unlock; request dropped" >>"$events"; exit 1; }
+    else
+        exit 0  # the screen is locked (or locking) by the guarded hyprlock
+    fi
 fi
-exec /usr/bin/hyprlock "$@"
+
+/usr/bin/hyprlock "${args[@]}" "$@" >"$log" 2>&1 9>&- &
+pid=$!
+echo "$(date -Is) start $pid" >>"$events"
+
+while kill -0 "$pid" 2>/dev/null; do
+    if grep -qE "$done_re" "$log"; then
+        for _ in $(seq 10); do
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 0.5
+        done
+        if kill -0 "$pid" 2>/dev/null; then
+            echo "$(date -Is) $pid hung after unlock; SIGKILL" >>"$events"
+            kill -KILL "$pid"
+        fi
+        break
+    fi
+    sleep 1
+done
+wait "$pid"
+echo "$(date -Is) end $pid rc=$?" >>"$events"

@@ -44,6 +44,13 @@ end
 -- Debounced via ~/.local/bin/power-key-session (one press arrived twice).
 hl.bind("XF86PowerOff", hl.dsp.exec_cmd("~/.local/bin/power-key-session"),
     { description = "Session: Toggle session menu (power button)" })
+
+-- Sleep (2026-12-05): same suspend-then-hibernate path as lid close and idle.
+-- sleep-now also refuses cleanly while coffee holds a sleep inhibitor.
+hl.unbind("SUPER + SHIFT + L")
+hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("~/.local/bin/sleep-now"),
+    { locked = true, description = "Session: Sleep (suspend then hibernate)" })
+
 -- Lid (2026-11-08, coffee-lid): with the Quickshell coffee toggle on, logind
 -- does not suspend on lid close (Quickshell holds a handle-lid-switch
 -- inhibitor); lid-coffee locks the session and turns the panel off instead.

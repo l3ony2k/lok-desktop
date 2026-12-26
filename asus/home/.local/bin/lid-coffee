@@ -19,8 +19,15 @@ on_ac() {
 
 case "$1" in
     close)
-        coffee_on || on_ac || exit 0
-        loginctl lock-session
+        if coffee_on; then
+            # logind is inhibited; we own locking.
+            loginctl lock-session
+        elif ! on_ac; then
+            # Battery, coffee off: logind suspends-then-hibernates.
+            exit 0
+        fi
+        # AC, coffee off: logind's HandleLidSwitchExternalPower=lock already
+        # locks; doing it here too raced two hyprlock instances.
         sleep 1
         hyprctl dispatch 'hl.dsp.dpms({ action = "disable" })' >/dev/null
         ;;
