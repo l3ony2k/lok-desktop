@@ -113,6 +113,7 @@ ContentPage {
         }
 
         ConfigRow {
+            visible: !Appearance.lok || Config.options.dock.enable
             uniform: true
             ConfigSwitch {
                 buttonIcon: "highlight_mouse_cursor"
@@ -132,6 +133,7 @@ ContentPage {
             }
         }
         ConfigSwitch {
+            visible: !Appearance.lok || Config.options.dock.enable
             buttonIcon: "colors"
             text: Translation.tr("Tint app icons")
             checked: Config.options.dock.monochromeIcons
@@ -167,6 +169,7 @@ ContentPage {
         }
 
         ContentSubsection {
+            visible: !Appearance.lok || !Config.options.lock.useHyprlock // hyprlock ignores these
             title: Translation.tr("Security")
 
             ConfigSwitch {
@@ -195,6 +198,7 @@ ContentPage {
         }
 
         ContentSubsection {
+            visible: !Appearance.lok || !Config.options.lock.useHyprlock // hyprlock ignores these
             title: Translation.tr("Style: general")
 
             ConfigSwitch {
@@ -216,6 +220,7 @@ ContentPage {
             }
 
             ConfigSwitch {
+                visible: !Appearance.lok
                 buttonIcon: "shapes"
                 text: Translation.tr('Use varying shapes for password characters')
                 checked: Config.options.lock.materialShapeChars
@@ -225,6 +230,7 @@ ContentPage {
             }
         }
         ContentSubsection {
+            visible: !Appearance.lok || !Config.options.lock.useHyprlock // hyprlock ignores these
             title: Translation.tr("Style: Blurred")
 
             ConfigSwitch {
@@ -279,7 +285,7 @@ ContentPage {
         }
 
         ConfigRow {
-            enabled: Config.options.notifications.forceMonitor.enable
+            visible: Config.options.notifications.forceMonitor.enable
             MaterialTextArea {
                 Layout.fillWidth: true
                 placeholderText: Translation.tr("Monitor name to show notifications on (e.g., eDP-1)")
@@ -317,6 +323,7 @@ ContentPage {
     ContentSection {
         icon: "point_scan"
         title: Translation.tr("Overlay: Crosshair")
+        visible: !Appearance.lok // game crosshair; still in config.json
 
         MaterialTextArea {
             Layout.fillWidth: true
@@ -491,6 +498,7 @@ ContentPage {
             title: Translation.tr("Quick toggles")
             
             ConfigSelectionArray {
+                visible: !Appearance.lok || Config.options.sidebar.quickToggles.style !== "android" // Classic is round buttons
                 Layout.fillWidth: false
                 currentValue: Config.options.sidebar.quickToggles.style
                 onSelected: newValue => {
@@ -582,6 +590,7 @@ ContentPage {
                 }
             }
             ConfigSwitch {
+                visible: !Appearance.lok || Config.options.sidebar.cornerOpen.enable
                 buttonIcon: "highlight_mouse_cursor"
                 text: Translation.tr("Hover to trigger")
                 checked: Config.options.sidebar.cornerOpen.clickless
@@ -594,6 +603,7 @@ ContentPage {
                 }
             }
             Row {
+                visible: !Appearance.lok || Config.options.sidebar.cornerOpen.enable
                 ConfigSwitch {
                     enabled: !Config.options.sidebar.cornerOpen.clickless
                     text: Translation.tr("Force hover open at absolute corner")
@@ -616,20 +626,18 @@ ContentPage {
                     onValueChanged: {
                         Config.options.sidebar.cornerOpen.clicklessCornerVerticalOffset = value;
                     }
-                    MouseArea {
-                        id: mouseArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        acceptedButtons: Qt.NoButton
-                        StyledToolTip {
-                            extraVisibleCondition: mouseArea.containsMouse
-                            text: Translation.tr("Why this is cool:\nFor non-0 values, it won't trigger when you reach the\nscreen corner along the horizontal edge, but it will when\nyou do along the vertical edge")
-                        }
+                    HoverHandler {
+                        id: offsetHover
+                    }
+                    StyledToolTip {
+                        extraVisibleCondition: offsetHover.hovered
+                        text: Translation.tr("Why this is cool:\nFor non-0 values, it won't trigger when you reach the\nscreen corner along the horizontal edge, but it will when\nyou do along the vertical edge")
                     }
                 }
             }
             
             ConfigRow {
+                visible: !Appearance.lok || Config.options.sidebar.cornerOpen.enable
                 uniform: true
                 ConfigSwitch {
                     buttonIcon: "vertical_align_bottom"
@@ -657,6 +665,7 @@ ContentPage {
                 }
             }
             ConfigSwitch {
+                visible: !Appearance.lok || Config.options.sidebar.cornerOpen.enable
                 buttonIcon: "visibility"
                 text: Translation.tr("Visualize region")
                 checked: Config.options.sidebar.cornerOpen.visualize
@@ -665,6 +674,7 @@ ContentPage {
                 }
             }
             ConfigRow {
+                visible: !Appearance.lok || Config.options.sidebar.cornerOpen.enable
                 ConfigSpinBox {
                     icon: "arrow_range"
                     text: Translation.tr("Region width")
@@ -764,8 +774,8 @@ ContentPage {
                 }
             }
         }
-        ConfigRow {
-            uniform: true
+        ColumnLayout { // two rows: side by side the options wrapped unevenly
+            Layout.fillWidth: true
             ConfigSelectionArray {
                 currentValue: Config.options.overview.orderRightLeft
                 onSelected: newValue => {
@@ -824,21 +834,26 @@ ContentPage {
         title: Translation.tr("Fonts")
 
         ContentSubsection {
-            title: Translation.tr("Main font")
+            title: Appearance.lok ? Translation.tr("Interface font") : Translation.tr("Main font")
             tooltip: Translation.tr("Used for general UI text")
 
             MaterialTextArea {
                 Layout.fillWidth: true
-                placeholderText: Translation.tr("Font family name (e.g., Google Sans Flex)")
+                placeholderText: Appearance.lok ? Translation.tr("Font family name") : Translation.tr("Font family name (e.g., Google Sans Flex)")
                 text: Config.options.appearance.fonts.main
                 wrapMode: TextEdit.NoWrap
                 onTextChanged: {
+                    if (Appearance.lok && text !== Config.options.appearance.fonts.main) { // lok: one font for the whole interface
+                        for (const role of ["numbers", "title", "reading", "expressive"])
+                            Config.options.appearance.fonts[role] = text;
+                    }
                     Config.options.appearance.fonts.main = text;
                 }
             }
         }
 
         ContentSubsection {
+            visible: !Appearance.lok // follows the interface font
             title: Translation.tr("Numbers font")
             tooltip: Translation.tr("Used for displaying numbers")
 
@@ -854,6 +869,7 @@ ContentPage {
         }
 
         ContentSubsection {
+            visible: !Appearance.lok // follows the interface font
             title: Translation.tr("Title font")
             tooltip: Translation.tr("Used for headings and titles")
 
@@ -899,6 +915,7 @@ ContentPage {
         }
 
         ContentSubsection {
+            visible: !Appearance.lok // follows the interface font
             title: Translation.tr("Reading font")
             tooltip: Translation.tr("Used for reading large blocks of text")
 
@@ -914,6 +931,7 @@ ContentPage {
         }
 
         ContentSubsection {
+            visible: !Appearance.lok // follows the interface font
             title: Translation.tr("Expressive font")
             tooltip: Translation.tr("Used for decorative/expressive text")
 

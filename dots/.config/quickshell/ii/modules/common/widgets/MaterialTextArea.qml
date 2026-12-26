@@ -25,8 +25,8 @@ TextArea {
     background: Rectangle {
         implicitHeight: 56
         color: Appearance.m3colors.m3surface
-        topLeftRadius: 4
-        topRightRadius: 4
+        topLeftRadius: Appearance.lok ? 0 : 4
+        topRightRadius: Appearance.lok ? 0 : 4
         Rectangle {
             anchors {
                 left: parent.left

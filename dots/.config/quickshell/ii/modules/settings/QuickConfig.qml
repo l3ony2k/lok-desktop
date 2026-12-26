@@ -195,6 +195,7 @@ ContentPage {
         }
 
         ConfigSelectionArray {
+            visible: !Appearance.lok // lok: fixed greys, no wallpaper palettes
             currentValue: Config.options.appearance.palette.type
             onSelected: newValue => {
                 Config.options.appearance.palette.type = newValue;
@@ -245,6 +246,7 @@ ContentPage {
         }
 
         ConfigSwitch {
+            visible: !Appearance.lok // lok is always opaque
             buttonIcon: "ev_shadow"
             text: Translation.tr("Transparency")
             checked: Config.options.appearance.transparency.enable
@@ -252,11 +254,22 @@ ContentPage {
                 Config.options.appearance.transparency.enable = checked;
             }
         }
+
+        ConfigSwitch { // the only "Color generation" option the lok palette uses (Advanced page is hidden)
+            visible: Appearance.lok
+            buttonIcon: "terminal"
+            text: Translation.tr("Apply colours to terminals")
+            checked: Config.options.appearance.wallpaperTheming.enableTerminal
+            onCheckedChanged: {
+                Config.options.appearance.wallpaperTheming.enableTerminal = checked;
+            }
+        }
     }
 
     ContentSection {
         icon: "screenshot_monitor"
         title: Translation.tr("Bar & screen")
+        visible: !Appearance.lok // lok: position and style are on the Bar page, screen corners are always square
 
         ConfigRow {
             ContentSubsection {
@@ -356,6 +369,7 @@ ContentPage {
     }
 
     NoticeBox {
+        visible: !Appearance.lok // same as the "Config file" button
         Layout.fillWidth: true
         text: Translation.tr('Not all options are available in this app. You should also check the config file by hitting the "Config file" button on the topleft corner or opening %1 manually.').arg(Directories.shellConfigPath)
 

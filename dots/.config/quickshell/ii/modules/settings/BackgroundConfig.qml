@@ -67,8 +67,8 @@ ContentPage {
             return false;
         }
 
-        readonly property bool digitalPresent: stylePresent("digital")
-        readonly property bool cookiePresent: stylePresent("cookie")
+        readonly property bool digitalPresent: Appearance.lok || stylePresent("digital")
+        readonly property bool cookiePresent: !Appearance.lok && stylePresent("cookie")
 
         ConfigRow {
             Layout.fillWidth: true
@@ -112,6 +112,7 @@ ContentPage {
         }
 
         ConfigSwitch {
+            visible: !Appearance.lok || !Config.options.lock.useHyprlock // hyprlock draws its own clock
             buttonIcon: "lock_clock"
             text: Translation.tr("Show only when locked")
             checked: Config.options.background.widgets.clock.showOnlyWhenLocked
@@ -121,6 +122,7 @@ ContentPage {
         }
 
         ConfigRow {
+            visible: !Appearance.lok // lok: always the digital clock (ClockWidget.qml)
             ContentSubsection {
                 visible: !Config.options.background.widgets.clock.showOnlyWhenLocked
                 title: Translation.tr("Clock style")
@@ -256,6 +258,7 @@ ContentPage {
 
             ConfigSlider {
                 text: Translation.tr("Font width")
+                visible: !Appearance.lok // needs a variable font
                 value: Config.options.background.widgets.clock.digital.font.width
                 usePercentTooltip: false
                 buttonIcon: "fit_width"
@@ -268,6 +271,7 @@ ContentPage {
             }
             ConfigSlider {
                 text: Translation.tr("Font roundness")
+                visible: !Appearance.lok // needs a variable font
                 value: Config.options.background.widgets.clock.digital.font.roundness
                 usePercentTooltip: false
                 buttonIcon: "line_curve"
@@ -547,6 +551,7 @@ ContentPage {
         }
 
         ContentSubsection {
+            visible: !Appearance.lok // only drawn under the cookie clock
             title: Translation.tr("Quote")
 
             ConfigSwitch {
@@ -572,6 +577,7 @@ ContentPage {
     ContentSection {
         icon: "weather_mix"
         title: Translation.tr("Widget: Weather")
+        visible: !Appearance.lok || Config.options.background.widgets.weather.enable // Material pill shape
 
         ConfigRow {
             Layout.fillWidth: true

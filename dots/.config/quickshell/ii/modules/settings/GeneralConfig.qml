@@ -165,6 +165,7 @@ ContentPage {
             }
         }
         ContentSubsection {
+            visible: Config.options.policies.ai !== 0
             title: Translation.tr("Generate translation with Gemini")
             tooltip: Translation.tr("You'll need to enter your Gemini API key first.\nType /key on the sidebar for instructions.")
 
@@ -276,14 +277,6 @@ ContentPage {
                     Config.options.sounds.battery = checked;
                 }
             }
-            ConfigSwitch {
-                buttonIcon: "av_timer"
-                text: Translation.tr("Pomodoro")
-                checked: Config.options.sounds.pomodoro
-                onCheckedChanged: {
-                    Config.options.sounds.pomodoro = checked;
-                }
-            }
         }
     }
 
@@ -342,7 +335,7 @@ ContentPage {
 
         ConfigSwitch {
             buttonIcon: "assignment"
-            text: Translation.tr("Hide clipboard images copied from sussy sources")
+            text: Translation.tr("Hide clipboard images from flagged sites on public networks")
             checked: Config.options.workSafety.enable.clipboard
             onCheckedChanged: {
                 Config.options.workSafety.enable.clipboard = checked;
@@ -350,7 +343,7 @@ ContentPage {
         }
         ConfigSwitch {
             buttonIcon: "wallpaper"
-            text: Translation.tr("Hide sussy/anime wallpapers")
+            text: Translation.tr("Hide flagged wallpapers on public networks")
             checked: Config.options.workSafety.enable.wallpaper
             onCheckedChanged: {
                 Config.options.workSafety.enable.wallpaper = checked;

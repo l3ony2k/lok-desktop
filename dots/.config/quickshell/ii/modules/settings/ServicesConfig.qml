@@ -8,6 +8,7 @@ ContentPage {
     forceWidth: true
 
     ContentSection {
+        visible: Config.options.policies.ai !== 0 // AI is off
         icon: "neurology"
         title: Translation.tr("AI")
 

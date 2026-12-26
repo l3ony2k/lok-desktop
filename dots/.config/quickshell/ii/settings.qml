@@ -65,14 +65,16 @@ ApplicationWindow {
         {
             name: Translation.tr("Advanced"),
             icon: "construction",
-            component: "modules/settings/AdvancedConfig.qml"
+            component: "modules/settings/AdvancedConfig.qml",
+            materialOnly: true // wallpaper colour generation: the lok palette is fixed
         },
         {
             name: Translation.tr("About"),
             icon: "info",
             component: "modules/settings/About.qml"
         }
-    ]
+    ].filter(p => !Appearance.lok || !p.materialOnly)
+    onPagesChanged: currentPage = Math.min(currentPage, pages.length - 1)
     property int currentPage: 0
 
     visible: true

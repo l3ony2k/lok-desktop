@@ -87,18 +87,19 @@ ContentPage {
         ConfigRow {
             
             ContentSubsection {
-                title: Translation.tr("Corner style")
+                title: Appearance.lok ? Translation.tr("Bar style") : Translation.tr("Corner style")
                 Layout.fillWidth: true
 
                 ConfigSelectionArray {
-                    currentValue: Config.options.bar.cornerStyle
+                    // lok: no rounding, so Hug and Rect look the same; offer one of them
+                    currentValue: (Appearance.lok && Config.options.bar.cornerStyle === 2) ? 0 : Config.options.bar.cornerStyle
                     onSelected: newValue => {
                         Config.options.bar.cornerStyle = newValue; // Update local copy
                     }
                     options: [
                         {
-                            displayName: Translation.tr("Hug"),
-                            icon: "line_curve",
+                            displayName: Appearance.lok ? Translation.tr("Attached") : Translation.tr("Hug"),
+                            icon: Appearance.lok ? "toolbar" : "line_curve",
                             value: 0
                         },
                         {
@@ -111,7 +112,7 @@ ContentPage {
                             icon: "toolbar",
                             value: 2
                         }
-                    ]
+                    ].filter(o => !Appearance.lok || o.value !== 2)
                 }
             }
 
@@ -126,8 +127,8 @@ ContentPage {
                     }
                     options: [
                         {
-                            displayName: Translation.tr("Pills"),
-                            icon: "location_chip",
+                            displayName: Appearance.lok ? Translation.tr("Boxes") : Translation.tr("Pills"),
+                            icon: Appearance.lok ? "rectangle" : "location_chip",
                             value: false
                         },
                         {
