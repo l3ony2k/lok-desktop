@@ -1,6 +1,7 @@
 import qs
 import qs.services
 import qs.modules.common
+import qs.modules.common.functions
 import qs.modules.common.widgets
 import QtQuick
 import QtQuick.Controls
@@ -56,7 +57,8 @@ Rectangle {
             visible: active
             active: Config.options.sidebar.quickSliders.showVolume
             sourceComponent: QuickSlider {
-                materialSymbol: "volume_up"
+                materialSymbol: muted ? "volume_off" : "volume_up"
+                muted: Audio.sink?.audio?.muted ?? false
                 value: Audio.sink?.audio?.volume ?? 0
                 onMoved: {
                     Audio.sink.audio.volume = value
@@ -72,7 +74,8 @@ Rectangle {
             visible: active
             active: Config.options.sidebar.quickSliders.showMic
             sourceComponent: QuickSlider {
-                materialSymbol: "mic"
+                materialSymbol: muted ? "mic_off" : "mic"
+                muted: Audio.source?.audio?.muted ?? false
                 value: Audio.source?.audio?.volume ?? 0
                 onMoved: {
                     Audio.source.audio.volume = value
@@ -85,6 +88,9 @@ Rectangle {
         id: quickSlider
         required property string materialSymbol
         property string secondaryMaterialSymbol
+        property bool muted: false // the level stays readable, but the fill and handle go dim
+        highlightColor: muted ? ColorUtils.transparentize(Appearance.colors.colMeterFill, 0.7) : Appearance.colors.colMeterFill
+        handleColor: muted ? Appearance.colors.colSubtext : Appearance.colors.colAccent
         configuration: StyledSlider.Configuration.M
         stopIndicatorValues: []
         dividerValues: secondaryMaterialSymbol.length > 0 ? [secondaryIcon.iconLocation] : []
@@ -98,7 +104,7 @@ Rectangle {
                 rightMargin: nearFull ? 14 : 8
             }
             iconSize: 20
-            color: nearFull ? (Appearance.lok ? Appearance.colors.colOnMeterFill : Appearance.colors.colOnPrimary) : Appearance.colors.colOnSecondaryContainer
+            color: nearFull && !quickSlider.muted ? (Appearance.lok ? Appearance.colors.colOnMeterFill : Appearance.colors.colOnPrimary) : Appearance.colors.colOnSecondaryContainer
             text: quickSlider.materialSymbol
 
             Behavior on color {
