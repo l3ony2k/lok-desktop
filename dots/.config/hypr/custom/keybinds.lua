@@ -1,7 +1,7 @@
 -- User keybinds. Sourced after hyprland/keybinds.lua, so these can replace
 -- the shipped behaviour without editing the dots themselves.
 
-hl.bind("CTRL+SUPER+ALT+Slash", hl.dsp.exec_cmd("xdg-open ~/.config/hypr/custom/keybinds.lua"), {description = "Edit user keybinds"} )
+hl.bind("CTRL+SUPER+ALT+Slash", hl.dsp.exec_cmd("xdg-open ~/.config/hypr/custom/keybinds.lua"), {description = "Shell: Edit user keybinds"} )
 
 -- Chromebook F3 position is the fullscreen key (KEY_FULL_SCREEN / XF86FullScreen).
 -- keyd leaves it untouched, so bind it here to the same toggle as the
@@ -56,9 +56,9 @@ hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("~/.local/bin/sleep-now"),
 -- inhibitor); lid-coffee locks the session and turns the panel off instead.
 -- With coffee off logind suspends as usual and lid-coffee does nothing on close.
 hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("~/.local/bin/lid-coffee close"),
-    { locked = true, description = "Lid closed: lock + panel off when coffee is on" })
+    { locked = true }) -- lid closed: lock + panel off when Awake is on
 hl.bind("switch:off:Lid Switch", hl.dsp.exec_cmd("~/.local/bin/lid-coffee open"),
-    { locked = true, description = "Lid opened: panel on" })
+    { locked = true }) -- lid opened: panel on
 
 --##! Search on Super+Space, not on a Super tap (2026-11-20)
 -- Upstream opens search when Super is released. That release bind fired after any
@@ -90,6 +90,15 @@ hl.bind("SUPER + ALT + S", hl.dsp.global("quickshell:regionScreenshot"),
     { description = "Utilities: Screen snip" })
 hl.bind("SUPER + ALT + S",
     hl.dsp.exec_cmd("qs -c $qsConfig ipc call TEST_ALIVE || pidof slurp || hyprshot --freeze --clipboard-only --mode region --silent"))
+
+-- AI summary of the selection needs ollama, which is not installed: the key did nothing (2026-12-27)
+hl.unbind("SUPER + SHIFT + ALT + mouse:273")
+
+--##! Volume up also unmutes, like dragging the slider (2026-12-27)
+hl.unbind("XF86AudioRaiseVolume")
+hl.bind("XF86AudioRaiseVolume",
+    hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ -l 1.5"),
+    { locked = true, repeating = true })
 
 --##! Shell switch: ii <-> Noctalia (2026-12-06)
 -- One shell runs at a time (~/.local/bin/lok-shell). The shell keys below go to whichever

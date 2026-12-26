@@ -11,8 +11,8 @@ hl.on("hyprland.start", function()
     -- Cursor: overrides the dots' default Bibata setcursor in hyprland/execs.lua
     hl.exec_cmd("hyprctl setcursor McMojave-cursors 40")
     hl.exec_cmd("sleep 2 && gsettings set org.gnome.desktop.interface cursor-theme McMojave-cursors && gsettings set org.gnome.desktop.interface cursor-size 40")
-    -- X11 apps under XWayland are unscaled (force_zero_scaling); Xft.dpi 128 = 96 x 1.333
+    -- X11 apps under XWayland are unscaled (force_zero_scaling); Xft.dpi 154 = 96 x 1.6
     -- lets apps that read it (Steam, Chromium/Electron on X11) draw at the screen scale.
-    hl.exec_cmd("echo Xft.dpi: 128 | xrdb -merge")
+    hl.exec_cmd("echo Xft.dpi: 154 | xrdb -merge")
 
 end)
