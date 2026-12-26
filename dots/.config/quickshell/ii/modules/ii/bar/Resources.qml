@@ -30,8 +30,8 @@ MouseArea {
         }
 
         Resource {
-            // Same glyph the popup's Total row uses (reads as a drive).
-            iconName: "empty_dashboard"
+            // RAM stick, same as the popup and the dashboard card.
+            iconName: "memory_alt"
             percentage: ResourceUsage.memoryUsedPercentage
             Layout.leftMargin: 6
             warningThreshold: Config.options.bar.resources.memoryWarningThreshold

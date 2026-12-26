@@ -52,7 +52,7 @@ StyledPopup {
                     fraction: MachineStats.gpuUsage
                 }
                 LokPopupCard {
-                    symbol: "empty_dashboard"
+                    symbol: "memory_alt"
                     title: Translation.tr("Memory")
                     value: ResourceUsage.kbToGbString(ResourceUsage.memoryUsed)
                     detail: Translation.tr("of %1").arg(ResourceUsage.kbToGbString(ResourceUsage.memoryTotal))
@@ -145,7 +145,7 @@ StyledPopup {
                 spacing: 8
 
                 StyledPopupHeaderRow {
-                    icon: "empty_dashboard"
+                    icon: "memory_alt"
                     label: "RAM"
                 }
                 Column {
@@ -161,7 +161,7 @@ StyledPopup {
                         value: ResourceUsage.kbToGbString(ResourceUsage.memoryFree)
                     }
                     StyledPopupValueRow {
-                        icon: "empty_dashboard"
+                        icon: "memory_alt"
                         label: Translation.tr("Total:")
                         value: ResourceUsage.kbToGbString(ResourceUsage.memoryTotal)
                     }
@@ -190,7 +190,7 @@ StyledPopup {
                         value: ResourceUsage.kbToGbString(ResourceUsage.swapFree)
                     }
                     StyledPopupValueRow {
-                        icon: "empty_dashboard"
+                        icon: "memory_alt"
                         label: Translation.tr("Total:")
                         value: ResourceUsage.kbToGbString(ResourceUsage.swapTotal)
                     }

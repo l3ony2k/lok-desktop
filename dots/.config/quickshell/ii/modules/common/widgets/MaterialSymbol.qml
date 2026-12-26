@@ -35,7 +35,7 @@ StyledText {
 
     // lok: Wi-Fi strength glyphs are partial arcs; draw the full symbol faintly
     // underneath so the level reads as "n of 3" like Material's outlined bars.
-    readonly property bool lokWifiLevel: root.useLokIcons && /^(signal|network)_wifi_[0-3]_bar$/.test(root.text)
+    readonly property bool lokWifiLevel: root.useLokIcons && /^((signal|network)_wifi_[0-3]_bar|wifi_find|signal_wifi_statusbar_not_connected)$/.test(root.text)
     Text {
         visible: root.lokWifiLevel
         z: -1

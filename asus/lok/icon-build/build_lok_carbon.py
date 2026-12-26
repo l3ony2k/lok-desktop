@@ -56,8 +56,23 @@ def elements(name):
         p.simplify(fix_winding=True); res.append(p)
     return res
 
+def box(x0, y0, x1, y1):                          # 2 px outline
+    return minus(rect(x0, y0, x1, y1), rect(x0 + 2, y0 + 2, x1 - 2, y1 - 2))
+def pill(x0, y0, x1, y1, r):
+    p = pathops.Path()
+    SVGPath.fromstring(f'<svg xmlns="{NS[1:-1]}"><rect x="{x0}" y="{y0}" width="{x1-x0}" height="{y1-y0}" rx="{r}" ry="{r}"/></svg>').draw(p.getPen())
+    return p
+# Drawn here because Carbon has none; same grid, 2 px strokes.
+OWN = {
+    "ram": lambda: union([box(2, 8, 30, 22)] + [rect(x, 12, x + 4, 18) for x in (6, 14, 22)] + [rect(x, 22, x + 2, 26) for x in (5, 11, 19, 25)]),
+    "mouse": lambda: union([minus(pill(8, 3, 24, 29, 8), pill(10, 5, 22, 27, 6)), rect(15, 9, 17, 14)]),
+    "gaps": lambda: union([box(4, 5, 14, 27), box(18, 5, 28, 27)]),
+    "nogaps": lambda: union([box(4, 5, 28, 27), rect(15, 5, 17, 27)]),
+}
+
 def variant(spec):
     name, _, mod = spec.partition("/")
+    if name == "own": return OWN[mod]()
     if name.startswith("battery--") and name not in ("battery--charging",):
         # one body, fill width per level; Carbon's own levels differ in height
         level = {"battery--empty": 0, "battery--low": 2, "battery--quarter": 4, "battery--half": 8,

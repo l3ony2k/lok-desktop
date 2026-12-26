@@ -23,7 +23,7 @@ StyledOverlayWidget {
             "maxAvailableString": ResourceUsage.maxAvailableCpuString
         },
         {
-            "icon": "memory",
+            "icon": "memory_alt",
             "name": Translation.tr("RAM"),
             "history": ResourceUsage.memoryUsageHistory,
             "maxAvailableString": ResourceUsage.maxAvailableMemoryString

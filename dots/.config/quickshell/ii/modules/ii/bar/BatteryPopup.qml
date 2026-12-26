@@ -33,7 +33,7 @@ StyledPopup {
         ColumnLayout {
             spacing: 8
             StyledPopupHeaderRow {
-                icon: "battery_android_full"
+                icon: Icons.getBatteryIcon(Math.round(Battery.percentage * 100))
                 label: Translation.tr("Battery")
             }
             GridLayout {
@@ -44,7 +44,7 @@ StyledPopup {
                 Layout.fillWidth: true
 
                 LokPopupCard {
-                    symbol: Battery.isCharging && !root.held ? "battery_charging_full" : "battery_android_full"
+                    symbol: Battery.isCharging && !root.held ? "battery_charging_full" : Icons.getBatteryIcon(Math.round(Battery.percentage * 100))
                     title: Translation.tr("Charge")
                     value: `${Math.round(Battery.percentage * 100)}%`
                     detail: root.stateText
@@ -84,7 +84,7 @@ StyledPopup {
         ColumnLayout {
             spacing: 4
             StyledPopupHeaderRow {
-                icon: "battery_android_full"
+                icon: Icons.getBatteryIcon(Math.round(Battery.percentage * 100))
                 label: Translation.tr("Battery")
             }
             StyledPopupValueRow {

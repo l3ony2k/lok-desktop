@@ -149,7 +149,7 @@ Item {
                 }
                 // Memory
                 Card {
-                    icon: "empty_dashboard"
+                    icon: "memory_alt"
                     detailKey: "mem"
                     title: "MEM"
                     badge: ResourceUsage.memoryUsedPercentage >= 0.85 ? Translation.tr("High") : ""
@@ -253,7 +253,7 @@ Item {
                     visible: MachineStats.hasBattery
                     Layout.columnSpan: 2
                     rowGap: root.gap
-                    icon: MachineStats.batteryStatus === "Charging" && !BatteryLimit.held ? "battery_charging_full" : "battery_android_full"
+                    icon: MachineStats.batteryStatus === "Charging" && !BatteryLimit.held ? "battery_charging_full" : Icons.getBatteryIcon(Math.round(Battery.percentage * 100))
                     detailKey: "battery"
                     title: Translation.tr("Battery · %1 cycles").arg(MachineStats.batteryCycles)
                     badge: Translation.tr("%1% health").arg(Math.round(MachineStats.batteryHealth * 100))
