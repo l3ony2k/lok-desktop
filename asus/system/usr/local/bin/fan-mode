@@ -1,9 +1,10 @@
 #!/bin/bash
 # fan-mode — Chromebook EC fan control for the ii dashboard (lok task, 2026-11-14; hardened 2026-11-15).
 #   auto   EC automatic control (default, also after boot and before sleep)
-#   cool   boost cooling: every 2 s duty = max(40%, CPU-package curve 50C->40% .. 80C->100%,
-#          what the EC's own curve wants right now). Never quieter than auto. Ramps up at once,
-#          down by at most 5%/tick. Back to auto once the package is <= COOL_TARGET C and the
+#   cool   quiet boost cooling (retuned 2026-12-26): every 2 s duty = max(CPU-package curve
+#          60C->30% .. 85C->50%, what the EC's own curve wants right now). Never quieter than
+#          auto. The curve ramps up by at most 3%/tick (short spikes stay quiet), the EC's demand
+#          applies at once; down by at most 5%/tick. Back to auto once the package is <= COOL_TARGET C and the
 #          board sensors are below the EC fan-off point for 30 s (min 60 s, max COOL_MAX_SECS).
 #   max    ramps 55 -> 70 -> 85 -> 100% over ~5 s and stays there until auto
 #   status prints the current mode
@@ -23,7 +24,7 @@ STATE=/run/fan-mode
 UNIT=fan-mode-watch
 SELF=/usr/local/bin/fan-mode
 ECTOOL=/usr/bin/ectool
-COOL_FLOOR=40 COOL_LOW=50 COOL_HIGH=80 COOL_TARGET=50 COOL_MAX_SECS=1800 COOL_MIN_SECS=60 COOL_STEP_DOWN=5
+COOL_FLOOR=30 COOL_CEIL=50 COOL_LOW=60 COOL_HIGH=85 COOL_TARGET=50 COOL_MAX_SECS=1800 COOL_MIN_SECS=60 COOL_STEP_UP=3 COOL_STEP_DOWN=5
 
 pkg_temp() {
     local l
@@ -37,9 +38,9 @@ set_auto() { "$ECTOOL" autofanctrl >/dev/null 2>&1; put mode auto; put duty -1; 
 # highest "ratio between fan_off and fan_max" over the EC sensors = the duty auto would use now.
 # Prints nothing when the table can't be read or parsed.
 ec_ratio() { "$ECTOOL" temps all 2>/dev/null | grep -o '[0-9]*% (' | tr -dc '0-9\n' | sort -n | tail -1; }
-# CPU-package curve: <= COOL_LOW -> COOL_FLOOR, >= COOL_HIGH -> 100, linear between
-pkg_curve() { local t=$1; [ "$t" -le "$COOL_LOW" ] && { echo "$COOL_FLOOR"; return; }; [ "$t" -ge "$COOL_HIGH" ] && { echo 100; return; }
-    echo $(( COOL_FLOOR + (t - COOL_LOW) * (100 - COOL_FLOOR) / (COOL_HIGH - COOL_LOW) )); }
+# CPU-package curve: <= COOL_LOW -> COOL_FLOOR, >= COOL_HIGH -> COOL_CEIL, linear between
+pkg_curve() { local t=$1; [ "$t" -le "$COOL_LOW" ] && { echo "$COOL_FLOOR"; return; }; [ "$t" -ge "$COOL_HIGH" ] && { echo "$COOL_CEIL"; return; }
+    echo $(( COOL_FLOOR + (t - COOL_LOW) * (COOL_CEIL - COOL_FLOOR) / (COOL_HIGH - COOL_LOW) )); }
 stop_watch() { systemctl stop "$UNIT" 2>/dev/null; systemctl reset-failed "$UNIT" 2>/dev/null; }
 start_watch() { systemd-run --quiet --unit="$UNIT" -p ExecStopPost="$SELF _restore" "$SELF" "$1"; }
 lock() { trap '' HUP INT TERM; exec 9>/run/fan-mode.lock; flock -w 15 9 || { echo "fan-mode: busy" >&2; exit 1; }; }
@@ -56,7 +57,9 @@ case "${1:-status}" in
         while :; do
             t=$(pkg_temp); ec=$(ec_ratio); el=$(( $(date +%s) - start ))
             if [ -z "$ec" ]; then misses=$((misses + 1)); [ "$misses" -ge 3 ] && break; ec=$duty; else misses=0; fi
-            want=$(pkg_curve "$t"); [ "$ec" -gt "$want" ] && want=$ec
+            want=$(pkg_curve "$t")
+            [ "$duty" -gt 0 ] && [ "$want" -gt $((duty + COOL_STEP_UP)) ] && want=$((duty + COOL_STEP_UP))
+            [ "$ec" -gt "$want" ] && want=$ec
             [ "$duty" -gt 0 ] && [ "$want" -lt $((duty - COOL_STEP_DOWN)) ] && want=$((duty - COOL_STEP_DOWN))
             [ "$want" -lt "$COOL_FLOOR" ] && want=$COOL_FLOOR
             if [ "$want" -ne "$duty" ]; then "$ECTOOL" fanduty "$want" >/dev/null || break; duty=$want; put duty "$duty"; fi
