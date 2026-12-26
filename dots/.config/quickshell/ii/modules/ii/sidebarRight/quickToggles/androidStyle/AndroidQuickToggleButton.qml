@@ -58,19 +58,24 @@ GroupButton {
     horizontalPadding: padding
     verticalPadding: padding
 
+    // Material: an expanded tile with a menu lights only its icon box. lok: it follows the small tiles
+    // (whole tile filled + status strip when on, bare icon); the icon area still toggles, the text opens the menu.
+    readonly property bool splitLook: !!altAction && expandedSize && !Appearance.lok
+    readonly property bool lokWide: Appearance.lok && expandedSize
+
     // lok: inside a card a tile at rest is outlined, not filled; only "on" fills
     colBackground: Appearance.lok ? "transparent" : Appearance.colors.colLayer2
     lokOutline: true
     // lok: hover = one full step up the grey ramp (the generic layer-1 hover was ~1 % here)
     colBackgroundHover: Appearance.lok ? Appearance.colors.colLayer3 : Appearance.colors.colLayer1Hover
-    lokStatusStrip: !(altAction && expandedSize)
-    colBackgroundToggled: (altAction && expandedSize) ? Appearance.colors.colLayer2 : Appearance.colors.colPrimary
-    colBackgroundToggledHover: (altAction && expandedSize) ? Appearance.colors.colLayer2Hover : Appearance.colors.colPrimaryHover
-    colBackgroundToggledActive: (altAction && expandedSize) ? Appearance.colors.colLayer2Active : Appearance.colors.colPrimaryActive
+    lokStatusStrip: !splitLook
+    colBackgroundToggled: splitLook ? Appearance.colors.colLayer2 : Appearance.colors.colPrimary
+    colBackgroundToggledHover: splitLook ? Appearance.colors.colLayer2Hover : Appearance.colors.colPrimaryHover
+    colBackgroundToggledActive: splitLook ? Appearance.colors.colLayer2Active : Appearance.colors.colPrimaryActive
     buttonRadius: Appearance.lok ? 0 : (toggled ? Appearance.rounding.large : height / 2)
     buttonRadiusPressed: Appearance.rounding.normal
-    property color colText: (toggled && !(altAction && expandedSize) && enabled) ? Appearance.colors.colOnPrimary : (Appearance.lok && root.hovered && enabled) ? Appearance.m3colors.m3onSurface : ColorUtils.transparentize(Appearance.lok ? Appearance.m3colors.m3onSurfaceVariant : Appearance.colors.colOnLayer2, enabled ? 0 : 0.7)
-    property color colIcon: expandedSize ? ((root.toggled) ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer3) : colText
+    property color colText: (toggled && !splitLook && enabled) ? Appearance.colors.colOnPrimary : (Appearance.lok && root.hovered && enabled) ? Appearance.m3colors.m3onSurface : ColorUtils.transparentize(Appearance.lok ? Appearance.m3colors.m3onSurfaceVariant : Appearance.colors.colOnLayer2, enabled ? 0 : 0.7)
+    property color colIcon: splitLook || (expandedSize && !Appearance.lok) ? ((root.toggled) ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer3) : colText
 
     onClicked: {
         if (root.expandedSize && root.altAction) root.altAction();
@@ -79,12 +84,12 @@ GroupButton {
 
     contentItem: RowLayout {
         id: contentItem
-        spacing: 4
+        spacing: root.lokWide ? 0 : 4
         anchors {
             centerIn: root.expandedSize ? undefined : parent
             fill: root.expandedSize ? parent : undefined
-            leftMargin: root.horizontalPadding
-            rightMargin: root.horizontalPadding
+            leftMargin: root.lokWide ? 0 : root.horizontalPadding
+            rightMargin: root.lokWide ? 5 : root.horizontalPadding
         }
 
         // Icon
@@ -94,8 +99,8 @@ GroupButton {
             acceptedButtons: (root.expandedSize && root.altAction) ? Qt.LeftButton : Qt.NoButton
             Layout.alignment: Qt.AlignHCenter
             Layout.fillHeight: true
-            Layout.topMargin: root.verticalPadding
-            Layout.bottomMargin: root.verticalPadding
+            Layout.topMargin: root.lokWide ? 0 : root.verticalPadding
+            Layout.bottomMargin: root.lokWide ? 0 : root.verticalPadding
             implicitHeight: iconBackground.implicitHeight
             implicitWidth: iconBackground.implicitWidth
             cursorShape: Qt.PointingHandCursor
@@ -105,11 +110,11 @@ GroupButton {
             Rectangle {
                 id: iconBackground
                 anchors.fill: parent
-                implicitWidth: height
+                implicitWidth: root.lokWide ? 46 : height
                 radius: Math.max(0, root.radius - root.verticalPadding)
                 color: {
                     const baseColor = root.toggled ? Appearance.colors.colPrimary : Appearance.colors.colLayer3
-                    const transparentizeAmount = (root.altAction && root.expandedSize) ? 0 : 1
+                    const transparentizeAmount = root.splitLook ? 0 : 1
                     return ColorUtils.transparentize(baseColor, transparentizeAmount)
                 }
 
@@ -123,7 +128,7 @@ GroupButton {
                 MaterialSymbol {
                     anchors.centerIn: parent
                     fill: root.toggled ? 1 : 0
-                    iconSize: root.expandedSize ? 22 : 24
+                    iconSize: root.expandedSize && !Appearance.lok ? 22 : 24
                     color: root.colIcon
                     text: root.buttonIcon
                 }
@@ -150,7 +155,7 @@ GroupButton {
             visible: root.expandedSize
             active: visible
             sourceComponent: Column {
-                spacing: -2
+                spacing: Appearance.lok ? 0 : -2
 
                 StyledText {
                     anchors {
@@ -158,7 +163,7 @@ GroupButton {
                         right: parent.right
                     }
                     font.pixelSize: Appearance.font.pixelSize.smallie
-                    font.weight: 600
+                    font.weight: Appearance.lok ? 500 : 600
                     color: root.colText
                     elide: Text.ElideRight
                     text: root.name
@@ -171,10 +176,10 @@ GroupButton {
                         right: parent.right
                     }
                     font {
-                        pixelSize: Appearance.font.pixelSize.smaller
-                        weight: 100
+                        pixelSize: Appearance.lok ? 11 : Appearance.font.pixelSize.smaller
+                        weight: Appearance.lok ? 400 : 100 // 100 renders as a faint hairline in the lok mono font
                     }
-                    color: root.colText
+                    color: Appearance.lok ? ColorUtils.transparentize(root.colText, 0.3) : root.colText
                     elide: Text.ElideRight
                     text: root.statusText
                 }
