@@ -179,7 +179,6 @@ Item {
                 iconSize: Appearance.font.pixelSize.normal
                 color: Appearance.colors.colSubtext
                 text: switch (root.action) {
-                case RegionSelection.SnipAction.Search: return "image_search";
                 case RegionSelection.SnipAction.CharRecognition: return "document_scanner";
                 case RegionSelection.SnipAction.Record:
                 case RegionSelection.SnipAction.RecordWithSound: return "videocam";

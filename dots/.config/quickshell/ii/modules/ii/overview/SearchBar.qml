@@ -129,19 +129,6 @@ RowLayout {
     }
 
     IconToolbarButton {
-        Layout.topMargin: 4
-        Layout.bottomMargin: 4
-        onClicked: {
-            GlobalStates.overviewOpen = false;
-            Quickshell.execDetached(["qs", "-p", Quickshell.shellPath(""), "ipc", "call", "region", "search"]);
-        }
-        text: "image_search"
-        StyledToolTip {
-            text: Translation.tr("Google Lens")
-        }
-    }
-
-    IconToolbarButton {
         id: songRecButton
         Layout.topMargin: 4
         Layout.bottomMargin: 4

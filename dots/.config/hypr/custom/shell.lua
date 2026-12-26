@@ -70,7 +70,6 @@ function M.bind_keys()
     local n = "noctalia msg "
     local g = function(name) return hl.dsp.global("quickshell:" .. name) end
     local qsScripts = "$HOME/.config/quickshell/ii/scripts"
-    local hyprScripts = "$HOME/.config/hypr/hyprland/scripts"
 
     -- Launcher / overview / clipboard / emoji
     shell_bind("SUPER + Space", g("searchOnlyToggle"), n .. "panel-toggle launcher")
@@ -106,9 +105,9 @@ function M.bind_keys()
     shell_bind("CTRL + SUPER + ALT + T", g("wallpaperSelectorRandom"), n .. "wallpaper-random")
     shell_bind("CTRL + SUPER + SHIFT + D", g("toggleLightDark"), n .. "theme-mode-toggle")
 
-    -- Screenshots, Lens, OCR, recording (ii's fallbacks work without ii)
+    -- Screenshots, OCR, recording (ii's fallbacks work without ii)
     shell_bind("SUPER + ALT + S", g("regionScreenshot"), n .. "screenshot-region")
-    shell_bind("SUPER + SHIFT + A", g("regionSearch"), "pidof slurp || " .. hyprScripts .. "/snip_to_search.sh")
+    unbind_all("SUPER + SHIFT + A") -- Google Lens removed (2026-12-26): it uploaded the snip to uguu.se
     shell_bind("SUPER + SHIFT + X", g("regionOcr"),
         [[pidof slurp || (grim -g "$(slurp $SLURP_ARGS)" /tmp/ocr_image.png && tesseract /tmp/ocr_image.png stdout -l "$(tesseract --list-langs | awk 'NR>1{print $1}' | paste -sd+)" | wl-copy; rm -f /tmp/ocr_image.png)]])
     shell_bind("SUPER + SHIFT + R", g("regionRecord"), qsScripts .. "/videos/record.sh", { locked = true })
