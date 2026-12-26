@@ -53,9 +53,14 @@ Singleton {
         run(["set", String(value)]);
     }
 
+    property var pending: null // a click that arrived while a status read was running
     function run(args) {
-        if (helperProc.running)
+        if (helperProc.running) {
+            if (args[0] !== "status")
+                root.pending = args;
             return;
+        }
+        helperProc.lastCmd = args[0];
         const privileged = args[0] !== "status";
         helperProc.command = (privileged ? ["sudo", "-n"] : []).concat(["/usr/local/bin/battery-limit"]).concat(args);
         busy = privileged;
@@ -82,6 +87,7 @@ Singleton {
 
     Process {
         id: helperProc
+        property string lastCmd: ""
         stdout: StdioCollector {
             onStreamFinished: root.applyStatus(text)
         }
@@ -97,11 +103,16 @@ Singleton {
         }
         onExited: (exitCode, exitStatus) => {
             root.busy = false;
-            if (exitCode !== 0)
+            if (exitCode !== 0 && helperProc.lastCmd !== "status") // a failing poll must not notify every 30 s
                 Quickshell.execDetached(["notify-send", "-a", "Shell", "Battery limit",
                     `Could not change the charge limit (exit ${exitCode}). ${root.lastError}`]);
-            else
+            else if (exitCode === 0)
                 root.lastError = "";
+            if (root.pending) {
+                const next = root.pending;
+                root.pending = null;
+                Qt.callLater(() => root.run(next));
+            }
         }
     }
 

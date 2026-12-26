@@ -47,7 +47,7 @@ Singleton {
     // Cheap, honest read of what the user is going to care about.
     readonly property bool running: daemonActive && backendState === "Running"
     readonly property bool needsLogin: backendState === "NeedsLogin" || backendState === "NeedsMachineAuth"
-    readonly property int peersOnline: peers.filter(p => p.online).length
+    readonly property int peersOnline: peers.filter(p => p.online && !p.isSelf).length
 
     readonly property string statusText: {
         if (!installed)

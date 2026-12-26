@@ -17,6 +17,7 @@ import qs.modules.common
  *   corners  a `corner` px square on every point where a horizontal line ends on a vertical one;
  *            dragging moves both lines at once (x on the left window, y on the upper window)
  * Seam strips stop corner/2 short of their ends so they never overlap a corner square.
+ * Parts of a line covered by a floating window get no handle (it would sit on top of that window).
  * Hidden whenever a sidebar, overview, session screen or lock is up (those share the Top layer),
  * and in the other gap modes, where Hyprland's own border drag works.
  */
@@ -44,6 +45,15 @@ Scope {
                 const all = HyprlandData.windowList.filter(w => w.workspace?.id === wsId && !w.hidden && w.mapped !== false);
                 if (all.some(w => (w.fullscreen ?? 0) > 0)) return ({});
                 const wins = all.filter(w => !w.floating);
+                const floats = all.filter(w => w.floating).map(w => ({ x1: w.at[0] - mon.x, y1: w.at[1] - mon.y,
+                    x2: w.at[0] - mon.x + w.size[0], y2: w.at[1] - mon.y + w.size[1] }));
+                // [from, to] minus the given intervals
+                const cut = (from, to, holes) => {
+                    let parts = [[from, to]];
+                    for (const [h1, h2] of holes)
+                        parts = parts.flatMap(([p1, p2]) => (h2 <= p1 || h1 >= p2) ? [[p1, p2]] : [[p1, h1], [h2, p2]]);
+                    return parts.filter(([p1, p2]) => p2 - p1 >= root.corner);
+                };
                 const g = root.grab, c = root.corner;
                 const vs = [], hs = [], out = {};
                 for (const a of wins) {
@@ -62,13 +72,16 @@ Scope {
                     }
                 }
                 for (const v of vs)
-                    out[v.id] = { x: v.X - g / 2, y: v.y1 + c / 2, w: g, h: v.y2 - v.y1 - c, addrX: v.addr, addrY: "", cursor: Qt.SizeHorCursor };
+                    cut(v.y1 + c / 2, v.y2 - c / 2, floats.filter(f => f.x1 < v.X + g / 2 && f.x2 > v.X - g / 2).map(f => [f.y1, f.y2])).forEach(([p1, p2], i) =>
+                        out[`${v.id}|${i}`] = { x: v.X - g / 2, y: p1, w: g, h: p2 - p1, addrX: v.addr, addrY: "", cursor: Qt.SizeHorCursor });
                 for (const h of hs)
-                    out[h.id] = { x: h.x1 + c / 2, y: h.Y - g / 2, w: h.x2 - h.x1 - c, h: g, addrX: "", addrY: h.addr, cursor: Qt.SizeVerCursor };
+                    cut(h.x1 + c / 2, h.x2 - c / 2, floats.filter(f => f.y1 < h.Y + g / 2 && f.y2 > h.Y - g / 2).map(f => [f.x1, f.x2])).forEach(([p1, p2], i) =>
+                        out[`${h.id}|${i}`] = { x: p1, y: h.Y - g / 2, w: p2 - p1, h: g, addrX: "", addrY: h.addr, cursor: Qt.SizeVerCursor });
                 for (const h of hs) for (const v of vs) {
                     const startsHere = Math.abs(h.x1 - v.X) <= 2, endsHere = Math.abs(h.x2 - v.X) <= 2;
                     if (!(startsHere || endsHere) || h.Y < v.y1 - 2 || h.Y > v.y2 + 2) continue;
                     const key = `c|${Math.round(v.X)}|${Math.round(h.Y)}`;
+                    if (floats.some(f => f.x1 < v.X + c / 2 && f.x2 > v.X - c / 2 && f.y1 < h.Y + c / 2 && f.y2 > h.Y - c / 2)) continue;
                     if (out[key]) continue; // a T-junction touches two vertical seams: one corner
                     out[key] = { x: v.X - c / 2, y: h.Y - c / 2, w: c, h: c, addrX: v.addr, addrY: h.addr,
                                  cursor: startsHere ? Qt.SizeFDiagCursor : Qt.SizeBDiagCursor };

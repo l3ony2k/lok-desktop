@@ -233,6 +233,16 @@ Singleton {
         }
     }
 
+    // Delete cached images whose notification is gone (coalesced; ids still in the list are kept)
+    Timer {
+        id: pruneImagesTimer
+        interval: 2000
+        onTriggered: Quickshell.execDetached(["bash", "-c",
+            'cd -- "$1" 2>/dev/null || exit 0; for f in [0-9]*-appIcon* [0-9]*-image*; do [ -f "$f" ] || continue; '
+            + 'case "$2" in *" ${f%%-*} "*) ;; *) rm -f -- "$f";; esac; done',
+            "prune", root.imageCacheDir, ` ${root.list.map(n => n.notificationId).join(" ")} `])
+    }
+
     function markAllRead() {
         root.unread = 0;
     }
@@ -249,6 +259,7 @@ Singleton {
         if (notifServerIndex !== -1) {
             notifServer.trackedNotifications.values[notifServerIndex].dismiss()
         }
+        pruneImagesTimer.restart();
         root.discard(id); // Emit signal
     }
 
@@ -259,6 +270,7 @@ Singleton {
         notifServer.trackedNotifications.values.forEach((notif) => {
             notif.dismiss()
         })
+        pruneImagesTimer.restart();
         root.discardAll();
     }
 
@@ -338,6 +350,7 @@ Singleton {
 
             console.log("[Notifications] File loaded")
             root.idOffset = maxId
+            pruneImagesTimer.restart()
             root.initDone()
         }
         onLoadFailed: (error) => {

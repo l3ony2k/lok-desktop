@@ -83,9 +83,14 @@ Singleton {
         lastError = "";
     }
 
+    property var pending: null // a click that arrived while a status read was running
     function run(args) {
-        if (helperProc.running)
+        if (helperProc.running) {
+            if (args[0] !== "status")
+                root.pending = args;
             return;
+        }
+        helperProc.lastCmd = args[0];
         helperProc.command = ["sudo", "-n", "/usr/local/bin/ssh-lan-toggle"].concat(args);
         // Status polls repeat; they must not make the tile look busy.
         busy = args[0] !== "status";
@@ -113,6 +118,7 @@ Singleton {
 
     Process {
         id: helperProc
+        property string lastCmd: ""
         stdout: StdioCollector {
             onStreamFinished: root.applyStatus(text)
         }
@@ -133,8 +139,13 @@ Singleton {
             if (exitCode !== 0) {
                 if (root.state === "checking")
                     root.state = "error";
-            } else {
+            } else if (helperProc.lastCmd !== "status") { // keep an action's error readable: polls don't clear it
                 root.lastError = "";
+            }
+            if (root.pending) {
+                const next = root.pending;
+                root.pending = null;
+                Qt.callLater(() => root.run(next));
             }
             if (!lanAddressProc.running)
                 lanAddressProc.running = true;

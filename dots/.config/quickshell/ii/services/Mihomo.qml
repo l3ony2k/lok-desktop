@@ -133,15 +133,15 @@ Singleton {
     }
 
     // One round-trip for everything the dialog shows. The four endpoints are
-    // separated by a marker line so no jq dependency is needed.
+    // separated by an ASCII record separator (names can contain "---") so no jq dependency is needed.
     Process {
         id: infoProc
         command: ["bash", "-c",
             'for p in configs connections proxies/PROXY version; do ' +
-            'curl -s --max-time 2 "http://127.0.0.1:9090/$p"; echo; echo "---"; done']
+            'curl -s --max-time 2 "http://127.0.0.1:9090/$p"; printf "\\n\\036\\n"; done']
         stdout: StdioCollector {
             onStreamFinished: {
-                const parts = text.split("---").map(s => s.trim()).filter(s => s.length > 0);
+                const parts = text.split("\x1e").map(s => s.trim()).filter(s => s.length > 0);
                 if (parts.length < 4) {
                     root.infoReady = false;
                     return;
