@@ -63,6 +63,11 @@ ApplicationWindow {
             component: "modules/settings/DisplaysConfig.qml"
         },
         {
+            name: Translation.tr("Touchpad"),
+            icon: "gesture",
+            component: "modules/settings/TouchpadConfig.qml"
+        },
+        {
             name: Translation.tr("Services"),
             icon: "settings",
             component: "modules/settings/ServicesConfig.qml"

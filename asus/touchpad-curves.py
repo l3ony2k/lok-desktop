@@ -4,7 +4,7 @@ Pointer: Apple's parametric curve (IOHIDFamily), checked on the Mac 2026-12-27 (
          scaled by the screen widths so one swipe crosses the same share of the screen.
 Scroll:  measured on the Mac (28 strokes, raw fingers vs scroll events); Apple's published curve is ~40 % too fast there.
 Usage: touchpad-curves.py          table
-       touchpad-curves.py points   the two libinput strings for hypr/custom/general.lua
+       touchpad-curves.py points   the two libinput strings for M.default in hypr/custom/touchpad.lua
 POINTER and SCROLL below are plain speed factors: lower = slower."""
 import math,sys
 POINTER=302/344            # screen width ASUS / Mac
