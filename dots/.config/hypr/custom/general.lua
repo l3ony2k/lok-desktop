@@ -15,26 +15,9 @@
 -- the display is not in 10-bit mode" warning on every fullscreen video.
 -- The panel (EDID) reports 10 bits per primary channel + BT2020, so ask for it.
 
--- Touchpad scrolling: every number lives here (2026-12-10).
--- Chain: finger -> libinput scroll curve (scroll_points at the bottom, 0.339)
---        -> factor below -> app. Each toolkit turns the result into motion its
--- own way, so there is one default plus a short list of exceptions.
---   default: toolkits that scroll 1:1 in pixels (QtQuick: Quickshell ii,
---     Noctalia, KDE System Settings/Discover; GTK). 1.5 = the old 0.3 x the
---     ii-only touchpadPixelGain 5, which is now 1 (handler off).
---   apps: toolkits that amplify the delta themselves keep their previous feel.
---     Patterns are case-insensitive regexes on the window class.
-local scroll = {
-    default = 1.5,
-    apps = {
-        -- Chromium/Electron with near-raw deltas, damped further
-        ["(?i)^(brave-origin|workflowy)$"] = 0.15,
-        -- Qt Widgets, Electron, Firefox, Flutter, Steam: tuned at 0.3
-        ["(?i)^(org\\.kde\\.dolphin|dolphin|librewolf|slack|obsidian|md\\.obsidian\\.obsidian|org\\.telegram\\.desktop|telegramdesktop|rustdesk|steam)$"] = 0.3,
-        -- kitty: its own touch_scroll_multiplier 7.15 is tuned against 0.3
-        ["^kitty$"] = 0.3,
-    },
-}
+-- Touchpad scrolling is the same in every program: finger -> scroll_points curve at the bottom
+-- (macOS speed) -> per-toolkit correction in scroll.lua -> program.
+require("custom.scroll").setup()
 
 hl.config({
     -- Disable automatic HDR for now. Brave's ordinary SDR fullscreen surface
@@ -60,8 +43,10 @@ hl.config({
     },
     input = {
         touchpad = {
-            -- Touchpad scroll: see the `scroll` table above (single source).
-            scroll_factor = scroll.default,
+            -- Shells (layer surfaces) and 1:1 programs; the others are corrected in scroll.lua.
+            scroll_factor = require("custom.scroll").speed,
+            -- As on the Mac: a tap ends at once instead of waiting for a possible tap-drag.
+            tap_and_drag = false,
             -- Native three-finger drag; three-finger swipe/pinch are unset
             -- below so they do not compete with the drag gesture.
             drag_3fg = 1
@@ -95,16 +80,6 @@ hl.gesture({
     action = "fullscreen"
 })
 
--- Per-app touchpad scroll exceptions (rules from the `scroll` table above).
--- window rules cannot reach layer surfaces, which is why the default, not an
--- exception, must be what the shells want.
-for pattern, factor in pairs(scroll.apps) do
-    hl.window_rule({
-        match = { class = pattern },
-        scroll_touchpad = factor
-    })
-end
-
 -- Defaults. Layouts saved in Settings > Displays (nwg-displays) land in ../monitors.lua, which is
 -- loaded later and wins.
 hl.monitor({
@@ -127,23 +102,18 @@ hl.monitor({
     scale = 1.25
 })
 
--- Touchpad pointer acceleration (2026-12-03). Linear gain in libinput's custom
--- profile: gain = 0.26 + 0.0026 * finger speed (mm/s), 64 points.
---   ELAN touchpad: 3987 units / 128 mm = 31.15 units/mm
--- The earlier macOS-sampled curve (gain 0.16 at 5 mm/s -> 1.0 at 250 mm/s, a
--- 6x spread) made short moves need a push and then overshoot. This one moves
--- from the first millimetre (0.27 at 5 mm/s), keeps mid speeds about the same
--- (0.48 at 85 mm/s) and is slightly slower on fast flicks (0.92 at 250 mm/s).
--- Generator: _agent/tasks/2026-12-03_touchpad-accel/make-curve.py <floor> <slope>
--- Custom profiles ignore `sensitivity`; regenerate the points to tune speed.
+-- Pointer and scroll curves of the user's MacBook (2026-12-27): tracking speed 2.0, scroll speed
+-- 0.3125, from Apple's own curve tables, converted to this pad (31.15 units/mm) and panel (302 mm,
+-- scale 1.6) so the cursor and the content travel the same millimetres as on the Mac.
+--   finger mm/s        10    40   120   250
+--   cursor  mm/mm    0.99  2.01  4.77  9.40
+--   content mm/mm    0.82  1.20  2.20  3.76
+-- Custom profiles ignore `sensitivity`. Regenerate with asus/touchpad-curves.py points
+-- (needed again if the panel scale changes).
 hl.device({
     name = "elan-touchpad",
-    accel_profile = "custom 0.1646 0.000000 0.045057 0.094638 0.148740 0.207366 0.270515 0.338186 0.410380 0.487097 0.568336 0.654099 0.744384 0.839192 0.938522 1.042376 1.150752 1.263651 1.381073 1.503018 1.629485 1.760475 1.895988 2.036023 2.180582 2.329663 2.483267 2.641394 2.804043 2.971216 3.142911 3.319129 3.499869 3.685133 3.874919 4.069228 4.268060 4.471414 4.679291 4.891691 5.108614 5.330060 5.556028 5.786519 6.021533 6.261070 6.505129 6.753712 7.006817 7.264444 7.526595 7.793268 8.064465 8.340183 8.620425 8.905190 9.194477 9.488287 9.786620 10.089475 10.396853 10.708754 11.025178 11.346125 11.671594",
-    -- libinput's custom profile needs a separate scroll curve. This reproduces
-    -- the previous adaptive finger-scroll gain (0.9 * 0.2968 * 1000/787.4 =
-    -- 0.339243), so scroll_factor and the per-app scroll_touchpad rules above
-    -- keep exactly the same feel.
-    scroll_points = "1.0 0.0 0.339243"
+    accel_profile = "custom 0.1646 0.000000 0.023121 0.056269 0.099466 0.152734 0.216096 0.289574 0.373191 0.466968 0.570928 0.685093 0.809486 0.944129 1.089043 1.244252 1.409778 1.585643 1.771869 1.968478 2.175493 2.392937 2.620831 2.859197 3.108059 3.367437 3.637356 3.917836 4.208901 4.510572 4.822871 5.145822 5.479446 5.823766 6.178803 6.544581 6.921122 7.308447 7.706579 8.115541 8.535354 8.966041 9.407625 9.860127 10.323570 10.797976 11.283367 11.779766 12.287196 12.805677 13.335233 13.875886 14.427658 14.990572 15.564649 16.149913 16.746384 17.354087 17.973042 18.603273 19.244801 19.897649 20.561839 21.237389 21.918322",
+    scroll_points = "0.1646 0.000000 0.021337 0.046382 0.075133 0.107591 0.143756 0.183627 0.227206 0.274491 0.325484 0.380183 0.438589 0.500702 0.566522 0.636049 0.709282 0.786223 0.866870 0.951225 1.039286 1.131054 1.226529 1.325710 1.428599 1.535194 1.645497 1.759506 1.877222 1.998645 2.123775 2.252612 2.385155 2.521406 2.661363 2.805028 2.952399 3.103477 3.258262 3.416753 3.578952 3.744857 3.913492 4.082266 4.251039 4.419813 4.588587 4.757360 4.926134 5.094907 5.263681 5.432455 5.601228 5.770002 5.938776 6.107549 6.276323 6.445096 6.613870 6.782644 6.951417 7.120191 7.288964 7.457738 7.626512"
 })
 
 -- matugen palette (hyprland colours), generated into custom/ so exp-update
