@@ -3,7 +3,7 @@
 # switch:on/off:Lid Switch, locked). 2026-11-08, reworked 2026-11-20 (coffee v2).
 #
 # Lid closed and the system should keep running -> lock the session and turn the panel off:
-#   - coffee on (either mode): Quickshell holds a logind sleep + handle-lid-switch lock,
+#   - Awake on (either level): awake.service holds a logind sleep + handle-lid-switch lock,
 #     so logind does not suspend;
 #   - on AC power: logind HandleLidSwitchExternalPower=lock (logind.conf.d/lid-on-ac.conf),
 #     so the machine stays reachable (SSH/Tailscale).
@@ -14,7 +14,7 @@
 # Lid opened -> panel on (harmless when it is already on).
 
 coffee_on() {
-    systemd-inhibit --list --no-legend 2>/dev/null | grep -q "Quickshell coffee.*handle-lid-switch"
+    systemd-inhibit --list --no-legend 2>/dev/null | grep -q "^Awake .*handle-lid-switch"
 }
 on_ac() {
     [ "$(cat /sys/class/power_supply/AC/online 2>/dev/null)" = 1 ]

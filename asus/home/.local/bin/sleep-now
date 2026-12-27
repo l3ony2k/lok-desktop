@@ -1,8 +1,8 @@
 #!/bin/sh
 # sleep-now — manual sleep entry point (2026-12-05).
-# Same suspend-then-hibernate path as lid close and idle sleep. Coffee is a
+# Same suspend-then-hibernate path as lid close and idle sleep. Awake is a
 # promise to stay reachable, so refuse cleanly instead of failing silently.
-if systemd-inhibit --list --no-legend 2>/dev/null | grep -q "^Quickshell coffee .*sleep"; then
+if systemd-inhibit --list --no-legend 2>/dev/null | grep -q "^Awake .*sleep"; then
     notify-send -a Shell "Sleep blocked" "Awake is on. Set it to Auto to sleep."
     exit 0
 fi

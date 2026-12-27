@@ -1,0 +1,174 @@
+#!/bin/bash
+# awake — keep the machine awake, independent of the desktop shell (2026-12-27).
+#
+# One owner for the setting that ii (services/Idle.qml) and Noctalia (lok-plugins/machine) show.
+# Both only read $XDG_RUNTIME_DIR/awake.json and call this command, so they cannot disagree and
+# switching shells keeps the level and the timer. Before, the locks were children of Quickshell.
+#
+#   auto    follow the power source (idle-suspend: plugged in never sleeps)
+#   awake   no sleep and no lid sleep, also on battery; the screen still locks and turns off
+#   screen  awake + the screen stays on and unlocked
+#
+#   awake [status]              "auto", "awake 0:59", "screen ∞"
+#   awake json                  the state file: {"mode":…,"until":epoch ms, 0 = no end,"hours":…}
+#   awake mode auto|awake|screen   change the level; a running timer goes on, otherwise 1 h starts
+#   awake start HOURS           set the timer (0 = no end); from auto this turns awake on
+#   awake toggle | stop
+#   awake init                  a shell starts: make sure the state file exists and is true
+#   awake hold                  awake.service only: holds the logind locks until the timer ends
+#
+# awake.service (user) is part of hyprland-session.target: logout or reboot goes back to auto.
+# Back to auto on its own when the timer ends or at 10 % battery on battery power.
+# idle-suspend, sleep-now and lid-coffee look for the lock name "Awake" in systemd-inhibit --list.
+# AWAKE_DRY=1: only write the state file (tests).
+set -u
+RUN=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+STATE=$RUN/awake.json
+FIFO=$RUN/awake.fifo
+FLOOR=10
+DEFAULT_HOURS=1
+
+now() { local t=${EPOCHREALTIME/[.,]/}; echo "${t%???}"; }
+
+mode=auto until=0 hours=1
+load() {
+    local s=
+    mode=auto until=0 hours=1
+    [ -r "$STATE" ] && read -r s < "$STATE"
+    [[ $s =~ \"mode\":\"(awake|screen)\" ]] || return 0
+    mode=${BASH_REMATCH[1]}
+    [[ $s =~ \"until\":([0-9]+) ]] && until=${BASH_REMATCH[1]}
+    [[ $s =~ \"hours\":([0-9]+) ]] && hours=${BASH_REMATCH[1]}
+}
+save() { # written in place: the shells watch this file
+    [ "$mode" = auto ] && until=0
+    printf '{"mode":"%s","until":%s,"hours":%s}\n' "$mode" "$until" "$hours" > "$STATE"
+}
+locked() { # run "$@" with the state file to ourselves
+    exec 9> "$RUN/awake.lock"
+    flock 9
+    "$@"
+    local r=$?
+    exec 9>&-
+    return $r
+}
+left() {
+    [ "$until" = 0 ] && { echo "∞"; return; }
+    local m=$(( (until - $(now) + 59999) / 60000 ))
+    [ $m -lt 0 ] && m=0
+    printf '%d:%02d\n' $((m / 60)) $((m % 60))
+}
+say() { notify-send -a Shell "$1" "$2" 2>/dev/null; echo "$1: $2" >&2; }
+
+# --- commands -------------------------------------------------------------------------------
+set_timer() { hours=$1; until=0; [ "$1" -gt 0 ] && until=$(( $(now) + $1 * 3600000 )); return 0; }
+do_mode() {
+    load
+    [ "$mode" = auto ] && [ "$1" != auto ] && set_timer $DEFAULT_HOURS
+    mode=$1
+    save
+}
+do_start() { load; [ "$mode" = auto ] && mode=awake; set_timer "$1"; save; }
+do_toggle() { load; if [ "$mode" = auto ]; then set_timer $DEFAULT_HOURS; mode=awake; else mode=auto; fi; save; }
+do_init() {
+    load
+    if [ "$mode" != auto ] && [ -z "${AWAKE_DRY:-}" ] && ! systemctl --user -q is-active awake.service; then mode=auto; fi
+    save
+}
+do_auto() { load; mode=auto; save; }
+
+# Under the lock. The service removes the FIFO (also under the lock) once it has decided to exit, so
+# a FIFO means "it will read the state again" and a click during its last moments is not lost.
+change() {
+    "$@"
+    [ -n "${AWAKE_DRY:-}" ] && return 0
+    if [ -p "$FIFO" ] && systemctl --user -q is-active awake.service; then
+        echo 1<> "$FIFO" # wake it up; <> never blocks without a reader
+        return 0
+    fi
+    [ "$mode" = auto ] && return 0
+    if [ -p "$FIFO" ]; then timeout 5 systemctl --user start awake.service
+    else mkfifo -m 600 "$FIFO"; timeout 5 systemctl --user restart awake.service; fi && return 0
+    mode=auto; save
+    say "Awake did not start" "See: journalctl --user -u awake"
+    return 1
+}
+
+# --- awake.service --------------------------------------------------------------------------
+SLEEP_PID= IDLE_PID=
+alive() { [ -n "$1" ] && kill -0 "$1" 2>/dev/null; }
+lock() { # $1 = what, $2 = why
+    systemd-inhibit --what="$1" --who="Awake" --why="$2" --mode=block sleep infinity 9>&- 3>&- &
+}
+drop() { alive "$1" && { pkill -TERM -P "$1"; kill "$1" 2>/dev/null; wait "$1" 2>/dev/null; }; }
+on_battery() {
+    local f ac=0
+    for f in /sys/class/power_supply/*/online; do [ "$(<"$f")" = 1 ] && ac=1; done
+    [ $ac = 0 ]
+}
+low() { on_battery && [ "$(cat /sys/class/power_supply/BAT0/capacity 2>/dev/null || echo 100)" -le $FLOOR ]; }
+
+check_end() { # under the lock, so a click at the same moment is not lost
+    load
+    REASON=
+    [ "$mode" = auto ] && return 0
+    if [ "$until" != 0 ] && [ "$(now)" -ge "$until" ]; then REASON="The timer ran out."
+    elif low; then REASON="Battery below $FLOOR%."
+    else return 0; fi
+    mode=auto; save
+}
+leave() { load; [ "$mode" = auto ] || return 1; trap '' TERM INT; rm -f "$FIFO"; }
+hold() {
+    # Told to stop (logout, reboot, systemctl stop): the next session starts in auto. After a crash the
+    # state stays and systemd starts the service again.
+    trap 'locked do_auto; exit 0' TERM INT
+    [ -p "$FIFO" ] || { rm -f "$FIFO"; mkfifo -m 600 "$FIFO"; }
+    exec 3<> "$FIFO"
+    local wait left_s fails=0
+    while :; do
+        locked check_end
+        if [ "$mode" = auto ]; then
+            drop "$IDLE_PID"; drop "$SLEEP_PID"; IDLE_PID= SLEEP_PID= fails=0
+            [ -n "$REASON" ] && say "Awake is back to Auto" "$REASON"
+            read -r -t 3 -u 3 && continue
+            locked leave && exit 0
+            continue
+        fi
+        wait=15
+        if ! alive "$SLEEP_PID"; then
+            fails=$((fails + 1))
+            [ $fails -gt 3 ] && { locked do_auto; say "Awake is back to Auto" "The sleep lock was refused."; exit 0; }
+            lock sleep:handle-lid-switch "Keep awake"; SLEEP_PID=$!; wait=1
+        else
+            fails=0
+        fi
+        if [ "$mode" = screen ]; then
+            alive "$IDLE_PID" || { lock idle "Keep the screen on"; IDLE_PID=$!; }
+        elif [ -n "$IDLE_PID" ]; then
+            drop "$IDLE_PID"; IDLE_PID=
+        fi
+        if [ "$until" != 0 ]; then # do not sleep past the end
+            left_s=$(( (until - $(now)) / 1000 + 1 ))
+            [ $left_s -lt $wait ] && wait=$(( left_s > 0 ? left_s : 1 ))
+        fi
+        read -r -t $wait -u 3
+    done
+}
+
+usage() { sed -n '2,/^set -u/p' "$0" | sed '$d; s/^# \{0,1\}//'; }
+case "${1:-status}" in
+    status) load; [ "$mode" = auto ] && echo auto || echo "$mode $(left)" ;;
+    json) load; [ -r "$STATE" ] && cat "$STATE" || echo '{"mode":"auto","until":0,"hours":1}' ;;
+    mode)
+        case "${2:-}" in auto|awake|screen) ;; *) echo "usage: awake mode auto|awake|screen" >&2; exit 2 ;; esac
+        locked change do_mode "$2" ;;
+    start)
+        case "${2:-}" in ''|*[!0-9]*) echo "usage: awake start HOURS (0 = no end)" >&2; exit 2 ;; esac
+        locked change do_start "$2" ;;
+    toggle) locked change do_toggle ;;
+    stop) locked change do_auto ;;
+    init) locked do_init ;;
+    hold) hold ;;
+    -h|--help|help) usage ;;
+    *) usage >&2; exit 2 ;;
+esac

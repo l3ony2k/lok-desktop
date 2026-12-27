@@ -67,6 +67,7 @@ LINKS=(
   ".local/bin/plasma-coffee|asus/home/.local/bin/plasma-coffee"
   ".local/bin/plasma-wallpaper-sync|asus/home/.local/bin/plasma-wallpaper-sync"
   ".local/bin/idle-suspend|asus/home/.local/bin/idle-suspend"
+  ".local/bin/awake|asus/home/.local/bin/awake"
   ".local/bin/lid-coffee|asus/home/.local/bin/lid-coffee"
   ".local/bin/power-key-session|asus/home/.local/bin/power-key-session"
   ".local/bin/sleep-lock-delay|asus/home/.local/bin/sleep-lock-delay"
