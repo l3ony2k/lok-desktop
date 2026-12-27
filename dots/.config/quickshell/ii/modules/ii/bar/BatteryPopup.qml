@@ -17,7 +17,8 @@ StyledPopup {
     readonly property real timeLeft: Battery.isCharging ? Battery.timeToFull : Battery.timeToEmpty
     readonly property bool hasTime: !(full || timeLeft <= 0 || Battery.energyRate <= 0.01)
     readonly property bool held: BatteryLimit.held // plugged in, charging stopped at the charge limit
-    readonly property string stateText: held ? Translation.tr("Limit %1%").arg(BatteryLimit.limit)
+    readonly property bool draining: BatteryLimit.draining // plugged in above the limit: using the battery down to it
+    readonly property string stateText: held || draining ? Translation.tr("Limit %1%").arg(BatteryLimit.limit)
         : full ? Translation.tr("Full")
         : Battery.isCharging ? Translation.tr("Charging")
         : Battery.isPluggedIn ? Translation.tr("Plugged in")
@@ -53,17 +54,17 @@ StyledPopup {
                 }
                 LokPopupCard {
                     symbol: "schedule"
-                    title: root.held ? Translation.tr("Charging") : Battery.isCharging ? Translation.tr("To full") : Translation.tr("Remaining")
-                    value: root.held ? Translation.tr("Paused") : root.hasTime ? root.formatTime(root.timeLeft) : "—"
-                    dim: !root.hasTime && !root.held
-                    detail: root.held ? Translation.tr("until %1%").arg(BatteryLimit.resumeAt) : root.hasTime ? (Battery.isCharging ? Translation.tr("until full") : Translation.tr("at this rate")) : root.stateText
+                    title: root.held || root.draining ? Translation.tr("Charging") : Battery.isCharging ? Translation.tr("To full") : Translation.tr("Remaining")
+                    value: root.held || root.draining ? Translation.tr("Paused") : root.hasTime ? root.formatTime(root.timeLeft) : "—"
+                    dim: !root.hasTime && !root.held && !root.draining
+                    detail: root.held ? Translation.tr("until %1%").arg(BatteryLimit.resumeAt) : root.draining ? Translation.tr("over limit") : root.hasTime ? (Battery.isCharging ? Translation.tr("until full") : Translation.tr("at this rate")) : root.stateText
                 }
                 LokPopupCard {
                     symbol: "bolt"
                     title: Translation.tr("Power")
                     value: Battery.energyRate > 0.01 ? `${Battery.energyRate.toFixed(1)} W` : "—"
                     dim: Battery.energyRate <= 0.01
-                    detail: root.held ? Translation.tr("on AC") : Battery.energyRate <= 0.01 ? Translation.tr("idle") : Battery.isCharging ? Translation.tr("charging in") : Translation.tr("draw")
+                    detail: root.held ? Translation.tr("on AC") : Battery.energyRate <= 0.01 ? Translation.tr("idle") : root.draining ? Translation.tr("easing to %1%").arg(BatteryLimit.limit) : Battery.isCharging ? Translation.tr("charging in") : Translation.tr("draw")
                 }
                 LokPopupCard {
                     readonly property int prof: PowerProfiles.profile

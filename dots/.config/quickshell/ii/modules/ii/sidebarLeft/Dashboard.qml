@@ -278,6 +278,8 @@ Item {
                         text: {
                             const w = MachineStats.batteryPower.toFixed(1) + " W";
                             const mins = Math.round(h * 60); // whole minutes first, so it never reads 2:60
+                            if (BatteryLimit.draining)
+                                return Translation.tr("On AC · easing to %1%").arg(BatteryLimit.limit);
                             if (MachineStats.batteryStatus === "Discharging")
                                 return Translation.tr("Discharging %1").arg(w) + (h > 0 ? ` · ${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, "0")} ${Translation.tr("left")}` : "");
                             if (MachineStats.batteryStatus === "Charging" && MachineStats.batteryPower >= 0.5)
@@ -747,7 +749,7 @@ Item {
                     DetailGraph { visible: dv.kind === "battery"; label: Translation.tr("Power"); value: `${MachineStats.batteryPower.toFixed(1)} W`; values: dv.norm(MachineStats.batteryPowerHistory, dv.peakOf(MachineStats.batteryPowerHistory, 15)) }
                     DetailRows {
                         visible: dv.kind === "battery"
-                        rows: [[Translation.tr("Status"), BatteryLimit.held ? Translation.tr("Charging paused at the limit") : MachineStats.batteryStatus],
+                        rows: [[Translation.tr("Status"), BatteryLimit.held ? Translation.tr("Charging paused at the limit") : BatteryLimit.draining ? Translation.tr("On AC, easing to %1%").arg(BatteryLimit.limit) : MachineStats.batteryStatus],
                                [Translation.tr("Charge"), `${MachineStats.batteryPercent}%`],
                                [Translation.tr("Capacity"), `${Math.round(MachineStats.batteryChargeFull / 1000)} / ${Math.round(MachineStats.batteryChargeDesign / 1000)} mAh`],
                                [Translation.tr("Health"), `${Math.round(MachineStats.batteryHealth * 100)}%`],

@@ -33,6 +33,10 @@ Singleton {
     readonly property int resumeAt: limit - 5
     readonly property bool held: active && !UPower.onBattery && Battery.energyRate <= 0.01
         && Battery.percentage * 100 >= resumeAt
+    // Above the limit on AC the EC runs the laptop from the battery until it is back at the limit.
+    readonly property bool draining: active && !UPower.onBattery
+        && Battery.chargeState == UPowerDeviceState.Discharging && Battery.energyRate > 0.01
+        && Math.round(Battery.percentage * 100) >= limit
     readonly property string icon: limit >= 100 ? "battery_charging_full"
         : limit >= 80 ? "battery_charging_80" : "battery_charging_60"
     readonly property string statusText: {
