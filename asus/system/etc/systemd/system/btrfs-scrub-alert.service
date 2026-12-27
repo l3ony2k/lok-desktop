@@ -1,0 +1,5 @@
+[Unit]
+Description=Tell the user that the monthly disk check found damage
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/runuser -u leon -- env DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus notify-send -u critical -a "Disk check" "Disk check found damaged data" "Run: sudo btrfs scrub status /   and   journalctl -b -k -g BTRFS"
