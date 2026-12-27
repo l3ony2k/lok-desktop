@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = libinput
+
+[Action]
+Description = Checking the three-finger drag patch...
+When = PostTransaction
+Exec = /usr/local/bin/libinput-drag-patch hook

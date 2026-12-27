@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# libinput-drag-patch — rebuild Arch's libinput with our three-finger drag changes:
+#   - three fingers always drag, also on a fast start (stock turns that into a swipe)
+#   - the drag is held for 500 ms after lifting (stock: 700)
+#   - a one-finger tap in that time only drops the drag, it does not click
+#
+#   libinput-drag-patch            build for the installed version and install it (asks for sudo)
+#   libinput-drag-patch build      build only, print the package files
+#   libinput-drag-patch status     say whether the running system has the patch
+#   libinput-drag-patch hook       pacman hook: warn when an update removed the patch
+#
+# The patched package has pkgrel "N.1", so the next official update replaces it.
+# If the patch no longer applies the build stops and nothing is installed.
+# Back to stock: sudo pacman -S libinput libinput-tools
+# (asus-arch-ops 2026-12-27)
+set -euo pipefail
+PATCH=/usr/local/share/libinput-drag-patch/drag.patch
+LIB=/usr/lib/libinput.so.10
+MARK='gesture: 3fg drag after'
+
+patched() { grep -qaF "$MARK" "$LIB"; }
+
+build() {
+  local ver tag dir pkgs
+  ver=$(pacman -Q libinput | cut -d' ' -f2)
+  ver=${ver/%.1/}            # our own build: 1.33.1-1.1 -> 1.33.1-1
+  tag=${ver/:/-}
+  dir="${XDG_CACHE_HOME:-$HOME/.cache}/libinput-drag-patch/$tag"
+  rm -rf "$dir"; mkdir -p "${dir%/*}"
+  git clone -q --depth 1 --branch "$tag" \
+    https://gitlab.archlinux.org/archlinux/packaging/packages/libinput.git "$dir" >&2
+  cd "$dir"
+  cp "$PATCH" .
+  sed -i -E 's/^pkgrel=([0-9]+)$/pkgrel=\1.1/' PKGBUILD
+  cat >> PKGBUILD <<'P'
+
+prepare() {
+  patch -d libinput -p1 --fuzz=0 < "$startdir/drag.patch"
+}
+P
+  # The tag is pinned by Arch's checksum; the upstream signing key is not in our keyring.
+  PKGDEST="$dir" makepkg --skippgpcheck --nocheck --noconfirm >&2
+  pkgs=("$dir"/libinput-[0-9]*.pkg.tar.zst)
+  if pacman -Qq libinput-tools >/dev/null 2>&1; then pkgs+=("$dir"/libinput-tools-*.pkg.tar.zst); fi
+  printf '%s\n' "${pkgs[@]}"
+}
+
+case "${1:-install}" in
+  build) build ;;
+  install)
+    out=$(build)
+    mapfile -t files <<<"$out"
+    sudo pacman -U --noconfirm "${files[@]}"
+    patched && echo "Installed. Log out and in again to use it."
+    ;;
+  status)
+    pacman -Q libinput
+    if patched; then echo "patched"; else echo "stock (run libinput-drag-patch)"; exit 1; fi
+    ;;
+  hook)
+    patched && exit 0
+    msg="Fast three-finger drags may be missed again. Run libinput-drag-patch, then log out and in."
+    echo "libinput was updated without the drag patch. $msg"
+    # Best effort: also tell the logged-in user.
+    for bus in /run/user/[1-9]*/bus; do
+      [ -S "$bus" ] || continue
+      uid=${bus#/run/user/}; uid=${uid%/bus}
+      timeout 5 setpriv --reuid="$uid" --regid="$(id -g "$uid")" --init-groups \
+        env DBUS_SESSION_BUS_ADDRESS="unix:path=$bus" \
+        notify-send -a "Touchpad" "libinput was updated" "$msg" || true
+    done
+    ;;
+  *) sed -n '2,16p' "$0"; exit 2 ;;
+esac

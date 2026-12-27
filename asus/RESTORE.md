@@ -96,6 +96,8 @@ DIFFERS / missing. Nothing is written; copy by hand with `sudo install -m644 asu
   session symlinks), `etc/ufw/user*.rules`, `etc/conf.d/wireless-regdom`, `usr/local/bin/*`
   (fan-mode, camera-ctl, ssh-lan-toggle, ...) with `etc/sudoers.d/*` (check with `visudo -c`),
   `usr/lib/systemd/system-sleep/fan-mode`, `etc/systemd/system/fan-mode-reset.service`.
+- Three-finger drag fix: copy `usr/local/bin/libinput-drag-patch`, `usr/local/share/libinput-drag-patch/drag.patch`
+  and `etc/pacman.d/hooks/90-libinput-drag-patch.hook`, run `libinput-drag-patch`, log in again.
 - Machine-specific — merge, never overwrite: `etc/fstab` (UUIDs), `etc/kernel/cmdline`
   (root UUID, `resume_offset` of the swapfile, `memmap`), `etc/mkinitcpio.conf` and
   `etc/mkinitcpio.d/*.preset` (then `sudo mkinitcpio -P`), `boot/loader/loader.conf`.
