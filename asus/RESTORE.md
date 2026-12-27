@@ -103,7 +103,7 @@ DIFFERS / missing. Nothing is written; copy by hand with `sudo install -m644 asu
   `etc/mkinitcpio.d/*.preset` (then `sudo mkinitcpio -P`), `boot/loader/loader.conf`.
 - Encrypted disk (LUKS2, 2026-12-27): `rd.luks.name=<LUKS UUID>=cryptroot` in the cmdline, `etc/modules-load.d/e820-hibfix.conf`,
   `etc/plymouth/plymouthd.conf` and `usr/share/plymouth/themes/lok` before `mkinitcpio -P` (images drawn by
-  `asus/src/plymouth-lok/make-images.py`), `etc/systemd/system/greetd.service.d/wait-gpu.conf`. Disk, login and keyring
+  `asus/src/plymouth-lok/make-images.py`; write the contact line to `/etc/plymouth/lok-note` and run it first, `note.png` is not in the repo), `etc/systemd/system/greetd.service.d/wait-gpu.conf`. Disk, login and keyring
   password must be the same for the one-password boot; without an encrypted disk remove `[initial_session]` from greetd's config.
 - PAM (`etc/pam.d/sudo`, `polkit-1`, `greetd`, `kde-fingerprint`) only after the fingerprint
   stack from step 8 works; a broken PAM line locks you out of sudo. Keep a root shell open.

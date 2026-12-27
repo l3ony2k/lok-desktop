@@ -3,8 +3,8 @@ Window.SetBackgroundTopColor(0.0706, 0.0706, 0.0706);     // #121212
 Window.SetBackgroundBottomColor(0.0706, 0.0706, 0.0706);
 
 names[0] = "box"; names[1] = "enter"; names[2] = "esc"; names[3] = "busy";
-names[4] = "start"; names[5] = "wrong"; names[6] = "caps"; names[7] = "cursor";
-for (i = 0; i < 8; i++) {
+names[4] = "start"; names[5] = "wrong"; names[6] = "caps"; names[7] = "cursor"; names[8] = "note";
+for (i = 0; i < 9; i++) {
     s[names[i]].image = Image(names[i] + ".png");
     s[names[i]].sprite = Sprite(s[names[i]].image);
     s[names[i]].sprite.SetOpacity(0);
@@ -37,6 +37,9 @@ fun layout() {
     place("wrong", 40, 200, 2);
     place("caps", 40, 200, 2);
     place("esc", 760 - s["esc"].image.GetWidth(), 200, 2);
+    // one line at the bottom centre (owner and contact)
+    s["note"].sprite.SetPosition(Math.Int(Window.GetX(0) + (Window.GetWidth(0) - s["note"].image.GetWidth()) / 2),
+                                 Window.GetY(0) + Window.GetHeight(0) - 112, 2);
     for (i = 0; i < MAX; i++) dots[i].SetPosition(box_x + 58 + i * 20, box_y + 128, 3);
 }
 fun draw() {
@@ -45,6 +48,7 @@ fun draw() {
     if (ask) caps = Plymouth.GetCapslockState();
     show("box", state != "idle");
     show("esc", state != "idle");
+    show("note", state != "idle");
     show("busy", state == "busy");
     show("start", state == "start");
     show("caps", ask && caps);

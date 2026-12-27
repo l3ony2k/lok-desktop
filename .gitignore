@@ -33,3 +33,7 @@ __pycache__/
 /dots/.config/hypr/monitors.lua
 /dots/.config/hypr/workspaces.conf
 /dots/.config/hypr/workspaces.lua
+
+# asus: password screen contact line (has an e-mail address in it)
+/asus/system/usr/share/plymouth/themes/lok/note.png
+/asus/system/etc/plymouth/lok-note
