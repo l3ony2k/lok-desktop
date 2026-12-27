@@ -23,6 +23,7 @@ ContentPage {
     property string axis: "pointer"
     property int knot: -1 // -1 = whole curve
     readonly property var factors: tuning[axis]
+    readonly property real shift: tuning.shift[axis] // > 1: moved to faster fingers
     readonly property bool atDefault: Curves.same(tuning, Curves.flat())
     readonly property string userPath: FileUtils.trimFileProtocol(`${Directories.config}/illogical-impulse/touchpad.lua`)
     readonly property var knotNames: [Translation.tr("Slowest"), Translation.tr("Slow"), Translation.tr("Medium"), Translation.tr("Fast"), Translation.tr("Fastest")]
@@ -52,6 +53,13 @@ ContentPage {
         const next = idx.map(i => Math.round((f[i] + dir * 0.02) * 100) / 100);
         if (next.some(x => x < Curves.MIN || x > Curves.MAX)) return; // keep the shape
         idx.forEach((i, n) => f[i] = next[n]);
+        use(t);
+    }
+    function slide(dir) {
+        const s = Math.round((shift + dir * 0.05) * 100) / 100;
+        if (s < Curves.SHIFT_MIN || s > Curves.SHIFT_MAX) return;
+        const t = Curves.copy(tuning);
+        t.shift[axis] = s;
         use(t);
     }
     function savePreset() {
@@ -118,18 +126,18 @@ ContentPage {
             function xOf(v) { return padL + Math.log(v / Curves.VMIN) / Math.log(Curves.VMAX / Curves.VMIN) * (width - padL - padR); }
             function yOf(g) { return height - padB - Math.log(g / gMin) / Math.log(gMax / gMin) * (height - padT - padB); }
             function gOf(y) { return gMin * Math.exp((height - padB - y) / (height - padT - padB) * Math.log(gMax / gMin)); }
-            function line(f) {
+            function line(f, k) {
                 if (!page.def || width <= 0) return [];
                 const out = [];
                 for (let i = 0; i <= 80; i++) {
                     const v = Curves.VMIN * Math.pow(Curves.VMAX / Curves.VMIN, i / 80);
-                    out.push(Qt.point(xOf(v), Math.max(1, Math.min(height - 1, yOf(Curves.gain(page.def[page.axis], f, v))))));
+                    out.push(Qt.point(xOf(v), Math.max(1, Math.min(height - 1, yOf(Curves.gain(page.def[page.axis], f, k, v))))));
                 }
                 return out;
             }
             function show(pxPerSecond) {
                 if (!page.def || !(pxPerSecond > 0)) return;
-                const v = Curves.fingerSpeed(page.def[page.axis], page.factors, pxPerSecond * Curves.PX);
+                const v = Curves.fingerSpeed(page.def[page.axis], page.factors, page.shift, pxPerSecond * Curves.PX);
                 marker = marker > 0 ? marker * 0.7 + v * 0.3 : v;
                 markerTimer.restart();
             }
@@ -160,14 +168,22 @@ ContentPage {
                     strokeColor: Appearance.colors.colSubtext
                     strokeWidth: 1; strokeStyle: ShapePath.DashLine; dashPattern: [4, 4]
                     fillColor: "transparent"
-                    PathPolyline { path: graph.line([1, 1, 1, 1, 1]) }
+                    PathPolyline { path: graph.line([1, 1, 1, 1, 1], 1) }
                 }
                 ShapePath {
                     strokeColor: Appearance.colors.colOnLayer1
                     strokeWidth: 2
                     fillColor: "transparent"
-                    PathPolyline { path: graph.line(page.factors) }
+                    PathPolyline { path: graph.line(page.factors, page.shift) }
                 }
+            }
+            StyledText {
+                x: graph.padL; y: 9
+                visible: page.shift !== 1
+                text: page.shift > 1 ? Translation.tr("Moved right %1%").arg(Math.round((page.shift - 1) * 100))
+                    : Translation.tr("Moved left %1%").arg(Math.round((1 - page.shift) * 100))
+                font.pixelSize: Appearance.font.pixelSize.smaller
+                color: Appearance.colors.colOnLayer1
             }
             Rectangle {
                 visible: graph.marker > 0
@@ -206,10 +222,10 @@ ContentPage {
                 Item {
                     id: handle
                     required property int index
-                    readonly property real speed: Curves.KNOTS[index]
+                    readonly property real speed: Curves.KNOTS[index] * page.shift
                     readonly property bool current: page.knot === index || page.knot < 0
                     x: graph.xOf(speed)
-                    y: page.def ? graph.yOf(Curves.gain(page.def[page.axis], page.factors, speed)) : 0
+                    y: page.def ? graph.yOf(Curves.gain(page.def[page.axis], page.factors, page.shift, speed)) : 0
                     Rectangle {
                         anchors.centerIn: parent
                         width: 13; height: 13
@@ -251,7 +267,7 @@ ContentPage {
                             if (!moved && Math.abs(dy) < 3) return;
                             if (!moved) { page.remember(); moved = true; }
                             const g = graph.gOf(graph.yOf(startGain) + dy);
-                            page.setKnot(handle.index, g / Curves.base(page.def[page.axis], handle.speed));
+                            page.setKnot(handle.index, g / Curves.base(page.def[page.axis], Curves.KNOTS[handle.index]));
                         }
                         onReleased: if (moved) page.save()
                         onCanceled: if (moved) page.save()
@@ -299,6 +315,19 @@ ContentPage {
                 materialIcon: "add"
                 mainText: Translation.tr("Faster")
                 onClicked: page.nudge(1)
+            }
+            RippleButtonWithIcon {
+                Layout.leftMargin: 12
+                materialIcon: "arrow_back"
+                mainText: Translation.tr("Left")
+                onClicked: page.slide(-1)
+                StyledToolTip { text: Translation.tr("Move the whole curve left: it speeds up sooner") }
+            }
+            RippleButtonWithIcon {
+                materialIcon: "arrow_forward"
+                mainText: Translation.tr("Right")
+                onClicked: page.slide(1)
+                StyledToolTip { text: Translation.tr("Move the whole curve right: it stays slow for longer") }
             }
             Item { Layout.fillWidth: true }
             RippleButtonWithIcon {
