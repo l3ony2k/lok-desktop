@@ -9,7 +9,7 @@ import qs.modules.common.functions
 import qs.modules.common.widgets
 import "touchpadCurves.js" as Curves
 
-// Pointer and scroll speed at five finger speeds, relative to the default measured on the MacBook.
+// Pointer and scroll speed at five finger speeds, relative to the default.
 // Every change is written to ~/.config/illogical-impulse/touchpad.lua and applied at once by
 // hypr/custom/touchpad.lua, which also holds the default (2026-12-27).
 ContentPage {
@@ -408,7 +408,7 @@ ContentPage {
                 leftmost: true
                 rightmost: true
                 buttonIcon: "restart_alt"
-                buttonText: Translation.tr("Default (MacBook)")
+                buttonText: Translation.tr("Default")
                 toggled: page.atDefault
                 onClicked: if (!page.atDefault) page.use(Curves.flat())
             }
