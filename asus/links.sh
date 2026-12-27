@@ -34,6 +34,7 @@ LINKS=(
   ".config/foot/foot.ini|dots/.config/foot/foot.ini"
   ".config/fuzzel/fuzzel.ini|dots/.config/fuzzel/fuzzel.ini"
   ".config/fontconfig/fonts.conf|dots/.config/fontconfig/fonts.conf"
+  ".config/fontconfig/conf.d/10-plex-text-weight.conf|dots/.config/fontconfig/conf.d/10-plex-text-weight.conf"
   ".config/matugen/config.toml|dots/.config/matugen/config.toml"
   # --- shell / git ---
   # zsh reads these from $ZDOTDIR = ~/.config/zsh (set in /etc/zsh/zshenv, see asus/system)
