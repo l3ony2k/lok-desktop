@@ -6,6 +6,7 @@
 #include <hyprland/src/output/Monitor.hpp>
 #include <hyprland/src/desktop/view/window/Window.hpp>
 #include <hyprland/src/protocols/InputCapture.hpp>
+#include <hyprland/src/ipc/s2/S2.hpp>
 #include <algorithm>
 #include <chrono>
 
@@ -131,6 +132,18 @@ void KineticState::onRenderPre(PHLMONITOR mon) {
     if (!m_target.monitor.expired() && m_target.monitor != mon)
         return;
     m_machine.onFrame();
+}
+
+// socket2 event "kineticscroll>>1|0": a program cannot tell momentum from fingers (one gesture for it),
+// so shells use this to bounce at a list's end at once and call kinetic_scroll.stop_glide().
+void KineticState::glideChanged(bool gliding) {
+    if (auto& sock = IPC::Socket2::sock(); sock)
+        sock->postEvent({"kineticscroll", gliding ? "1" : "0"});
+}
+
+void KineticState::stopGlide() {
+    if (m_machine.decaying())
+        m_machine.stop(Gesture::eStop::MOUSE_BUTTON);
 }
 
 void KineticState::stopKinetic(Gesture::eStop reason) {

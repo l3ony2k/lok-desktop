@@ -104,6 +104,9 @@ namespace Gesture {
       public:
         virtual ~IHost() = default;
 
+        // Momentum began (true) or ended (false).
+        virtual void glideChanged(bool) {}
+
         virtual bool    enabled() const       = 0;
         virtual bool    inputCaptured() const = 0;
         virtual SParams params() const        = 0;

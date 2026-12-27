@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Hyprland
 import qs.modules.common
 
 /**
@@ -37,6 +38,27 @@ MouseArea {
         f.cancelFlick();
         f.contentY = Math.max(minY, Math.min(maxY, f.contentY - wheelEvent.pixelDelta.y * root.gain));
         wheelEvent.accepted = true;
+    }
+
+    // Momentum comes from Hyprland (kinetic-scroll plugin) and looks like fingers still scrolling, so a
+    // list pulled past its end kept stretching until it ran out. Past the end: stop it, Qt bounces back.
+    property bool gliding: false
+    function bounce() {
+        if (!gliding || flickable.verticalOvershoot === 0) return;
+        gliding = false;
+        Hyprland.dispatch("hl.plugin.kinetic_scroll.stop_glide");
+    }
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name !== "kineticscroll") return;
+            root.gliding = event.data === "1";
+            root.bounce();
+        }
+    }
+    Connections {
+        target: root.flickable
+        function onVerticalOvershootChanged() { root.bounce(); }
     }
 
     Timer {

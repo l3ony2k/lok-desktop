@@ -119,7 +119,14 @@ static int luaResetRules(lua_State* /*L*/) {
     return 0;
 }
 
+static int luaStopGlide(lua_State* /*L*/) {
+    if (g_pKineticState)
+        g_pKineticState->stopGlide();
+    return 0;
+}
+
 static void registerLuaFunctions() {
+    HyprlandAPI::addLuaFunction(PHANDLE, "kinetic_scroll", "stop_glide", luaStopGlide);
     HyprlandAPI::addLuaFunction(PHANDLE, "kinetic_scroll", "enable", luaEnable);
     HyprlandAPI::addLuaFunction(PHANDLE, "kinetic_scroll", "disable", luaDisable);
     HyprlandAPI::addLuaFunction(PHANDLE, "kinetic_scroll", "enable_default", luaEnableDefault);

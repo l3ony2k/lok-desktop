@@ -28,6 +28,8 @@ class KineticState : private Gesture::IHost {
     void onTouchpadContact();
     void onRenderPre(PHLMONITOR mon);
     void stopKinetic(Gesture::eStop reason);
+    void stopGlide(); // only momentum, never a scroll with the fingers still down
+    void glideChanged(bool gliding) override;
 
     void setAppRule(const std::string& appClass, bool enabled);
     void setDefaultAppRule(bool enabled);

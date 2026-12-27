@@ -370,6 +370,7 @@ namespace Gesture {
         // momentum frame would wait for the watchdog: a visible hitch at lift.
         m_host.scheduleFrame();
         m_host.armTimer(m_g.intervalMs);
+        m_host.glideChanged(true);
         return true;
     }
 
@@ -514,6 +515,7 @@ namespace Gesture {
         // the client's gesture simply continues with the real events that caused
         // this stop (fingers back down and moving: a re-touch, as on macOS). In
         // that case the debt carries over and is settled when that gesture ends.
+        const bool wasGliding = m_state == eState::DECAYING;
         const bool carryOver = clientGestureContinues(reason);
         if (!carryOver)
             sendOwedStops();
@@ -531,5 +533,7 @@ namespace Gesture {
         }
         Metrics::g_metrics.gestureEnd(Metrics::nowNs());
         resetGesture(carryOver);
+        if (wasGliding)
+            m_host.glideChanged(false);
     }
 }
