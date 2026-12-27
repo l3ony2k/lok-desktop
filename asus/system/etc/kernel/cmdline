@@ -1,1 +1,1 @@
-root=PARTUUID=d5510277-07ff-4f29-a3ec-be758605ea2e zswap.enabled=0 rootflags=subvol=@ rw rootfstype=btrfs resume=UUID=5c5e86dc-b8a2-4cdd-9c97-aa8d090b252b resume_offset=3744005 memmap=0x1b000$0x661a0000
+root=UUID=5c5e86dc-b8a2-4cdd-9c97-aa8d090b252b zswap.enabled=0 rootflags=subvol=@ rw rootfstype=btrfs quiet splash loglevel=3 systemd.show_status=error memmap=0x1b000$0x661a0000 rd.luks.options=discard rd.luks.name=72bb3417-692c-4275-b4c4-1f07a30abfe1=cryptroot resume=UUID=5c5e86dc-b8a2-4cdd-9c97-aa8d090b252b resume_offset=18644549

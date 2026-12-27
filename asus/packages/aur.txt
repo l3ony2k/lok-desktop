@@ -7,6 +7,7 @@ clash-geoip
 fcitx5-vinput-bin
 fw-ectool-git
 mihomo
+pam-fde-boot-pw-git
 slack-desktop
 upnote-appimage
 workflowy

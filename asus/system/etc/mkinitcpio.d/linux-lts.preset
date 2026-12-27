@@ -11,7 +11,7 @@ PRESETS=('default')
 #default_image="/boot/initramfs-linux-lts.img"
 default_uki="/boot/EFI/Linux/arch-linux-lts.efi"
 # 2026-11-09: no Arch splash in the UKI (user wants a plain boot: scrolling log only)
-default_options=""
+default_options="-S plymouth"
 
 #fallback_config="/etc/mkinitcpio.conf"
 ##fallback_image="/boot/initramfs-linux-lts-fallback.img"

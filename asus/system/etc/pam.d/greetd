@@ -6,5 +6,8 @@ auth       include      system-local-login
 -auth      optional     pam_gnome_keyring.so
 account    include      system-local-login
 password   include      system-local-login
+# First login after boot: hand the disk password to gnome-keyring (leon only, not the greeter).
+session    [success=ignore default=1] pam_succeed_if.so quiet user = leon
+-session   optional     pam_fde_boot_pw.so inject_for=gkr
 session    include      system-local-login
 -session   optional     pam_gnome_keyring.so auto_start

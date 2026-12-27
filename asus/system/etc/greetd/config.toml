@@ -5,3 +5,8 @@ vt = 1
 # Sessions offered = the links in /etc/greetd/sessions (see README-sessions.md there).
 command = "tuigreet --time --remember --remember-session --sessions /etc/greetd/sessions --cmd /usr/bin/start-hyprland"
 user = "greeter"
+
+# Once per boot, right after the disk password: straight to the desktop. After a logout tuigreet asks again.
+[initial_session]
+command = "/usr/bin/start-hyprland"
+user = "leon"

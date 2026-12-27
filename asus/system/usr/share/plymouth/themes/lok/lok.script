@@ -1,0 +1,86 @@
+// lok: one centred box. States: idle (nothing), ask, busy, start.
+Window.SetBackgroundTopColor(0.0706, 0.0706, 0.0706);     // #121212
+Window.SetBackgroundBottomColor(0.0706, 0.0706, 0.0706);
+
+names[0] = "box"; names[1] = "enter"; names[2] = "esc"; names[3] = "busy";
+names[4] = "start"; names[5] = "wrong"; names[6] = "caps"; names[7] = "cursor";
+for (i = 0; i < 8; i++) {
+    s[names[i]].image = Image(names[i] + ".png");
+    s[names[i]].sprite = Sprite(s[names[i]].image);
+    s[names[i]].sprite.SetOpacity(0);
+}
+block = Image("block.png");
+MAX = 33;
+for (i = 0; i < MAX; i++) {
+    dots[i] = Sprite(block);
+    dots[i].SetOpacity(0);
+}
+state = "idle";
+asked = 0;      // how many times a password was submitted
+typed = 0;
+wrong = 0;
+box_x = 0; box_y = 0;
+
+fun place(name, x, y, z) {
+    s[name].sprite.SetPosition(box_x + x, box_y + y, z);
+}
+fun show(name, on) {
+    s[name].sprite.SetOpacity(on);
+}
+fun layout() {
+    box_x = Math.Int(Window.GetX(0) + (Window.GetWidth(0) - s["box"].image.GetWidth()) / 2);
+    box_y = Math.Int(Window.GetY(0) + (Window.GetHeight(0) - s["box"].image.GetHeight()) / 2);
+    place("box", 0, 0, 1);
+    place("enter", 40, 200, 2);
+    place("busy", 40, 200, 2);
+    place("start", 40, 200, 2);
+    place("wrong", 40, 200, 2);
+    place("caps", 40, 200, 2);
+    place("esc", 760 - s["esc"].image.GetWidth(), 200, 2);
+    for (i = 0; i < MAX; i++) dots[i].SetPosition(box_x + 58 + i * 20, box_y + 128, 3);
+}
+fun draw() {
+    ask = state == "ask";
+    caps = 0;
+    if (ask) caps = Plymouth.GetCapslockState();
+    show("box", state != "idle");
+    show("esc", state != "idle");
+    show("busy", state == "busy");
+    show("start", state == "start");
+    show("caps", ask && caps);
+    show("wrong", ask && !caps && wrong && typed == 0);
+    show("enter", ask && !caps && !(wrong && typed == 0));
+    n = typed;
+    if (n > MAX) n = MAX;
+    for (i = 0; i < MAX; i++) dots[i].SetOpacity(state != "idle" && i < n);
+    c = n;
+    if (c > MAX - 1) c = MAX - 1;
+    place("cursor", 58 + c * 20, 124, 4);
+    show("cursor", ask && typed < MAX);
+}
+fun on_password(prompt, bullets) {
+    if (state == "busy") { wrong = 1; }
+    state = "ask";
+    typed = bullets;
+    layout();
+    draw();
+}
+fun on_normal() {
+    if (state == "ask") state = "busy";
+    draw();
+}
+fun on_root() {
+    if (state == "busy") state = "start";
+    draw();
+}
+last_caps = 0;
+fun on_refresh() {
+    if (state == "ask") {
+        now = Plymouth.GetCapslockState();
+        if (now != last_caps) { last_caps = now; draw(); }
+    }
+}
+Plymouth.SetDisplayPasswordFunction(on_password);
+Plymouth.SetDisplayNormalFunction(on_normal);
+Plymouth.SetRootMountedFunction(on_root);
+Plymouth.SetRefreshFunction(on_refresh);
