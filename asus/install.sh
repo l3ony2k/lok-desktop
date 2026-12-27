@@ -61,6 +61,8 @@ st_fonts() {
     find "$tmp" -path '*Normal*' -name 'IoskeleyMonoTermNerdFont*.ttf' -exec cp {} "$d/" \;
     rm -rf "$tmp"
   fi
+  say "fonts: IBM Plex Sans, all scripts (system sans font), from github.com/IBM/plex"
+  if ls "$HOME/.local/share/fonts/ibm-plex"/*.ttf >/dev/null 2>&1; then echo "already installed"; else "$HOME/.dotfiles/asus/plex-fonts.sh"; fi
   fc-cache -f >/dev/null && echo "font cache rebuilt"
 }
 

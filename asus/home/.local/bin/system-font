@@ -46,12 +46,14 @@ def regional_variants(family, noto_base):
     # Noto family for a region if the chosen family has no such variant installed.
     families = installed_families()
     base = re.sub(r'\s+(CJK\s+)?SC$', '', family)
+    # A family without HK glyph shapes (IBM Plex) uses its own TC there, not another typeface.
+    hk = [f'{base} HK'] + ([f'{base} TC'] if base.startswith('IBM Plex') else [])
     candidates = {
         'ja': [f'{base} JP', f'{base} J'],
         'ko': [f'{base} KR', f'{base} K'],
         'zh-tw': [f'{base} TC'],
-        'zh-hk': [f'{base} HK'],
-        'zh-mo': [f'{base} HK'],
+        'zh-hk': hk,
+        'zh-mo': hk,
     }
     result = []
     for lang, options in candidates.items():
@@ -63,6 +65,19 @@ def regional_variants(family, noto_base):
     return result
 
 
+def cjk_family(family):
+    # "IBM Plex Sans" has no Han glyphs; its Chinese companion is "IBM Plex Sans SC".
+    # Families that already cover Han (Sarasa UI SC, ...) are returned unchanged.
+    return f'{family} SC' if f'{family} SC' in installed_families() else family
+
+
+def companions(family):
+    # Same-design families for the other scripts, appended as fallbacks.
+    families = installed_families()
+    scripts = ['TC', 'JP', 'KR', 'Arabic', 'Hebrew', 'Thai', 'Devanagari']
+    return [f'{family} {s}' for s in scripts if f'{family} {s}' in families]
+
+
 def load_selection():
     return DEFAULTS | (json.loads(SELECTION.read_text()) if SELECTION.exists() else {})
 
@@ -72,6 +87,7 @@ def json_text(data):
 
 
 def atomic_write(path, text):
+    path = path.resolve()  # many configs are symlinks into ~/.dotfiles: write the target, keep the link
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, name = tempfile.mkstemp(prefix='.' + path.name + '.', dir=path.parent)
     try:
@@ -133,15 +149,21 @@ def fontconfig(selection):
         element(alias, 'family', source)
         element(element(alias, 'prefer'), 'family', generic)
     for generic, key, noto in [('sans-serif', 'sans', 'Noto Sans CJK'), ('serif', 'serif', 'Noto Serif CJK'), ('monospace', 'mono_cjk', 'Noto Sans Mono CJK')]:
-        regions = regional_variants(selection[key], noto)
+        family, cjk = selection[key], cjk_family(selection[key])
+        regions = regional_variants(cjk, noto)
         match = element(root, 'match', target='pattern')
         element(element(match, 'test', name='family', compare='eq', qual='any'), 'string', generic)
         edit = element(match, 'edit', name='family', mode='prepend', binding='strong')
         if generic == 'monospace':
             element(edit, 'string', selection['mono'])
-            preferred_font(edit, selection[key], regions)
+            preferred_font(edit, cjk, regions)
         else:
-            preferred_font(edit, selection[key], regions)
+            if cjk != family:
+                element(edit, 'string', family)
+            preferred_font(edit, cjk, regions)
+            if cjk != family:
+                for name in [cjk] + companions(family):
+                    element(edit, 'string', name)
             element(edit, 'string', noto + ' SC')
         for fallback in ['Noto Color Emoji', 'Noto Emoji']:
             element(edit, 'string', fallback)
@@ -175,10 +197,11 @@ def brave_processes():
 def browser_fonts(data, selection):
     fonts = data.setdefault('webkit', {}).setdefault('webprefs', {}).setdefault('fonts', {})
     for generic, key, noto in [('standard', 'sans', 'Noto Sans CJK'), ('sansserif', 'sans', 'Noto Sans CJK'), ('serif', 'serif', 'Noto Serif CJK'), ('fixed', 'mono_cjk', 'Noto Sans Mono CJK')]:
-        regions = dict(regional_variants(selection[key], noto))
+        cjk = cjk_family(selection[key])
+        regions = dict(regional_variants(cjk, noto))
         mapping = fonts.setdefault(generic, {})
         primary = selection['mono'] if generic == 'fixed' else selection[key]
-        mapping.update({'Zyyy': primary, 'Hans': primary,
+        mapping.update({'Zyyy': primary, 'Hans': primary if generic == 'fixed' else cjk,
                         'Hant': regions['zh-tw'], 'Jpan': regions['ja'], 'Hang': regions['ko']})
     return data
 
@@ -243,6 +266,9 @@ def apply(selection):
     replace_lines(CONFIG / 'foot/foot.ini', r'^font=.*$', 'font=monospace:size=' + mono_size)
     replace_lines(CONFIG / 'fuzzel/fuzzel.ini', r'^font=.*$', 'font=sans-serif')
     replace_lines(CONFIG / 'fcitx5/conf/classicui.conf', r'^(Font|MenuFont)=.*$', lambda m: m.group(1) + '="' + selection['sans'] + ' ' + ui_size + '"')
+    # GTK2 and XWayland GTK apps; Plasma rewrites both files with its own idea of the size.
+    replace_lines(CONFIG / 'gtk-2.0/gtkrc', r'^gtk-font-name=.*$', f'gtk-font-name="{selection["sans"]},  {ui_size}"')
+    replace_lines(CONFIG / 'xsettingsd/xsettingsd.conf', r'^Gtk/FontName .*$', f'Gtk/FontName "{selection["sans"]},  {ui_size}"')
     lock = CONFIG / 'hypr/hyprlock.conf'
     if lock.exists():
         text = lock.read_text()

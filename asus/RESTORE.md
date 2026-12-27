@@ -70,7 +70,8 @@ new profile name: edit the two LibreWolf lines in `links.sh` (or rename the prof
 `toolkit.legacyUserProfileCustomizations.stylesheets = true` in `about:config`.
 
 ## 5. `fonts`, `services`
-- `fonts` downloads Ioskeley Mono Term Nerd Font (kitty) from its GitHub release
+- `fonts` downloads IBM Plex Sans in all scripts (`asus/plex-fonts.sh`, about 300 MB; after it `system-font --apply`) and
+  Ioskeley Mono Term Nerd Font (kitty) from its GitHub release
   (https://github.com/ahatem/IoskeleyMono); the lok icon font comes with step 3. Then `fc-cache`.
 - `services` enables the user units (sleep-lock-delay, vibe-usage) and the system units this
   machine runs (greetd, keyd, mihomo, tailscaled, ufw, power-profiles-daemon, ...), skipping
