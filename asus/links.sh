@@ -74,6 +74,7 @@ LINKS=(
   ".local/bin/sleep-now|asus/home/.local/bin/sleep-now"
   ".local/bin/ii-settings|asus/home/.local/bin/ii-settings"
   ".local/share/applications/ii-settings.desktop|asus/home/.local/share/applications/ii-settings.desktop"
+  ".local/share/applications/nwg-displays.desktop|asus/home/.local/share/applications/nwg-displays.desktop"
   ".local/bin/win11-tray|asus/home/.local/bin/win11-tray"
   ".local/bin/win11-tray-watch|asus/home/.local/bin/win11-tray-watch"
   ".local/share/icons/hicolor/scalable/apps/win11-vm.svg|asus/home/.local/share/icons/hicolor/scalable/apps/win11-vm.svg"

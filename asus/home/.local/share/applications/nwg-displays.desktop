@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Displays
+GenericName=Screen arrangement
+Comment=Arrange screens, set resolution, scale and rotation
+Exec=nwg-displays
+Icon=nwg-displays
+Terminal=false
+Categories=Settings;DesktopSettings;
+Keywords=display;monitor;screen;resolution;scale;arrangement;mirror;显示器;屏幕;

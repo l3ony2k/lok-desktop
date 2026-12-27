@@ -105,17 +105,19 @@ for pattern, factor in pairs(scroll.apps) do
     })
 end
 
+-- Defaults. Layouts saved in Settings > Displays (nwg-displays) land in ../monitors.lua, which is
+-- loaded later and wins.
 hl.monitor({
     output = "eDP-1",
     mode = "2560x1600@120",
     position = "0x0",
     scale = 1.6,
     bitdepth = 10,
-    -- Panel EDID is ~Display P3 (139% sRGB area, D65 white). Hyprland's
-    -- default `cm = srgb` sends sRGB values straight to the wide-gamut panel,
-    -- which stretches every colour -> visibly oversaturated. Tell the
-    -- compositor the panel's real gamut so sRGB content is converted to P3.
-    cm = "dp3"
+    -- Wide-gamut panel (~Display P3). The default `cm = srgb` sends sRGB values straight to it,
+    -- which looks oversaturated; "edid" converts to the gamut the panel reports itself: R .680 .317
+    -- G .259 .695 B .144 .060, D65, i.e. P3. Was "dp3" (same picture) until 2026-12-27: nwg-displays
+    -- does not know that name and dropped it on save, but it keeps "edid".
+    cm = "edid"
 })
 
 hl.monitor({

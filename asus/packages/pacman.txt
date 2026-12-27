@@ -78,6 +78,7 @@ noctalia
 noto-fonts
 noto-fonts-cjk
 noto-fonts-emoji
+nwg-displays
 obsidian
 papirus-icon-theme
 pipewire

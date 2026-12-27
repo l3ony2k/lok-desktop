@@ -24,3 +24,11 @@ hl.window_rule({
     float = true,
     size = "monitor_w*0.5625 monitor_h*0.85",
 })
+
+-- Settings > Displays opens this; tiled it would sit behind the floating settings window.
+hl.window_rule({
+    match = { class = "nwg-displays" },
+    float = true,
+    center = true,
+    size = "monitor_w*0.8 monitor_h*0.85",
+})
