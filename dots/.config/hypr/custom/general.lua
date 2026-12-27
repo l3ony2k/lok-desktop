@@ -102,12 +102,12 @@ hl.monitor({
     scale = 1.25
 })
 
--- Pointer and scroll curves of the user's MacBook (2026-12-27): tracking speed 2.0, scroll speed
--- 0.3125, from Apple's own curve tables, converted to this pad (31.15 units/mm) and panel (302 mm,
--- scale 1.6) so the cursor and the content travel the same millimetres as on the Mac.
+-- Pointer and scroll curves of the user's MacBook (tracking speed 2.0, scroll speed 0.3125), measured there
+-- 2026-12-27 and converted to this pad (31.15 units/mm) and panel (302 mm, scale 1.6). Pointer: a swipe
+-- crosses the same share of the screen; scroll: the same number of text lines.
 --   finger mm/s        10    40   120   250
---   cursor  mm/mm    0.99  2.01  4.77  9.40
---   content mm/mm    0.82  1.20  2.20  3.76
+--   cursor  mm/mm    0.87  1.76  4.19  8.25
+--   content mm/mm    2.47  1.22  1.30  1.97
 -- Custom profiles ignore `sensitivity`. Regenerate with asus/touchpad-curves.py points
 -- (needed again if the panel scale changes).
 hl.device({
