@@ -1,0 +1,38 @@
+# Tiles that talk to the same helpers as the ii shell (2026-12-27), so both shells show one state:
+#   awake         ~/.local/bin/awake           (replaces Noctalia's own Caffeine)
+#   charge-limit  /usr/local/bin/battery-limit (60 / 80 / 100 %, saved for the next boot)
+id = "lok/machine"
+name = "Machine"
+version = "1.0.0"
+plugin_api = 43
+author = "lok"
+license = "MIT"
+dependencies = []
+tags = ["system"]
+icon = "coffee"
+description = "Awake and battery charge limit, shared with the ii shell."
+
+[[service]]
+id = "service"
+entry = "service.luau"
+
+[[shortcut]]
+id = "awake"
+entry = "awake.luau"
+
+[[shortcut]]
+id = "charge-limit"
+entry = "charge.luau"
+
+# Coffee cup in the bar, only while Awake or Screen on is active (like ii).
+[[widget]]
+id = "awake-bar"
+entry = "bar.luau"
+
+[[panel]]
+id = "awake-panel"
+entry = "panel.luau"
+width = 400
+height = 400
+placement = "floating"
+position = "top_right"

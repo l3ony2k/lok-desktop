@@ -111,7 +111,7 @@ capsule = false
 font_weight = 450
 start = ["launcher", "workspaces", "active-window"]
 center = ["clock"]
-end = ["cpu", "ram", "net_down", "tray", "notifications", "network", "bluetooth", "volume", "battery", "weather", "control-center"]
+end = ["awake", "cpu", "ram", "net_down", "tray", "notifications", "network", "bluetooth", "volume", "battery", "weather", "control-center"]
 
 [widget.workspaces]
 style = "minimal"
@@ -145,8 +145,25 @@ label_min_width = 36
 
 [widget.weather]
 show_condition = false         # icon and temperature, like the ii bar
+[widget.awake]                 # coffee cup, only while Awake or Screen on is active
+type = "lok/machine:awake-bar"
 [widget.network]
 show_label = false
 
 [widget.notifications]
 hide_when_no_unread = true
+
+[widget.battery.actions]
+right = "panel-toggle lok/machine:awake-panel"   # charge limit lives in that panel
+
+# Awake and the charge limit use the same helpers as ii (2026-12-27); see lok-plugins/machine.
+# Do not use Noctalia's own Caffeine or its "Use charge thresholds" switch next to them.
+[plugins]
+enabled = ["lok/machine"]
+auto_update = "none"
+
+[[plugins.source]]
+name = "lok"
+kind = "path"
+location = "~/.config/noctalia/lok-plugins"
+enabled = true
