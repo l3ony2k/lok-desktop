@@ -36,7 +36,23 @@ function M.current()
     return {
         pointer = valid(user.pointer) and user.pointer or M.default.pointer,
         scroll = valid(user.scroll) and user.scroll or M.default.scroll,
+        momentum = user.momentum ~= false,
+        glide = type(user.glide) == "number" and user.glide >= 0.3 and user.glide <= 3 and user.glide or 1,
     }
+end
+
+-- Scroll momentum, one glide for every program (plugin loaded by ~/.local/bin/kinetic-scroll, which
+-- calls this again once it is in). Decay and launch speed fitted to the user's MacBook, 2026-12-27.
+-- Off = programs that have their own momentum use that again.
+function M.momentum(c)
+    if not (hl.plugin and hl.plugin.kinetic_scroll) then return end -- the options do not exist yet
+    c = c or M.current()
+    hl.config({ plugin = { kinetic_scroll = {
+        enabled = c.momentum and 1 or 0,
+        decel = 0.955 ^ (1 / c.glide), -- speed kept per 16 ms; distance grows in step with glide
+        delta_multiplier = 1.6,
+        disable_in_browser = 0, -- browsers too, so all programs glide alike
+    } } })
 end
 
 function M.apply(name)
@@ -46,6 +62,7 @@ function M.apply(name)
         accel_profile = "custom " .. c.pointer,
         scroll_points = c.scroll,
     })
+    pcall(M.momentum, c)
 end
 
 return M

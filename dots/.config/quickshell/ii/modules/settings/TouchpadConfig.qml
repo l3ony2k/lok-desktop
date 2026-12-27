@@ -20,6 +20,7 @@ ContentPage {
     property var tuning: Curves.flat()
     property var presets: []
     property var history: []
+    property var momentum: ({ on: true, glide: 1 })
     property string axis: "pointer"
     property int knot: -1 // -1 = whole curve
     readonly property var factors: tuning[axis]
@@ -34,7 +35,7 @@ ContentPage {
     }
     function save() {
         if (!def) return;
-        userFile.setText(Curves.file(def, { active: tuning, presets: presets }));
+        userFile.setText(Curves.file(def, { active: tuning, presets: presets, momentum: momentum }));
     }
     function remember() { history = history.concat([Curves.copy(tuning)]).slice(-50); }
     function use(t) {
@@ -61,6 +62,12 @@ ContentPage {
         const t = Curves.copy(tuning);
         t.shift[axis] = s;
         use(t);
+    }
+    function setMomentum(on, glide) {
+        const g = Math.round(glide * 100) / 100;
+        if (g < Curves.GLIDE_MIN || g > Curves.GLIDE_MAX) return;
+        momentum = { on: on, glide: g };
+        save();
     }
     function savePreset() {
         const name = presetName.text.trim();
@@ -89,6 +96,7 @@ ContentPage {
             const s = Curves.readState(text());
             page.tuning = s.active;
             page.presets = s.presets;
+            page.momentum = s.momentum;
         }
         onSaved: Quickshell.execDetached(["hyprctl", "eval", "require('custom.touchpad').apply()"])
         onSaveFailed: Quickshell.execDetached(["notify-send", "Touchpad", "Could not save the touchpad settings"])
@@ -341,6 +349,50 @@ ContentPage {
                     page.history = h;
                     page.save();
                 }
+            }
+        }
+    }
+
+    ContentSection {
+        icon: "swap_vert"
+        title: Translation.tr("Momentum")
+
+        ConfigSwitch {
+            buttonIcon: "swap_vert"
+            text: Translation.tr("Keep scrolling after a flick")
+            checked: page.momentum.on
+            onClicked: {
+                page.setMomentum(!page.momentum.on, page.momentum.glide);
+                checked = Qt.binding(() => page.momentum.on);
+            }
+            StyledToolTip { text: Translation.tr("Same glide in every program. When off, some programs still use their own.") }
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 4
+            enabled: page.momentum.on
+            opacity: enabled ? 1 : 0.4
+            RippleButtonWithIcon {
+                materialIcon: "remove"
+                mainText: Translation.tr("Shorter")
+                onClicked: page.setMomentum(true, page.momentum.glide - 0.1)
+            }
+            RippleButtonWithIcon {
+                materialIcon: "add"
+                mainText: Translation.tr("Longer")
+                onClicked: page.setMomentum(true, page.momentum.glide + 0.1)
+            }
+            StyledText {
+                Layout.leftMargin: 12
+                Layout.fillWidth: true
+                text: Translation.tr("Glide length %1%").arg(Math.round(page.momentum.glide * 100))
+                color: Appearance.colors.colSubtext
+            }
+            RippleButtonWithIcon {
+                materialIcon: "restart_alt"
+                mainText: Translation.tr("Default")
+                visible: page.momentum.glide !== 1
+                onClicked: page.setMomentum(true, 1)
             }
         }
     }

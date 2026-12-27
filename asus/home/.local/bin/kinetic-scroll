@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Scroll momentum for every program: loads the kinetic-scroll plugin into the running Hyprland.
+# The plugin must be compiled for the exact Hyprland that runs, so it is rebuilt here (no root)
+# whenever Hyprland was updated. Started at login from hypr/custom/execs.lua.
+#   kinetic-scroll load [--force]   build if needed, load. --force: also after a crash
+#   kinetic-scroll unload | status
+# On/off and glide length: Settings > Touchpad. Source: ~/.dotfiles/asus/src/kinetic-scroll (MIT).
+set -uo pipefail
+SRC=${KINETIC_SRC:-$HOME/.dotfiles/asus/src/kinetic-scroll}
+LIB=$HOME/.local/lib/kinetic-scroll
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/kinetic-scroll
+CRASH=${XDG_CACHE_HOME:-$HOME/.cache}/hyprland
+mkdir -p "$LIB" "$STATE"
+say() { echo "$2"; [ -t 1 ] || setsid -f notify-send -a "Scroll momentum" -u "$1" "Scroll momentum" "$2" >/dev/null 2>&1; }
+loaded() { hyprctl plugin list 2>/dev/null | grep -q hypr-kinetic-scroll; }
+hash=$(hyprctl version -j | jq -r .commit) || exit 1
+[ -n "$hash" ] && [ "$hash" != null ] || { echo "Hyprland is not reachable"; exit 1; }
+# a new build for new sources too
+key=${hash:0:12}-$(cat "$SRC"/*.cpp "$SRC"/*.hpp | sha256sum | cut -c1-8)
+so=$LIB/$key.so
+
+case ${1:-status} in
+status) loaded && echo "loaded" || echo "not loaded"; [ -e "$so" ] && echo "built for this Hyprland" || echo "not built for this Hyprland" ;;
+unload) for f in "$LIB"/*.so; do hyprctl plugin unload "$f" >/dev/null; done; rm -f "$STATE/loading" "$STATE/session"; loaded && exit 1; echo unloaded ;;
+load)
+  loaded && { echo "already loaded"; exit 0; }
+  if [ "${2:-}" != --force ]; then
+    # A Hyprland crash in a session that had the plugin, or a freeze while loading it: stay off.
+    if [ -e "$STATE/loading" ] || { [ -e "$STATE/session" ] && [ -n "$(find "$CRASH" -name 'hyprlandCrashReport*' -newer "$STATE/session" 2>/dev/null)" ]; }; then
+      say critical "Off, because Hyprland crashed or froze last time it was on. To try again: kinetic-scroll load --force"
+      exit 1
+    fi
+  fi
+  rm -f "$STATE/loading" "$STATE/session"
+  if [ ! -e "$so" ]; then
+    tmp=$(mktemp -d) && cp "$SRC"/*.cpp "$SRC"/*.hpp "$SRC"/Makefile "$tmp"
+    if ! make -C "$tmp" > "$STATE/build.log" 2>&1; then
+      rm -rf "$tmp"; say normal "Does not build for this Hyprland version. Programs use their own momentum. Log: $STATE/build.log"; exit 1
+    fi
+    rm -f "$LIB"/*.so; mv "$tmp/hypr-kinetic-scroll.so" "$so"; rm -rf "$tmp"
+  fi
+  touch "$STATE/loading"; sync "$STATE/loading"
+  out=$(hyprctl plugin load "$so" 2>&1); sleep 1
+  if ! loaded; then rm -f "$STATE/loading"; say normal "Could not be loaded: ${out:0:120}"; exit 1; fi
+  hyprctl eval "require('custom.touchpad').momentum()" >/dev/null
+  mv "$STATE/loading" "$STATE/session"; echo loaded ;;
+*) sed -n 2,8p "$0"; exit 2 ;;
+esac

@@ -5,6 +5,10 @@ hl.on("hyprland.start", function()
     -- is not pulled in), so start it here instead.
     hl.exec_cmd("magpie tray")
 
+    -- Scroll momentum plugin. Loaded after the session is up, never from the config: loading it while
+    -- Hyprland starts can hang the login. It stays off by itself after a crash (see the script).
+    hl.exec_cmd("sleep 4 && $HOME/.local/bin/kinetic-scroll load")
+
     -- Input method framework (rime / 雾凇拼音 runs inside it)
     hl.exec_cmd("fcitx5 -d --replace")
 

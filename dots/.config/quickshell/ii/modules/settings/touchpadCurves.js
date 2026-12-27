@@ -65,11 +65,17 @@ function fingerSpeed(d, f, k, screen) {
     }
     return lo;
 }
+const GLIDE_MIN = 0.4, GLIDE_MAX = 2.5; // how far scrolling runs on after lifting, 1 = default
+function cleanMomentum(m) {
+    const g = Number(m?.glide);
+    return { on: m?.on !== false, glide: isFinite(g) && g > 0 ? Math.max(GLIDE_MIN, Math.min(GLIDE_MAX, g)) : 1 };
+}
 function file(def, state) {
     return "-- Written by Settings > Touchpad. Delete this file to return to the default.\n"
         + "-- " + JSON.stringify(state) + "\n"
         + "return {\n    pointer = \"" + build(def.pointer, state.active.pointer, state.active.shift.pointer)
-        + "\",\n    scroll = \"" + build(def.scroll, state.active.scroll, state.active.shift.scroll) + "\",\n}\n";
+        + "\",\n    scroll = \"" + build(def.scroll, state.active.scroll, state.active.shift.scroll) + "\",\n    momentum = "
+        + state.momentum.on + ",\n    glide = " + state.momentum.glide.toFixed(2) + ",\n}\n";
 }
 function readState(text) {
     let raw = {};
@@ -77,5 +83,5 @@ function readState(text) {
     const presets = [];
     for (const p of (Array.isArray(raw.presets) ? raw.presets : []))
         if (p?.name) presets.push({ name: String(p.name), tuning: clean(p.tuning) });
-    return { active: clean(raw.active), presets: presets };
+    return { active: clean(raw.active), presets: presets, momentum: cleanMomentum(raw.momentum) };
 }
