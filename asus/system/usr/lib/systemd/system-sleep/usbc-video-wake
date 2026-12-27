@@ -1,0 +1,10 @@
+#!/bin/sh
+# systemd-sleep hook: do not let a USB-C monitor wake the laptop.
+# When video stops, the monitor drops hot-plug detect about 5 s later. The EC reports that as
+# host event USB_MUX (bit 27), which is in its S0ix wake mask, so the laptop woke right up again.
+# The EC forgets the mask on reboot/hibernate, so clear the bit before every sleep.
+[ "$1" = pre ] || exit 0
+command -v ectool >/dev/null || exit 0
+m=$(ectool hostevent get 6 2>/dev/null | tail -n1)
+case $m in 0x*) ectool hostevent set 6 "$(printf '0x%x' $((m & ~0x08000000)))" >/dev/null 2>&1 ;; esac
+exit 0
