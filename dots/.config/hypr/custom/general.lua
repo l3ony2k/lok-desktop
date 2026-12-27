@@ -116,3 +116,6 @@ pcall(require, "custom.lok")
 
 -- One remembered layout per set of connected screens.
 require("custom.displays")
+
+-- Workspaces 1-10 on the laptop, 11-20 on the first external screen, moved and returned on unplug/plug.
+require("custom.screens")
