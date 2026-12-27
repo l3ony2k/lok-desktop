@@ -1,0 +1,16 @@
+#!/bin/bash
+# btrfs-scrub-alert: started by systemd when the monthly disk check (btrfs-scrub@-.service) fails.
+# Looks at the real result, so an interrupted check is not reported as damaged data.
+s=$(btrfs scrub status / 2>&1)
+errors=$(grep -oP 'Error summary:\s*\K.*' <<< "$s")
+if [ -n "$errors" ] && [ "$errors" != "no errors found" ]; then
+  urgency=critical title="Disk check found damaged data"
+  text="Some files may be unreadable. For the list, run: journalctl -k -g 'BTRFS.*(checksum|csum|error)'"
+else
+  urgency=normal title="Disk check did not finish"
+  text="No damage was found. It runs again next month, or now with: sudo systemctl start btrfs-scrub@-.service"
+fi
+echo "$title ($(grep -oP 'Status:\s*\K.*' <<< "$s"); ${errors:-no result})"
+[ "${1:-}" = --print ] && exit 0
+exec runuser -u leon -- env DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus \
+  notify-send -u "$urgency" -a "Disk check" "$title" "$text"
