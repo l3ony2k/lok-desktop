@@ -30,3 +30,12 @@ hl.window_rule({
     center = true,
     size = "monitor_w*0.8 monitor_h*0.85",
 })
+
+-- A lone tiled or maximized window needs no focus border. Floating windows and the scratchpad keep theirs.
+for i, ws in ipairs({ "w[tv1]s[false]", "f[1]s[false]" }) do
+    hl.window_rule({
+        name = "lone-window-no-border-" .. i,
+        match = { float = false, workspace = ws },
+        border_size = 0,
+    })
+end

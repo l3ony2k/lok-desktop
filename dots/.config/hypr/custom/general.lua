@@ -34,7 +34,9 @@ hl.config({
         gaps_out = 3
     },
     decoration = {
-        rounding = 11
+        rounding = 11,
+        -- Unfocused windows keep their real colours (reference images); the border shows focus.
+        dim_inactive = false
     },
     misc = {
         -- 2 = VRR only for fullscreen apps. i915 cannot run PSR (panel self
