@@ -28,7 +28,10 @@ MouseArea { // Right side | scroll to change volume
     }
 
     onWheel: event => {
-        const n = TouchpadGlide.steps(event, root.pixelsPerStep);
+        // Touchpad: fingers up = more. Natural scrolling sends that as a scroll down, so turn it around;
+        // a mouse wheel is not inverted and stays as it is.
+        const fingers = event.phase !== Qt.NoScrollPhase;
+        const n = TouchpadGlide.steps(event, root.pixelsPerStep) * (fingers ? -1 : 1);
         for (let i = 0; i < Math.abs(n); i++) {
             if (n < 0) root.scrollDown(event.angleDelta.y);
             else root.scrollUp(event.angleDelta.y);
