@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# lock-dark — turn the screens off soon after locking. (asus-arch-ops 2026-12-28)
+#
+#   lock-dark idle      hypridle, 30 s without input: screens off if the session is locked
+#   lock-dark resume    hypridle, input again: screens on if this script turned them off
+#   lock-dark recheck   after opening the lid or waking from sleep: neither counts as input, so hypridle's
+#                       timer does not start again. Wait 30 s and go dark if nothing was touched meanwhile.
+#
+# Locking by hand is input, so that gives lock + 30 s. The automatic lock (5 min) comes long after the 30 s
+# mark; hypridle's separate 6 min listener turns the screens off for that one.
+# Awake at "Screen on" holds an idle lock: hypridle then never calls idle, and recheck asks for it.
+run="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export XDG_RUNTIME_DIR="$run"
+export HYPRLAND_INSTANCE_SIGNATURE=${HYPRLAND_INSTANCE_SIGNATURE:-$(ls -t "$run/hypr" 2>/dev/null | head -1)}
+idle="$run/lock-dark.idle" off="$run/lock-dark.off"
+delay=${LOCK_DARK_DELAY:-30}
+
+locked() { # the hyprlock wrapper holds this guard while the session is locked
+    [ -e "$run/hyprlock-guard.lock" ] || return 1
+    ! flock -n "$run/hyprlock-guard.lock" true || return 1
+    ! grep -qE 'Unlocked, exiting!|Seems we got yeeten' "$run/hyprlock.log" 2>/dev/null
+}
+screen_on() { systemd-inhibit --list --no-legend 2>/dev/null | grep -qE '^Awake .*[ :]idle[ :]'; }
+dark() { : >"$off"; hyprctl dispatch 'hl.dsp.dpms({ action = "disable" })' >/dev/null; }
+
+case "$1" in
+    idle) : >"$idle"; locked && dark ;;
+    resume)
+        rm -f "$idle"
+        [ -e "$off" ] && { rm -f "$off"; hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })' >/dev/null; } ;;
+    recheck)
+        # one waiting recheck at a time; a newer one starts the 30 s again
+        echo $$ >"$run/lock-dark.pid"
+        sleep "$delay"
+        [ "$(cat "$run/lock-dark.pid" 2>/dev/null)" = $$ ] || exit 0
+        [ -e "$idle" ] && locked && ! screen_on && dark ;;
+    *) echo "usage: lock-dark idle|resume|recheck" >&2; exit 2 ;;
+esac
+exit 0

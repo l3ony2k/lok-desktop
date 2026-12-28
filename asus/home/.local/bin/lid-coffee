@@ -43,6 +43,8 @@ case "$1" in
         ;;
     open)
         hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })' >/dev/null
+        # Opening the lid is not input, so hypridle's timer does not start again: dark after 30 s if untouched.
+        setsid ~/.local/bin/lock-dark recheck </dev/null >/dev/null 2>&1 &
         ;;
     *)
         echo "usage: lid-coffee close|open" >&2

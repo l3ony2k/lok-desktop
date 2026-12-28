@@ -72,5 +72,7 @@ for line in mon.stdout:
         # hyprlock 0.9.8 redraws inside the signal handler and can crash (seen 2026-12-28).
         time.sleep(1.0)
         hyprctl(DPMS_ON)
+        # Waking is not input either: dark again after 30 s if nobody touches it.
+        subprocess.Popen([os.path.expanduser("~/.local/bin/lock-dark"), "recheck"], start_new_session=True)
 release()
 sys.exit(1)  # monitor died; systemd restarts us
