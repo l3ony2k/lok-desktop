@@ -93,6 +93,7 @@ Scope {
                     onPressed: {
                         screenCorners.actionForCorner[cornerPanelWindow.corner]();
                     }
+                    pixelsPerStep: cornerWidget.isLeft ? 40 : 20 // brightness, volume
                     onScrollDown: {
                         if (!Config.options.sidebar.cornerOpen.valueScroll)
                             return;

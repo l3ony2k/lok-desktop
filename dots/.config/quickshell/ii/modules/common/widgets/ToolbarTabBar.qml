@@ -80,10 +80,10 @@ Item {
         acceptedButtons: Qt.NoButton
         cursorShape: Qt.PointingHandCursor
         onWheel: event => {
-            if (TouchpadGlide.swallow(event)) return; // momentum
-            if (event.angleDelta.y < 0) {
+            const n = TouchpadGlide.steps(event, 100);
+            if (n < 0) {
                 root.incrementCurrentIndex();
-            } else {
+            } else if (n > 0) {
                 root.decrementCurrentIndex();
             }
         }

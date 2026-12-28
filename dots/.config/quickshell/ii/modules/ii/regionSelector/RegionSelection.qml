@@ -429,12 +429,12 @@ PanelWindow {
             root.dragDiffY = mouse.y - root.dragStartY;
         }
         onWheel: (wheel) => { // lok: loupe zoom
-            if (TouchpadGlide.swallow(wheel)) return; // momentum
+            const n = TouchpadGlide.steps(wheel, 40);
             const loupe = lokLoupe.item;
             if (!loupe) { wheel.accepted = false; return; }
-            if (wheel.angleDelta.y > 0) {
+            if (n > 0) {
                 loupe.zoomScale = Math.min(24, loupe.zoomScale + 2);
-            } else if (wheel.angleDelta.y < 0) {
+            } else if (n < 0) {
                 loupe.zoomScale = Math.max(4, loupe.zoomScale - 2);
             }
         }

@@ -13,6 +13,7 @@ MouseArea { // Right side | scroll to change volume
     property real lastScrollY: 0
     property bool trackingScroll: false
     property real moveThreshold: 20
+    property real pixelsPerStep: 20 // touchpad: finger travel for one scrollUp/scrollDown
 
     acceptedButtons: Qt.LeftButton
     hoverEnabled: true
@@ -27,11 +28,11 @@ MouseArea { // Right side | scroll to change volume
     }
 
     onWheel: event => {
-        if (TouchpadGlide.swallow(event)) return; // momentum
-        if (event.angleDelta.y < 0)
-            root.scrollDown(event.angleDelta.y);
-        else if (event.angleDelta.y > 0)
-            root.scrollUp(event.angleDelta.y);
+        const n = TouchpadGlide.steps(event, root.pixelsPerStep);
+        for (let i = 0; i < Math.abs(n); i++) {
+            if (n < 0) root.scrollDown(event.angleDelta.y);
+            else root.scrollUp(event.angleDelta.y);
+        }
         // Store the mouse position and start tracking
         root.lastScrollX = event.x;
         root.lastScrollY = event.y;

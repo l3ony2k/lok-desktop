@@ -266,11 +266,11 @@ GroupButton {
             toggleSize();
         }
         onWheel: (event) => {
-            if (TouchpadGlide.swallow(event)) return; // momentum
+            const n = TouchpadGlide.steps(event, 100);
             event.accepted = true;
-            if (event.angleDelta.y < 0) { // Move to right
+            if (n < 0) { // Move to right
                 movePositionBy(1);
-            } else if (event.angleDelta.y > 0) { // Move to left
+            } else if (n > 0) { // Move to left
                 movePositionBy(-1);
             }
         }

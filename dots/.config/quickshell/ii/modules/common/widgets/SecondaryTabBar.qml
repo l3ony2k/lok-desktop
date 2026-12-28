@@ -13,9 +13,9 @@ TabBar {
     background: Item {
         WheelHandler {
             onWheel: (event) => {
-                if (TouchpadGlide.swallow(event)) return; // momentum
-                if (event.angleDelta.y < 0) root.incrementCurrentIndex();
-                else if (event.angleDelta.y > 0) root.decrementCurrentIndex();
+                const n = TouchpadGlide.steps(event, 100);
+                if (n < 0) root.incrementCurrentIndex();
+                else if (n > 0) root.decrementCurrentIndex();
             }
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         }
