@@ -1,0 +1,28 @@
+#!/bin/sh
+# Text for the lock screen (custom/hyprlock.conf). Output is padded to a fixed width:
+# hyprlock can only place text relative to its own size, so equal widths keep the columns aligned.
+# It also trims plain spaces, hence the no-break ones.
+pad() { printf "$1" "$2" | sed 's/ /\xc2\xa0/g'; }
+case "$1" in
+hint) # $2 = hyprlock's fingerprint message
+    case "$2" in
+        "") t="type your password" ;;
+        "Could not match"*) t="not recognised, try again" ;;
+        *) t=$2 ;;
+    esac
+    pad '%-32.32s' "$t" ;;
+battery)
+    for b in /sys/class/power_supply/BAT*; do [ -r "$b/capacity" ] && break; done
+    c=$(cat "$b/capacity" 2>/dev/null) || exit 0
+    ac=0; for a in /sys/class/power_supply/AC*/online; do [ "$(cat "$a" 2>/dev/null)" = 1 ] && ac=1; done
+    if [ $ac = 1 ]; then pad '%16s' "$c%  on ac"
+    elif [ "$c" -le 15 ]; then echo "<span foreground='#e5a50a'>$(pad '%16s' "$c%  battery low")</span>"
+    else pad '%16s' "$c%  on battery"; fi ;;
+caps)
+    for l in /sys/class/leds/*::capslock/brightness; do
+        [ "$(cat "$l" 2>/dev/null)" -gt 0 ] 2>/dev/null && { pad '%16s' "caps lock on"; exit; }
+    done
+    pad '%16s' "" ;;
+note) # contact line, kept on this machine only (shared with the disk password screen)
+    cat /etc/plymouth/lok-note 2>/dev/null ;;
+esac
