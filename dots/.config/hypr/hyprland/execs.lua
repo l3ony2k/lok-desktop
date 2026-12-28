@@ -21,5 +21,6 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("wl-paste --type image --watch bash -c 'cliphist store && qs -c $qsConfig ipc call cliphistService update'")
 
     -- Cursor
-    hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 24")
+    -- Set in custom/execs.lua only: two setcursor calls at login race, and the last one wins.
+    --hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 24")
 end)
