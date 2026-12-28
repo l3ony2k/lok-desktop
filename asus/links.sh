@@ -60,6 +60,7 @@ LINKS=(
   ".local/bin/hyprlock|asus/home/.local/bin/hyprlock"
   ".local/bin/lock-info|asus/home/.local/bin/lock-info"
   ".local/bin/lock-dark|asus/home/.local/bin/lock-dark"
+  ".local/bin/user-autostart|asus/home/.local/bin/user-autostart"
   ".local/bin/ii-lock-park|asus/home/.local/bin/ii-lock-park"
   ".local/bin/ii-net-tiles-customize|asus/home/.local/bin/ii-net-tiles-customize"
   ".local/bin/ii-rounding-customize|asus/home/.local/bin/ii-rounding-customize"

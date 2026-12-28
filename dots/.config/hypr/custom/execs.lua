@@ -1,9 +1,8 @@
 -- put former exec commands outside the func and former exec-once commands inside
 hl.on("hyprland.start", function()
-    -- Magpie: tray at login. Its own "autostart" only writes an XDG .desktop,
-    -- which this Hyprland/UWSM session never runs (xdg-desktop-autostart.target
-    -- is not pulled in), so start it here instead.
-    hl.exec_cmd("magpie tray")
+    -- Programs in ~/.config/autostart (what "open at login" switches in apps write):
+    -- Magpie, Twinnel, 1Password, ... This session never runs that folder by itself.
+    hl.exec_cmd("$HOME/.local/bin/user-autostart")
 
     -- Scroll momentum plugin. Loaded after the session is up, never from the config: loading it while
     -- Hyprland starts can hang the login. It stays off by itself after a crash (see the script).

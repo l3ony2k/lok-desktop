@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# user-autostart — run the programs in ~/.config/autostart at login, so "open at login" switches in
+# apps work in Hyprland too. (asus-arch-ops 2026-12-28)
+#
+#   user-autostart              called once from custom/execs.lua at hyprland.start
+#   user-autostart --list       only print what would be started
+#   user-autostart NAME...      only entries whose file name contains NAME
+#
+# systemd already turns every autostart entry into a unit (app-NAME@autostart.service) and leaves out
+# hidden ones; X-GNOME-Autostart-enabled=false is checked here; entries for other desktops (OnlyShowIn=KDE) are skipped when started.
+# xdg-desktop-autostart.target would also run /etc/xdg/autostart (KDE and GNOME parts), so it stays off.
+set -u
+list=; [ "${1:-}" = --list ] && { list=1; shift; }
+if [ -z "$list" ]; then
+  systemctl --user import-environment WAYLAND_DISPLAY DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP 2>/dev/null
+  systemctl --user daemon-reload      # the user manager starts at boot: pick up switches changed since then
+  for _ in $(seq 30); do busctl --user status org.kde.StatusNotifierWatcher >/dev/null 2>&1 && break; sleep 0.5; done  # tray ready
+fi
+units=()
+for u in "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"/systemd/generator.late/app-*@autostart.service; do
+  src=$(sed -n 's/^SourcePath=//p' "$u" 2>/dev/null)
+  case $src in "${XDG_CONFIG_HOME:-$HOME/.config}"/autostart/*) ;; *) continue ;; esac
+  grep -qiE '^X-GNOME-Autostart-enabled *= *false' "$src" 2>/dev/null && continue   # systemd ignores this key
+  if [ $# -gt 0 ]; then hit=; for n; do case ${src##*/} in *"$n"*) hit=1 ;; esac; done; [ -n "$hit" ] || continue; fi
+  units+=("${u##*/}")
+done
+[ ${#units[@]} -gt 0 ] || exit 0
+if [ -n "$list" ]; then printf '%s\n' "${units[@]}"; exit 0; fi
+# restart, not start: a unit left over from the previous login must not count as running
+exec systemctl --user restart --no-block "${units[@]}"
