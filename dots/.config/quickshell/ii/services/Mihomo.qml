@@ -29,7 +29,13 @@ Singleton {
     property bool pkexecRunning: false
     property string lastError: ""
 
-    // ---- Live info from the external controller (127.0.0.1:9090) --------
+    // ---- Live info from the external controller -------------------------
+    readonly property string defaultController: "http://127.0.0.1:9090"
+    property string controller: defaultController // Twinnel's helper may name another
+    property string secret: ""              // never log this
+    property bool needsSecret: false        // the controller answered 401
+    property bool secretRejected: false     // ... to the secret we have
+    property bool storeWhenAccepted: false
     property bool infoReady: false
     property string version: ""
     property string mode: ""                // rule / global / direct
@@ -47,7 +53,7 @@ Singleton {
             return pendingAction === "stop" ? "Stopping…" : "Starting…";
         switch (activeState) {
         case "active":
-            return "Running";
+            return needsSecret ? "Needs secret" : "Running";
         case "activating":
             return "Starting…";
         case "deactivating":
@@ -71,15 +77,18 @@ Singleton {
     function refresh() {
         if (!stateProc.running)
             stateProc.running = true;
-        if (active && !infoProc.running)
+        if (active && !infoProc.running) {
+            infoProc.stdinEnabled = true;
             infoProc.running = true;
+        }
     }
 
     function setMode(newMode) {
-        if (!active || mode === newMode)
+        if (!active || mode === newMode || modeProc.running)
             return;
-        modeProc.command = ["curl", "-s", "-X", "PATCH", "-d", `{"mode":"${newMode}"}`,
-                            "http://127.0.0.1:9090/configs"];
+        modeProc.command = ["curl", "-s", "--noproxy", "*", "--max-time", "5", "-K", "-", "-o", "/dev/null", "-w", "%{http_code}",
+                            "-X", "PATCH", "-d", `{"mode":"${newMode}"}`, `${controller}/configs`];
+        modeProc.stdinEnabled = true;
         modeProc.running = true;
     }
 
@@ -121,7 +130,7 @@ Singleton {
             ]);
             return;
         }
-        Quickshell.execDetached(["xdg-open", "http://127.0.0.1:9090/ui/"]);
+        Quickshell.execDetached(["xdg-open", `${controller}/ui/`]);
     }
 
     function notifyInstall() {
@@ -132,25 +141,185 @@ Singleton {
         ]);
     }
 
-    // One round-trip for everything the dialog shows. The four endpoints are
-    // separated by an ASCII record separator (names can contain "---") so no jq dependency is needed.
+    // ---- Controller secret ---------------------------------------------
+    // Asked for only when the controller answers 401, in this order: Twinnel's
+    // helper (it knows the secret mihomo loaded, also after a change), the
+    // keyring, the user. A controller without a secret ignores the header.
+    // The keyring entry is separate: KeyringStorage rewrites all of its data
+    // on every save.
+    readonly property list<string> secretAttributes: ["application", "illogical-impulse-mihomo", "key", "controller-secret"]
+
+    property list<string> refusedSecrets: [] // since the last accepted one, in this round
+    property bool unreachable: false         // nothing answered at the controller's address
+
+    // The secret goes to curl on stdin, so it never shows in the process list.
+    function curlConfig() {
+        if (!secret)
+            return "\n";
+        const quoted = secret.replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
+        return `header = "Authorization: Bearer ${quoted}"\n`;
+    }
+
+    // Tries a secret typed by the user; it is stored once mihomo accepts it.
+    function submitSecret(text) {
+        const value = text.replace(/[\r\n]/g, "").trim();
+        if (!value)
+            return;
+        secretRejected = false;
+        storeWhenAccepted = true;
+        secret = value;
+        refresh();
+    }
+
+    // The controller answered 401: ask the sources for another secret.
+    function unauthorized() {
+        if (helperProc.running || lookupProc.running)
+            return;
+        unreachable = false;
+        refusedSecrets = [...refusedSecrets, secret];
+        if (storeWhenAccepted) { // typed by the user
+            storeWhenAccepted = false;
+            secretRejected = true;
+            sourcesExhausted();
+            return;
+        }
+        helperProc.running = true;
+    }
+
+    // Nothing answered while the service runs: the address may have changed.
+    function noAnswer() {
+        infoReady = false;
+        if (helperProc.running || lookupProc.running)
+            return;
+        unreachable = true;
+        helperProc.running = true;
+    }
+
+    // Uses a secret from the helper or the keyring; false if it is no new one.
+    function trySecret(value) {
+        if (storeWhenAccepted)
+            return true; // the user typed one meanwhile: that one goes first
+        if (!value || refusedSecrets.includes(value))
+            return false;
+        secret = value;
+        refresh();
+        return true;
+    }
+
+    // Only the user can help now; the next poll starts another round.
+    function sourcesExhausted() {
+        infoReady = false;
+        needsSecret = true;
+        secret = "";
+        refusedSecrets = [];
+    }
+
+    function helperAnswered(text) {
+        let address = "";
+        let value = "";
+        try {
+            const answer = JSON.parse(text);
+            address = answer.controller ?? "";
+            value = answer.secret ?? "";
+        } catch (e) {} // no Twinnel, or its helper does not answer
+        if (address && !address.includes("://"))
+            address = "http://" + address;
+        if ((address || unreachable) && (address || defaultController) !== controller) {
+            controller = address || defaultController;
+            refusedSecrets = [];
+            if (value && !storeWhenAccepted)
+                secret = value;
+            refresh();
+            return;
+        }
+        if (!unreachable && !trySecret(value))
+            lookupProc.running = true;
+    }
+
     Process {
-        id: infoProc
-        command: ["bash", "-c",
-            'for p in configs connections proxies/PROXY version; do ' +
-            'curl -s --max-time 2 "http://127.0.0.1:9090/$p"; printf "\\n\\036\\n"; done']
+        id: helperProc
+        command: ["bash", "-c", "command -v twinnel >/dev/null && exec twinnel controller credentials --json"]
+        stdout: StdioCollector {
+            id: helperOut
+        }
+        onExited: root.helperAnswered(helperOut.text)
+    }
+
+    Process {
+        id: lookupProc
+        // Asks only an unlocked keyring: a lookup in a locked one opens a
+        // password prompt, and this can run on every poll.
+        command: ["bash", "-c", '"$0" && exec secret-tool lookup "$@"',
+            `${Directories.scriptPath}/keyring/is_unlocked.sh`, ...root.secretAttributes]
         stdout: StdioCollector {
             onStreamFinished: {
-                const parts = text.split("\x1e").map(s => s.trim()).filter(s => s.length > 0);
-                if (parts.length < 4) {
+                // is_unlocked.sh may print too; the secret is the last line.
+                if (!root.trySecret(text.trim().split("\n").pop()))
+                    root.sourcesExhausted();
+            }
+        }
+    }
+
+    Process {
+        id: storeProc
+        command: ["secret-tool", "store", "--label=mihomo controller secret", ...root.secretAttributes]
+        onStarted: {
+            storeProc.write(root.secret);
+            storeProc.stdinEnabled = false; // end of input
+        }
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0)
+                Quickshell.execDetached(["notify-send", "-a", "Shell", "Mihomo",
+                    "Could not save the controller secret to the keyring. It works until the shell restarts."]);
+        }
+    }
+
+    // One curl for everything the dialog shows. Each body is followed by an
+    // ASCII record separator, the HTTP status and another separator (names
+    // can contain "---"), so no jq dependency is needed.
+    Process {
+        id: infoProc
+        property string sentSecret: ""
+        property string sentTo: ""
+        command: ["curl", "-s", "--noproxy", "*", "--max-time", "2", "-K", "-", "-w", "\x1e%{http_code}\x1e",
+            ...["configs", "connections", "proxies/PROXY", "version"].map(p => `${root.controller}/${p}`)]
+        onStarted: {
+            infoProc.sentSecret = root.secret;
+            infoProc.sentTo = root.controller;
+            infoProc.write(root.curlConfig());
+            infoProc.stdinEnabled = false; // end of input
+        }
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (infoProc.sentSecret !== root.secret || infoProc.sentTo !== root.controller)
+                    return; // answers an older secret or address; the next poll asks again
+                const parts = text.split("\x1e");
+                if (parts[1] === "401") {
+                    root.unauthorized();
+                    return;
+                }
+                if (parts[1] === "000") {
+                    root.noAnswer();
+                    return;
+                }
+                if (parts[1] !== "200" || parts.length < 8) {
                     root.infoReady = false;
                     return;
                 }
+                root.needsSecret = false;
+                root.secretRejected = false;
+                root.unreachable = false;
+                root.refusedSecrets = [];
+                if (root.storeWhenAccepted) {
+                    root.storeWhenAccepted = false;
+                    storeProc.stdinEnabled = true;
+                    storeProc.running = true;
+                }
                 try {
                     const cfg = JSON.parse(parts[0]);
-                    const conns = JSON.parse(parts[1]);
-                    const proxy = JSON.parse(parts[2]);
-                    const ver = JSON.parse(parts[3]);
+                    const conns = JSON.parse(parts[2]);
+                    const proxy = JSON.parse(parts[4]);
+                    const ver = JSON.parse(parts[6]);
                     root.mode = cfg.mode ?? "";
                     root.tunEnabled = cfg.tun?.enable ?? false;
                     root.port = cfg.port ?? 0;
@@ -169,13 +338,22 @@ Singleton {
 
     Process {
         id: modeProc
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode !== 0) {
-                Quickshell.execDetached(["notify-send", "-a", "Shell", "Mihomo",
-                    "Could not change mode. Is the external controller reachable on 127.0.0.1:9090?"]);
-            }
-            root.refresh();
+        onStarted: {
+            modeProc.write(root.curlConfig());
+            modeProc.stdinEnabled = false; // end of input
         }
+        stdout: StdioCollector {
+            // Only the HTTP status is printed; "000" when nothing answered.
+            onStreamFinished: {
+                const status = text.trim();
+                if (!status.startsWith("2"))
+                    Quickshell.execDetached(["notify-send", "-a", "Shell", "Mihomo",
+                        status === "401"
+                            ? "Could not change mode: the controller refused the secret. Check the Mihomo dialog."
+                            : `Could not change mode. Is the external controller reachable on ${root.controller}?`]);
+            }
+        }
+        onExited: root.refresh()
     }
 
     Process {

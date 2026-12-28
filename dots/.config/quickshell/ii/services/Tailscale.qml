@@ -174,10 +174,12 @@ Singleton {
         } else {
             // `tailscale set --operator=$USER` (done on this machine) lets the
             // CLI run unprivileged, so up/down need no password prompt.
-            // `--accept-dns=false` keeps mihomo in charge of DNS; flip it to
-            // true if you ever want Tailscale to own resolv.conf instead.
+            // Plain `up` keeps every saved preference. With any flag, the CLI
+            // refuses unless all non-default ones (e.g. the exit node) are
+            // repeated. accept-dns=false is already saved on this machine and
+            // keeps mihomo in charge of DNS; change it with `tailscale set`.
             args = action === "up"
-                ? ["/usr/bin/tailscale", "up", "--accept-dns=false"]
+                ? ["/usr/bin/tailscale", "up"]
                 : ["/usr/bin/tailscale", "down"];
         }
         lastError = "";
