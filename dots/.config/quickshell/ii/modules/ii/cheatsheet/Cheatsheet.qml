@@ -174,6 +174,7 @@ Scope { // Scope
                         }
                     }
 
+                    PageSwipe { view: swipeView } // touchpad: settle on a page when the fingers lift
                     SwipeView { // Content pages
                         id: swipeView
                         Layout.topMargin: 5
