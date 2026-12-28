@@ -4,7 +4,7 @@
 # Source: ~/Projects/rust-fp-sandbox/src/fprintd-shim. See asus-arch-ops 2026-11-12.
 pkgname=rust-fp-fprintd-local
 pkgver=0.1.0
-pkgrel=1
+pkgrel=3
 pkgdesc="net.reactivated.Fprint (fprintd API subset) backed by rust-fp, for hyprlock"
 arch=('x86_64')
 license=('custom:unknown')

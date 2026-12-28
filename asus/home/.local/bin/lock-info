@@ -8,6 +8,7 @@ hint) # $2 = hyprlock's fingerprint message
     case "$2" in
         "") t="type your password" ;;
         "Could not match"*) t="not recognised, try again" ;;
+        "fingerprint ok") t="unlocking ..." ;;
         *) t=$2 ;;
     esac
     pad '%-32.32s' "$t" ;;
@@ -23,6 +24,11 @@ caps)
         [ "$(cat "$l" 2>/dev/null)" -gt 0 ] 2>/dev/null && { pad '%16s' "caps lock on"; exit; }
     done
     pad '%16s' "" ;;
+okbar|oktext) # shown over the password box on a fingerprint match: rust-fp-fprintd then reports
+    # finger-present, which makes hyprlock use present_message as $2
+    [ "$2" = "fingerprint ok" ] || exit 0
+    # 32 no-break spaces, spaced out to the field's exact 716 px
+    if [ "$1" = okbar ]; then echo "<span background='#ededed' letter_spacing='384'>$(pad '%32s' '')</span>"; else pad '%s' "fingerprint ok"; fi ;;
 note) # contact line, kept on this machine only (shared with the disk password screen)
     cat /etc/plymouth/lok-note 2>/dev/null ;;
 esac

@@ -15,6 +15,9 @@
 #   The session is already unlocked at that point, so killing is safe.
 # - If a request arrives while the previous hyprlock is in that hang window,
 #   wait for the watchdog instead of dropping the request.
+#
+# 2026-12-28: follow the log for fingerprint results and light the screens: a touch is not input for
+# Hyprland or hypridle, so the session unlocked behind a dark panel.
 cfg="$HOME/.config/hypr/custom/hyprlock.conf"
 args=()
 [ -r "$cfg" ] && args=(-c "$cfg")
@@ -34,9 +37,25 @@ if ! flock -n 9; then
     fi
 fi
 
-/usr/bin/hyprlock "${args[@]}" "$@" >"$log" 2>&1 9>&- &
+lit() { # screens on; the laptop panel only with the lid open
+    grep -qs closed /proc/acpi/button/lid/*/state || { hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })'; return; }
+    hyprctl monitors -j | jq -r '.[].name' | grep -v '^eDP' | while read -r m; do
+        hyprctl dispatch "hl.dsp.dpms({ action = \"enable\", monitor = \"$m\" })"
+    done
+}
+watch_finger() {
+    tail -n +1 -f --pid="$pid" "$log" 2>/dev/null | while IFS= read -r line; do
+        case "$line" in
+            *"handling status verify-"*) lit ;;
+        esac
+    done
+}
+
+: >"$log"  # then append, so nothing overwrites a line
+/usr/bin/hyprlock "${args[@]}" "$@" >>"$log" 2>&1 9>&- &
 pid=$!
 echo "$(date -Is) start $pid" >>"$events"
+watch_finger >/dev/null 2>&1 9>&- &
 
 while kill -0 "$pid" 2>/dev/null; do
     if grep -qE "$done_re" "$log"; then

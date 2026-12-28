@@ -14,10 +14,11 @@
 //! offered; use `rust-fp add`.
 #![warn(unused_crate_dependencies)]
 
+use std::collections::HashMap;
 use std::ffi::{CStr, CString};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use async_std::task::{self, JoinHandle};
 use log::{info, warn};
@@ -29,7 +30,7 @@ use simple_logger::SimpleLogger;
 use zbus::message::Header;
 use zbus::names::BusName;
 use zbus::object_server::SignalContext;
-use zbus::zvariant::OwnedObjectPath;
+use zbus::zvariant::{OwnedObjectPath, Value};
 use zbus::{fdo, interface, Connection, DBusError};
 
 const SERVICE: &str = "net.reactivated.Fprint";
@@ -109,6 +110,23 @@ struct ClaimState {
     /// Unique bus name of the claimant; only it may verify/release.
     sender: String,
     user: String,
+    /// Since when no verification runs for this claim (None = verifying).
+    /// A live claimant idle longer than PREEMPT_IDLE may be displaced: a lock
+    /// screen that hung after unlocking must not block the next one.
+    idle_since: Option<Instant>,
+}
+
+/// hyprlock restarts verification within ~1 s after a no-match, so an idle
+/// gap longer than this means the claimant is not waiting for a finger.
+const PREEMPT_IDLE: Duration = Duration::from_secs(3);
+
+fn mark_idle(state: &Mutex<State>, sender: &str) {
+    let mut st = state.lock().unwrap();
+    if let Some(c) = st.claim.as_mut().filter(|c| c.sender == sender) {
+        if c.idle_since.is_none() {
+            c.idle_since = Some(Instant::now());
+        }
+    }
 }
 
 struct Verify {
@@ -239,6 +257,19 @@ async fn verify_loop(
                 match from_bytes::<MatchOutput>(&bytes) {
                     Ok(MatchOutput::TimedOut) => {}
                     Ok(MatchOutput::Match(_)) => {
+                        // hyprlock redraws nothing on a match, it only fades out. finger-present makes it
+                        // show auth:fingerprint:present_message first (custom/hyprlock.conf: "fingerprint ok").
+                        // Sent only here, not on every touch, so the message can mean "recognised".
+                        if !cancel.load(Ordering::SeqCst) {
+                            let props = HashMap::from([("finger-present", Value::from(true))]);
+                            let body = ("net.reactivated.Fprint.Device", props, Vec::<&str>::new());
+                            if let Err(e) = conn
+                                .emit_signal(None::<&str>, DEVICE_PATH, "org.freedesktop.DBus.Properties", "PropertiesChanged", &body)
+                                .await
+                            {
+                                warn!("emit finger-present: {e}");
+                            }
+                        }
                         emit("verify-match", true).await;
                         break true;
                     }
@@ -258,6 +289,7 @@ async fn verify_loop(
             }
         }
     };
+    mark_idle(&state, &sender);
     // Cancelled mid-wait: drop whatever the sensor may have queued so it is
     // not mistaken for a fresh touch later (stale-match fix).
     if !decided {
@@ -282,18 +314,31 @@ impl Device {
         if user != caller && uid != 0 {
             return Err(FpError::PermissionDenied(format!("{caller} may not claim for {user}")));
         }
-        // A claim whose owner vanished (crashed lock screen) is void.
+        // A claim whose owner vanished (crashed lock screen) is void. So is one
+        // whose owner is alive but has not been verifying for PREEMPT_IDLE
+        // (a lock screen that hung after unlocking, still holding the claim).
         let stale = {
             let st = self.state.lock().unwrap();
-            st.claim.as_ref().map(|c| c.sender.clone())
+            st.claim.as_ref().map(|c| (c.sender.clone(), c.idle_since))
         };
-        if let Some(old) = stale {
+        if let Some((old, idle_since)) = stale {
             if old != sender && name_alive(conn, &old).await {
-                return Err(FpError::AlreadyInUse("Device already in use by another user".into()));
+                match idle_since {
+                    Some(t) if t.elapsed() >= PREEMPT_IDLE => {
+                        info!("preempting claim of {old} (idle {}s)", t.elapsed().as_secs());
+                    }
+                    _ => {
+                        return Err(FpError::AlreadyInUse("Device already in use by another user".into()));
+                    }
+                }
             }
             self.stop_verify().await;
         }
-        self.state.lock().unwrap().claim = Some(ClaimState { sender: sender.clone(), user: user.clone() });
+        self.state.lock().unwrap().claim = Some(ClaimState {
+            sender: sender.clone(),
+            user: user.clone(),
+            idle_since: Some(Instant::now()),
+        });
         info!("claimed by {sender} for {user}");
         Ok(())
     }
@@ -335,7 +380,13 @@ impl Device {
             blobs,
             cancel.clone(),
         ));
-        self.state.lock().unwrap().verify = Some(Verify { cancel, handle });
+        {
+            let mut st = self.state.lock().unwrap();
+            st.verify = Some(Verify { cancel, handle });
+            if let Some(c) = st.claim.as_mut().filter(|c| c.sender == sender) {
+                c.idle_since = None;
+            }
+        }
         info!("verify started for {user} ({finger_name})");
         Ok(())
     }
