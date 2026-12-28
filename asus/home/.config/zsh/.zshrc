@@ -86,6 +86,8 @@ fi
 export PATH="$HOME/.local/bin:$PATH"
 # opencode
 [[ -d "$HOME/.opencode/bin" ]] && export PATH="$HOME/.opencode/bin:$PATH"
+# doom emacs
+[[ -d "$HOME/.config/emacs/bin" ]] && export PATH="$HOME/.config/emacs/bin:$PATH"
 
 # ---- nnn --------------------------------------------------------------------
 # Helpers (tmux.conf, edit) live in .config/nnn/; plugins come from nnn's getplugs.
