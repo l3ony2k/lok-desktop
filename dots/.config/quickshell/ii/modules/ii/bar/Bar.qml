@@ -236,10 +236,13 @@ Scope {
 
     GlobalShortcut {
         name: "barToggle"
-        description: "Toggles bar on press"
+        description: "Toggles bar auto-hide on press"
 
+        // Auto-hide instead of closing: the bar still slides in at the screen edge.
+        // The IPC calls and barOpen/barClose still close it completely.
         onPressed: {
-            GlobalStates.barOpen = !GlobalStates.barOpen;
+            if (!GlobalStates.barOpen) GlobalStates.barOpen = true;
+            else Config.options.bar.autoHide.enable = !Config.options.bar.autoHide.enable;
         }
     }
 

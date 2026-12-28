@@ -85,7 +85,7 @@ function M.bind_keys()
     shell_bind("SUPER + ALT + A", g("sidebarLeftToggleDetach"), n .. "panel-toggle control-center system")
     shell_bind("SUPER + N", g("sidebarRightToggle"), n .. "panel-toggle control-center", { description = "Shell: Right sidebar" })
     shell_bind("SUPER + M", g("mediaControlsToggle"), n .. "panel-toggle control-center media", { description = "Shell: Media controls" })
-    shell_bind("SUPER + J", g("barToggle"), n .. "bar-toggle", { description = "Shell: Show or hide the bar" })
+    shell_bind("SUPER + J", g("barToggle"), n .. "bar-toggle", { description = "Shell: Auto-hide the bar" })
     shell_bind("CTRL + ALT + Delete", g("sessionToggle"), n .. "panel-toggle session", { description = "Session: Session menu" })
 
     -- ii-only surfaces: say so instead of doing nothing
