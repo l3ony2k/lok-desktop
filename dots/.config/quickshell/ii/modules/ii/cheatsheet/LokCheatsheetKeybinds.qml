@@ -14,7 +14,7 @@ import Quickshell
 Item {
     id: root
     readonly property real maxWidth: (QsWindow.window?.screen?.width ?? 1600) * 0.92 - 40
-    readonly property real maxHeight: (QsWindow.window?.screen?.height ?? 1000) * 0.92 - 130
+    readonly property real maxHeight: (QsWindow.window?.screen?.height ?? 1000) * 0.92 - 110
     readonly property int shrink: (QsWindow.window?.screen?.width ?? 1600) < 1900 ? 2 : 0
     readonly property real gapX: shrink > 0 ? 24 : 32
     readonly property real gapY: shrink > 0 ? 12 : 16

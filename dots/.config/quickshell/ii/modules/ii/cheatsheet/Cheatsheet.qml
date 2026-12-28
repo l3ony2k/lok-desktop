@@ -22,6 +22,14 @@ Scope { // Scope
             "name": Translation.tr("Keybinds")
         },
         {
+            "icon": "terminal",
+            "name": Translation.tr("Commands")
+        },
+        {
+            "icon": "functions",
+            "name": Translation.tr("Symbols")
+        },
+        {
             "icon": "experiment",
             "name": Translation.tr("Elements")
         },
@@ -112,8 +120,8 @@ Scope { // Scope
                 RippleButton { // Close button
                     id: closeButton
                     focus: cheatsheetRoot.visible
-                    implicitWidth: 40
-                    implicitHeight: 40
+                    implicitWidth: 28
+                    implicitHeight: 28
                     buttonRadius: Appearance.rounding.full
                     anchors {
                         top: parent.top
@@ -129,7 +137,7 @@ Scope { // Scope
                     contentItem: MaterialSymbol {
                         anchors.centerIn: parent
                         horizontalAlignment: Text.AlignHCenter
-                        font.pixelSize: Appearance.font.pixelSize.title
+                        iconSize: 18
                         text: "close"
                     }
                 }
@@ -142,9 +150,23 @@ Scope { // Scope
                     Toolbar {
                         Layout.alignment: Qt.AlignHCenter
                         enableShadow: false
+                        padding: 3
+                        implicitHeight: 34
                         ToolbarTabBar {
                             id: tabBar
                             tabButtonList: root.tabButtonList
+                            implicitHeight: 28
+                            delegate: ToolbarTabButton { // smaller than in the sidebar, leaves more room for the sheet
+                                required property int index
+                                required property var modelData
+                                current: index == tabBar.currentIndex
+                                text: modelData.name
+                                materialSymbol: modelData.icon
+                                implicitHeight: 28
+                                iconSize: 16
+                                textSize: Appearance.font.pixelSize.smallie
+                                onClicked: tabBar.setCurrentIndex(index)
+                            }
 
                             Synchronizer on currentIndex {
                                 property alias source: swipeView.currentIndex
@@ -181,7 +203,37 @@ Scope { // Scope
                             Component { id: lokSheet; LokCheatsheetKeybinds {} }
                             Component { id: plainSheet; CheatsheetKeybinds {} }
                         }
-                        CheatsheetPeriodicTable {}
+                        // Built when first shown, so opening the sheet stays fast. They fill the page;
+                        // the table's size is fixed, so the window does not resize when it loads.
+                        LazyPage { sourceComponent: CheatsheetCommands {} }
+                        LazyPage { sourceComponent: CheatsheetSymbols {} }
+                        LazyPage {
+                            implicitWidth: 1362
+                            implicitHeight: 704
+                            sourceComponent: CheatsheetPeriodicTable {}
+                        }
+
+                        component LazyPage: Item {
+                            id: page
+                            property Component sourceComponent
+                            property bool shown: false
+                            readonly property bool isCurrent: SwipeView.isCurrentItem
+                            property bool ready: false
+                            onIsCurrentChanged: if (isCurrent && ready) shown = true
+                            Timer { // page the sheet opens on: wait for the window, building it during setup took over 2 s
+                                interval: 100
+                                running: true
+                                onTriggered: {
+                                    page.ready = true;
+                                    if (page.isCurrent) page.shown = true;
+                                }
+                            }
+                            Loader {
+                                anchors.fill: parent
+                                active: page.shown
+                                sourceComponent: page.sourceComponent
+                            }
+                        }
                     }
                 }
             }

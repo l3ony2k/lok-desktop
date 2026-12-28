@@ -10,6 +10,8 @@ RippleButton {
     id: root
     required property string materialSymbol
     required property bool current
+    property real iconSize: 22
+    property real textSize: Appearance.font.pixelSize.small
     horizontalPadding: 10
 
     implicitHeight: 40
@@ -27,13 +29,14 @@ RippleButton {
         MaterialSymbol {
             id: icon
             anchors.verticalCenter: parent.verticalCenter
-            iconSize: 22
+            iconSize: root.iconSize
             text: root.materialSymbol
         }
         StyledText {
             id: label
             anchors.verticalCenter: parent.verticalCenter
             text: root.text
+            font.pixelSize: root.textSize
         }
     }
 }

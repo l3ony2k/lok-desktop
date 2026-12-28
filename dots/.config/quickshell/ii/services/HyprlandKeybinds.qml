@@ -56,7 +56,15 @@ Singleton {
                         { modmask: 2, key: "Space", description: "Navigation: Enter (Ctrl+Space = IME)" },
                         { modmask: 0, key: "RAlt ← / → / ↑ / ↓", description: "Navigation: Home / End / PgUp / PgDn" },
                         { modmask: 0, key: "RAlt BackSpace", description: "Navigation: Delete" },
-                        { modmask: 0, key: "RAlt Brightness", description: "Navigation: Keyboard backlight" }
+                        { modmask: 0, key: "RAlt Brightness", description: "Navigation: Keyboard backlight" },
+
+                        // hypr/custom/general.lua gestures and the libinput drag patch
+                        { modmask: 0, key: "Three fingers", description: "Touchpad: Drag, or select text" },
+                        { modmask: 0, key: "Tap after a drag", description: "Touchpad: Drop at once" },
+                        { modmask: 0, key: "Two-finger tap", description: "Touchpad: Right click" },
+                        { modmask: 0, key: "Four fingers ← / →", description: "Touchpad: Change workspace" },
+                        { modmask: 0, key: "Four fingers ↑ / ↓", description: "Touchpad: Overview" },
+                        { modmask: 0, key: "Four-finger pinch", description: "Touchpad: Fullscreen" }
                     ]
                     root.keybinds = parsed.concat(extraBinds)
                     var groups = []
@@ -68,7 +76,7 @@ Singleton {
                         }
                     }
                     // most looked-up sections first; anything new keeps its bind order at the end
-                    const order = ["Shell", "Utilities", "Window", "Workspace", "Session", "App", "Media", "Screen", "Voice", "Navigation"]
+                    const order = ["Shell", "Utilities", "Touchpad", "Window", "Workspace", "Session", "App", "Media", "Screen", "Voice", "Navigation"]
                     const rank = g => order.includes(g) ? order.indexOf(g) : order.length
                     root.keybindCategories = groups.map((g, i) => [g, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0])
                 } catch (e) {

@@ -1,0 +1,49 @@
+{
+  "commands": [
+    { "name": "Sleep", "items": [
+      ["awake start 4", "Stay awake for 4 hours"],
+      ["awake stop", "Back to Auto"],
+      ["awake", "Level and time left"],
+      ["sleep-now", "Sleep now"]
+    ] },
+    { "name": "Battery and fan", "items": [
+      ["sudo battery-limit set 80", "Charge limit: 60, 80 or 100"],
+      ["battery-limit status", "Limit and charge now"],
+      ["sudo fan-mode cool", "Fan: auto, cool or max"]
+    ] },
+    { "name": "Desktop", "items": [
+      ["ii-restart", "Restart ii"],
+      ["lok-shell toggle", "Switch ii / Noctalia"],
+      ["system-font --ui-size 11", "Interface font size"],
+      ["user-autostart --list", "What starts at login"]
+    ] },
+    { "name": "Updates and upkeep", "column": 2, "items": [
+      ["sudo -v", "Unlock sudo for 15 minutes"],
+      ["yay", "Update system and apps"],
+      ["libinput-drag-patch", "Redo the drag patch after a libinput update"],
+      ["kinetic-scroll load", "Load scroll momentum again"],
+      ["mo clean --dry-run", "Preview a clean-up, deletes nothing"]
+    ] },
+    { "name": "When something is wrong", "column": 2, "items": [
+      ["systemctl --failed", "Services that failed"],
+      ["journalctl -b -p err", "Errors since this start"],
+      ["nmcli radio wifi on", "Turn Wi-Fi back on"]
+    ] }
+  ],
+  "notes": [
+    "External monitor stays dark: unplug it and plug it in again.",
+    "System does not start: hold Space while it boots and pick the lts entry."
+  ],
+  "symbols": [
+    { "name": "Arrows", "items": "← → ↑ ↓ ↔ ↕ ↖ ↗ ↘ ↙ ⇐ ⇒ ⇔ ↩ ↪ ↻ ⤴ ⤵" },
+    { "name": "Punctuation", "items": "– — … · • “ ” ‘ ’ « » ‹ › § ¶ † ‡ ※ № ¿ ¡" },
+    { "name": "Chinese", "items": "「 」 『 』 《 》 〈 〉 【 】 〔 〕 、 。 · —— …… ～ 〇 々 ￥" },
+    { "name": "Math", "items": "× ÷ ± − ≈ ≠ ≤ ≥ ≡ ∞ √ ∑ ∏ ∫ ∂ ∆ ∈ ∉ ∩ ∪ ⊂ ∀ ∃ ∅ ¬ ∧ ∨" },
+    { "name": "Numbers and units", "items": "° ℃ ℉ ′ ″ ‰ µ Ω Å ¹ ² ³ ⁿ ₁ ₂ ₃ ½ ⅓ ¼ ¾ ① ② ③ ④ ⑤" },
+    { "name": "Currency and marks", "items": "$ € £ ¥ ₩ ₹ ₽ ₿ Ξ ¢ © ® ™ ℠" },
+    { "name": "Greek", "items": "α β γ δ ε θ λ μ π ρ σ τ φ χ ψ ω Γ Δ Θ Λ Π Σ Φ Ψ" },
+    { "name": "Marks and shapes", "items": "✓ ✗ ★ ☆ ♥ ♪ ■ □ ● ○ ▲ △ ▼ ▽ ◆ ◇ ▶ ◀" },
+    { "name": "Keys", "items": "⌘ ⌥ ⇧ ⌃ ⎋ ⏎ ⌫ ⌦ ⇥ ␣" },
+    { "name": "Tone marks", "items": "ā á ǎ à ē é ě è ī í ǐ ì ō ó ǒ ò ū ú ǔ ù ǖ ǘ ǚ ǜ ü" }
+  ]
+}
