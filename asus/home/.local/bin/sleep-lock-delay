@@ -67,6 +67,10 @@ for line in mon.stdout:
         release()
     elif "(false" in line:
         take()
+        # hyprlock's timers stand still during sleep, so its clock would show the time it went to sleep
+        # for up to 1 s and the date for up to 5 s. Redraw them (SIGUSR2) before the panel lights up.
+        subprocess.run(["pkill", "--older", "2", "-USR2", "-x", "hyprlock"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(0.15)
         hyprctl(DPMS_ON)
 release()
 sys.exit(1)  # monitor died; systemd restarts us
