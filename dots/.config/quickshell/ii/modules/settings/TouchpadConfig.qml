@@ -218,6 +218,7 @@ ContentPage {
                 }
                 onWheel: wheel => {
                     if (page.axis !== "scroll" || !wheel.pixelDelta.y) { wheel.accepted = false; return; }
+                    if (TouchpadGlide.gliding) return; // the marker shows finger speed
                     const now = Date.now();
                     const t = trail.filter(p => now - p.t < 90).concat([{ t: now, d: Math.abs(wheel.pixelDelta.y) }]);
                     trail = t;

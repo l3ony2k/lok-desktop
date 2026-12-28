@@ -174,6 +174,7 @@ ColumnLayout {
                 spacing: 0
                 ScrollView {
                     id: codeScrollView
+                    property GlideBounce glide: GlideBounce { flickable: codeScrollView.contentItem }
                     Layout.fillWidth: true
                     // Layout.fillHeight: true
                     implicitWidth: parent.width

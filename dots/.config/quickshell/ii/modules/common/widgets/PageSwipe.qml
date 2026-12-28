@@ -1,5 +1,5 @@
 import QtQuick
-import Quickshell.Hyprland
+import qs.modules.common
 
 /**
  * Touchpad page swipes for a horizontal SwipeView: the page is decided when the fingers lift.
@@ -26,7 +26,7 @@ Item {
         const target = Math.max(0, Math.min(list.count - 1, from + Math.sign(moved) * pages));
         view.interactive = false; // the rest of the momentum, and its end, must not move or snap the view
         ignoreRest.restart();
-        Hyprland.dispatch("hl.plugin.kinetic_scroll.stop_glide");
+        TouchpadGlide.stop();
         slide.to = list.originX + target * step;
         slide.restart();
     }
@@ -44,10 +44,8 @@ Item {
         onTriggered: root.view.interactive = true
     }
     Connections {
-        target: Hyprland
-        function onRawEvent(event) {
-            if (event.name === "kineticscroll" && event.data === "1") root.settle();
-        }
+        target: TouchpadGlide
+        function onLifted() { root.settle(); }
     }
     Connections {
         target: root.list

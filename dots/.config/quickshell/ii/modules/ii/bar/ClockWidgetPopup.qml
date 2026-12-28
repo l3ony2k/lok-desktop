@@ -119,6 +119,7 @@ StyledPopup {
             enabled: root.pinned
             acceptedButtons: Qt.AllButtons
             onWheel: event => {
+                if (TouchpadGlide.swallow(event)) return; // momentum
                 event.accepted = true;
                 if (event.angleDelta.y > 0) root.monthShift--;
                 else if (event.angleDelta.y < 0) root.monthShift++;

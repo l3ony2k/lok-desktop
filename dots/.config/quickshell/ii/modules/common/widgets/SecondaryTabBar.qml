@@ -13,6 +13,7 @@ TabBar {
     background: Item {
         WheelHandler {
             onWheel: (event) => {
+                if (TouchpadGlide.swallow(event)) return; // momentum
                 if (event.angleDelta.y < 0) root.incrementCurrentIndex();
                 else if (event.angleDelta.y > 0) root.decrementCurrentIndex();
             }

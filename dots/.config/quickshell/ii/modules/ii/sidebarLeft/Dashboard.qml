@@ -68,6 +68,7 @@ Item {
 
                 ScrollView {
                     id: scratchScroll
+                    property GlideBounce glide: GlideBounce { flickable: scratchScroll.contentItem }
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true

@@ -146,6 +146,7 @@ OverlayBackground {
 
         ScrollView {
             id: editorScrollView
+            property GlideBounce glide: GlideBounce { flickable: editorScrollView.contentItem }
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true

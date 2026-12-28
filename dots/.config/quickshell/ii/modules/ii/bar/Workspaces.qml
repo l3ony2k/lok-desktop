@@ -70,6 +70,7 @@ ButtonMouseArea {
             toggleSpecial()
     }
     onWheel: event => {
+        if (TouchpadGlide.swallow(event)) return; // momentum
         if (event.angleDelta.y < 0)
             Hyprland.dispatch(`hl.dsp.focus({workspace = "r+1"})`);
         else if (event.angleDelta.y > 0)

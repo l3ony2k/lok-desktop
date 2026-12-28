@@ -160,6 +160,8 @@ MouseArea {
                     }
                     ListView {
                         // Quick dirs
+                        id: quickDirs
+                        TouchpadScrollHandler { flickable: quickDirs }
                         Layout.fillHeight: true
                         Layout.fillWidth: true // full column width: equal insets on both sides
                         Layout.margins: 4

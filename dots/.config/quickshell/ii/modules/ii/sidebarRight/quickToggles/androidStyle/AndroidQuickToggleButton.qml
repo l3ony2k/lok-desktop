@@ -266,6 +266,7 @@ GroupButton {
             toggleSize();
         }
         onWheel: (event) => {
+            if (TouchpadGlide.swallow(event)) return; // momentum
             event.accepted = true;
             if (event.angleDelta.y < 0) { // Move to right
                 movePositionBy(1);

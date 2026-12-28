@@ -50,6 +50,7 @@ StyledOverlayWidget {
 
         WheelHandler {
             onWheel: (event) => {
+                if (TouchpadGlide.swallow(event)) return; // momentum
                 if (event.angleDelta.y < 0) {
                     Config.options.overlay.floatingImage.scale = Math.max(0.1, Config.options.overlay.floatingImage.scale - 0.1);
                 }

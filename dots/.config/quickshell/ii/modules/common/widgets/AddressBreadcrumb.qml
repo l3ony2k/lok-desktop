@@ -17,6 +17,7 @@ ListView {
 
     signal navigateToDirectory(string path)
 
+    property GlideBounce glide: GlideBounce { flickable: root }
     orientation: ListView.Horizontal
     clip: true
     spacing: Appearance.lok ? Math.round(2 * Appearance.dpr) / Appearance.dpr : 2

@@ -1,3 +1,4 @@
+import qs.modules.common
 import QtQuick
 
 MouseArea { // Right side | scroll to change volume
@@ -26,6 +27,7 @@ MouseArea { // Right side | scroll to change volume
     }
 
     onWheel: event => {
+        if (TouchpadGlide.swallow(event)) return; // momentum
         if (event.angleDelta.y < 0)
             root.scrollDown(event.angleDelta.y);
         else if (event.angleDelta.y > 0)

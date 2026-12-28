@@ -42,6 +42,7 @@ StyledOverlayWidget {
                     buttonText: Translation.tr("Input")
                 }
             }
+            PageSwipe { view: swipeView } // touchpad: settle on a page when the fingers lift
             SwipeView {
                 id: swipeView
                 Layout.fillWidth: true

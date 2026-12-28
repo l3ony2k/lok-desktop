@@ -96,6 +96,7 @@ Item {
             // lok: no extra layer between the sidebar and the pages' own cards
             color: Appearance.lok ? "transparent" : Appearance.colors.colLayer1
 
+            PageSwipe { view: swipeView } // touchpad: settle on a page when the fingers lift
             SwipeView { // Content pages
                 id: swipeView
                 anchors.fill: parent
