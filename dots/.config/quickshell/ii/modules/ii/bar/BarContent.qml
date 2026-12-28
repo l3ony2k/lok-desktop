@@ -80,13 +80,12 @@ Item { // Bar content region
 
         // Visual content
         ScrollHint {
-            reveal: barLeftSideMouseArea.hovered
+            reveal: barLeftSideMouseArea.hovered && !Appearance.lok // lok: no glyph, its space goes to the content; scrolling still works
             icon: "light_mode"
             tooltipText: Translation.tr("Scroll to change brightness")
             side: "left"
             z: 10 // above the sidebar buttons (their hover fill is opaque in lok)
             anchors.left: parent.left
-            anchors.leftMargin: Appearance.lok ? 4 : 0 // lok: off the screen edge
             anchors.verticalCenter: parent.verticalCenter
         }
 
@@ -98,7 +97,7 @@ Item { // Bar content region
             LeftSidebarButton { // Left sidebar button
                 id: leftSidebarButton
                 Layout.alignment: Qt.AlignVCenter
-                Layout.leftMargin: Appearance.lok ? 20 : Appearance.roundingSpace.screenRounding
+                Layout.leftMargin: Appearance.lok ? 4 : Appearance.roundingSpace.screenRounding
                 colBackground: (barLeftSideMouseArea.hovered && !Appearance.lok) ? Appearance.colors.colLayer1Hover : ColorUtils.transparentize(Appearance.colors.colLayer1Hover, 1)
             }
 
@@ -106,7 +105,7 @@ Item { // Bar content region
                 active: root.centerClock
                 visible: active
                 Layout.alignment: Qt.AlignVCenter
-                Layout.leftMargin: leftSidebarButton.visible ? 8 : (Appearance.lok ? 20 : Appearance.roundingSpace.screenRounding)
+                Layout.leftMargin: leftSidebarButton.visible ? 8 : (Appearance.lok ? 4 : Appearance.roundingSpace.screenRounding)
                 sourceComponent: BarGroup {
                     Workspaces {
                         id: leftWorkspaces
@@ -275,13 +274,12 @@ Item { // Bar content region
 
         // Visual content
         ScrollHint {
-            reveal: barRightSideMouseArea.hovered
+            reveal: barRightSideMouseArea.hovered && !Appearance.lok
             icon: "volume_up"
             tooltipText: Translation.tr("Scroll to change volume")
             side: "right"
             z: 10 // above the sidebar buttons (their hover fill is opaque in lok)
             anchors.right: parent.right
-            anchors.rightMargin: Appearance.lok ? 4 : 0 // lok: off the screen edge
             anchors.verticalCenter: parent.verticalCenter
         }
 
@@ -295,7 +293,7 @@ Item { // Bar content region
                 id: rightSidebarButton
 
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                Layout.rightMargin: Appearance.lok ? 20 : Appearance.roundingSpace.screenRounding
+                Layout.rightMargin: Appearance.lok ? 0 : Appearance.roundingSpace.screenRounding // lok: the button's own padding is the gap
                 // lok: only trim 2 px for the even gap; the button's 10 px padding is what keeps
                 // the tray icons outside its open-state fill
                 Layout.leftMargin: Appearance.lok ? -2 : 0
