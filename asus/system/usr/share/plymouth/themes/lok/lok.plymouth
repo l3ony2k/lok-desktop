@@ -6,3 +6,4 @@ ModuleName=script
 [script]
 ImageDir=/usr/share/plymouth/themes/lok
 ScriptFile=/usr/share/plymouth/themes/lok/lok.script
+MonospaceFont=Lok Console Mono 32px
