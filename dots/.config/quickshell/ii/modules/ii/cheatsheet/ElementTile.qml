@@ -1,3 +1,4 @@
+import "periodic_table.js" as PTable
 import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
@@ -62,6 +63,18 @@ RippleButton {
         color: Appearance.colors.colSecondary
         font.pixelSize: Appearance.font.pixelSize.huge
         text: root.element.symbol
+    }
+
+    StyledText { // Chinese name
+        anchors {
+            left: elementSymbol.right
+            leftMargin: 3
+            baseline: elementSymbol.baseline
+        }
+        font.family: "IBM Plex Sans SC"
+        font.pixelSize: Appearance.font.pixelSize.smaller
+        color: Appearance.colors.colSubtext
+        text: PTable.chineseName(root.element.number)
     }
 
     StyledText {

@@ -13,6 +13,9 @@ import Quickshell.Hyprland
 
 Scope { // Scope
     id: root
+    // Load the keybind list at startup. Read on first use, it arrived after the window had keyboard focus,
+    // and rebuilding the sheet then blocked the shell for about 3 s.
+    readonly property int keybindCount: HyprlandKeybinds.keybinds.length
     property var tabButtonList: [
         {
             "icon": "keyboard",
@@ -46,8 +49,8 @@ Scope { // Scope
             implicitWidth: cheatsheetBackground.width + Appearance.sizes.elevationMargin * 2
             implicitHeight: cheatsheetBackground.height + Appearance.sizes.elevationMargin * 2
             WlrLayershell.namespace: "quickshell:cheatsheet"
-            // Setting this value makes it take its sweet time to open
-            // WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+            // Needed for Esc and the Ctrl+Tab keys below: without it the window gets no key presses
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
             color: "transparent"
 
             mask: Region {
@@ -86,6 +89,8 @@ Scope { // Scope
                 Keys.onPressed: event => { // Esc to close
                     if (event.key === Qt.Key_Escape) {
                         cheatsheetRoot.hide();
+                        event.accepted = true;
+                        return;
                     }
                     if (event.modifiers === Qt.ControlModifier) {
                         if (event.key === Qt.Key_PageDown) {
