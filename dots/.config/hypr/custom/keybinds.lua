@@ -108,6 +108,23 @@ hl.bind("XF86AudioRaiseVolume",
     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+ -l 0.99"),
     { locked = true, repeating = true })
 
+--##! Float/tile: a window that would cover the whole screen floats at 70 % (2026-12-28)
+-- Hyprland maps a tiled GTK3 window at the monitor's full size and keeps that as its floating
+-- size, so untiling it gave a window larger than the room under the bar. One that floats at a
+-- size of its own is left alone.
+hl.unbind("SUPER + ALT + Space")
+hl.bind("SUPER + ALT + Space", function()
+    hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+    local w = hl.get_active_window()
+    local m = w and w.monitor
+    if not (m and w.floating) then return end
+    local mw, mh = m.width / m.scale, m.height / m.scale
+    if m.transform % 2 == 1 then mw, mh = mh, mw end -- turned on its side
+    if w.size.x < mw - 1 or w.size.y < mh - 1 then return end
+    hl.dispatch(hl.dsp.window.resize({ x = math.floor(mw * 0.7), y = math.floor(mh * 0.7), exact = true }))
+    hl.dispatch(hl.dsp.window.center())
+end, { description = "Window: Float/Tile" })
+
 --##! Shell switch: ii <-> Noctalia (2026-12-06)
 -- One shell runs at a time (~/.local/bin/lok-shell). The shell keys below go to whichever
 -- is current; see custom/shell.lua for the Noctalia side of each key.
