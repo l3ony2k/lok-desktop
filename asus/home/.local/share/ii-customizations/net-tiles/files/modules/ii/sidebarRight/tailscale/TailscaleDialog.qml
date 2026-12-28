@@ -28,7 +28,7 @@ WindowDialog {
 
             MaterialSymbol {
                 iconSize: Appearance.font.pixelSize.larger
-                color: Tailscale.running ? Appearance.colors.colPrimary : Appearance.colors.colSubtext
+                color: Tailscale.running ? Appearance.colors.colAccent : Appearance.colors.colSubtext
                 text: Tailscale.icon
             }
 
@@ -41,7 +41,7 @@ WindowDialog {
             }
 
             StyledText {
-                color: Tailscale.running ? Appearance.colors.colPrimary : Appearance.colors.colSubtext
+                color: Tailscale.running ? Appearance.colors.colAccent : Appearance.colors.colSubtext
                 font.pixelSize: Appearance.font.pixelSize.smaller
                 text: Tailscale.statusText
             }
@@ -146,12 +146,14 @@ WindowDialog {
     }
 
     ListView {
+        id: peerList
+        TouchpadScrollHandler { flickable: peerList }
         Layout.fillHeight: true
         Layout.fillWidth: true
         Layout.topMargin: -15
         Layout.bottomMargin: -16
-        Layout.leftMargin: -Appearance.rounding.large
-        Layout.rightMargin: -Appearance.rounding.large
+        Layout.leftMargin: -Appearance.roundingSpace.large
+        Layout.rightMargin: -Appearance.roundingSpace.large
         clip: true
         spacing: 0
 
@@ -172,7 +174,7 @@ WindowDialog {
                     iconSize: Appearance.font.pixelSize.larger
                     color: {
                         if (modelData.isSelf)
-                            return Appearance.colors.colPrimary;
+                            return Appearance.colors.colAccent;
                         return modelData.online ? Appearance.colors.colOnSurface : Appearance.colors.colSubtext;
                     }
                     text: {

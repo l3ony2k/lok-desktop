@@ -9,7 +9,6 @@ import Quickshell
 
 WindowDialog {
     id: root
-    backgroundHeight: 520
 
     component InfoRow: RowLayout {
         required property string icon
@@ -54,7 +53,7 @@ WindowDialog {
 
         MaterialSymbol {
             iconSize: Appearance.font.pixelSize.larger
-            color: Mihomo.active ? Appearance.colors.colPrimary : Appearance.colors.colSubtext
+            color: Mihomo.active ? Appearance.colors.colAccent : Appearance.colors.colSubtext
             text: Mihomo.icon
         }
 
@@ -67,7 +66,7 @@ WindowDialog {
         }
 
         StyledText {
-            color: Mihomo.active ? Appearance.colors.colPrimary : Appearance.colors.colSubtext
+            color: Mihomo.active ? Appearance.colors.colAccent : Appearance.colors.colSubtext
             font.pixelSize: Appearance.font.pixelSize.smaller
             text: Mihomo.statusText
         }
@@ -123,6 +122,44 @@ WindowDialog {
         text: Translation.tr("The mihomo service is not running. Use the switch below to start it.")
     }
 
+    // ---- Controller secret ---------------------------------------------
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 8
+        visible: Mihomo.active && Mihomo.needsSecret
+        onVisibleChanged: secretField.clear()
+
+        StyledText {
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            font.pixelSize: Appearance.font.pixelSize.smaller
+            color: Mihomo.secretRejected ? Appearance.colors.colError : Appearance.colors.colOnSurfaceVariant
+            text: Mihomo.secretRejected
+                ? Translation.tr("mihomo did not accept this secret")
+                : Translation.tr("The mihomo controller needs its secret")
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+
+            MaterialTextField {
+                id: secretField
+                Layout.fillWidth: true
+                placeholderText: Translation.tr("Controller secret")
+                echoMode: TextInput.Password
+                inputMethodHints: Qt.ImhSensitiveData
+                onAccepted: Mihomo.submitSecret(text)
+            }
+
+            DialogButton {
+                buttonText: Translation.tr("Save")
+                enabled: secretField.text.trim().length > 0
+                onClicked: Mihomo.submitSecret(secretField.text)
+            }
+        }
+    }
+
     WindowDialogSeparator {}
 
     // ---- Quick actions -------------------------------------------------
@@ -146,17 +183,20 @@ WindowDialog {
                 DialogButton {
                     required property var modelData
                     Layout.fillWidth: true
+                    Layout.preferredWidth: 1 // equal segments
                     buttonText: modelData[1]
-                    enabled: Mihomo.active
+                    enabled: Mihomo.active && !Mihomo.needsSecret
                     colBackground: Mihomo.mode === modelData[0]
                         ? Appearance.colors.colPrimary
                         : ColorUtils.transparentize(Appearance.colors.colLayer3)
                     colBackgroundHover: Mihomo.mode === modelData[0]
                         ? Appearance.colors.colPrimaryHover
-                        : Appearance.colors.colLayer3Hover
+                        : (Appearance.lok ? Appearance.colors.colLokDialogHover : Appearance.colors.colLayer3Hover)
                     colText: Mihomo.mode === modelData[0]
                         ? Appearance.colors.colOnPrimary
-                        : Appearance.colors.colPrimary
+                        : Appearance.colors.colAccent
+                    borderColor: (Appearance.lok && Mihomo.mode === modelData[0]) ? Appearance.colors.colSelectedEdge
+                        : (enabled ? Appearance.colors.colLokFrame : Appearance.colors.colLokDivider)
                     onClicked: Mihomo.setMode(modelData[0])
                 }
             }
