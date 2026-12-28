@@ -15,5 +15,5 @@ clones of upstream; this is the only off-machine copy).
     git -C crosec-rs apply ../upstream-worktree/crosec-rs.diff
     git -C crosec-rs apply ../patches/crosec-rust-1.101-types.patch   # needed by Rust 1.101 and later
 
-Packages: ../PKGBUILD -> rust-fp-cros-local (1.0.0-6), ../fprintd-shim/pkg/PKGBUILD -> rust-fp-fprintd-local (0.1.0-3).
+Packages: ../PKGBUILD -> rust-fp-cros-local (1.0.0-6), ../fprintd-shim/pkg/PKGBUILD -> rust-fp-fprintd-local (0.1.0-4).
 The older patches/ (daemon-changes.diff etc.) are the step-by-step history; upstream-worktree/ is the current state.

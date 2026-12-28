@@ -129,6 +129,32 @@ fn mark_idle(state: &Mutex<State>, sender: &str) {
     }
 }
 
+/// True while any connected screen is lit. The lock screen only listens for a finger then: with every screen
+/// dark a touch must not unlock (nothing would show it, and hypridle would not start counting again).
+/// If the state cannot be read, answer true, so the fingerprint keeps working as before.
+fn screen_lit() -> bool {
+    let dir = std::env::var("RUST_FP_DRM_DIR").unwrap_or_else(|_| "/sys/class/drm".into());
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return true;
+    };
+    let mut known = false;
+    for entry in entries.flatten() {
+        let read = |f: &str| std::fs::read_to_string(entry.path().join(f)).unwrap_or_default();
+        if read("status").trim() != "connected" {
+            continue;
+        }
+        match read("dpms").trim() {
+            "On" => return true,
+            "" => {}
+            _ => known = true,
+        }
+    }
+    !known
+}
+
+/// How often to look whether the screens are back on.
+const DARK_POLL: Duration = Duration::from_millis(150);
+
 struct Verify {
     cancel: Arc<AtomicBool>,
     handle: JoinHandle<()>,
@@ -229,6 +255,7 @@ async fn verify_loop(
     };
 
     let mut errors = 0u32;
+    let mut dark = false;
     let decided = loop {
         if cancel.load(Ordering::SeqCst) {
             break false;
@@ -241,7 +268,31 @@ async fn verify_loop(
             }
             break false;
         }
-        match proxy.match_templates(blobs.clone()).await {
+        if !screen_lit() {
+            if !dark {
+                dark = true;
+                info!("screens dark: not listening");
+                // Disarm the sensor, so a touch in the dark is not kept for later.
+                if let Err(e) = proxy.cancel_match().await {
+                    warn!("CancelMatch: {e}");
+                }
+            }
+            task::sleep(DARK_POLL).await;
+            continue;
+        }
+        if dark {
+            dark = false;
+            info!("screens on: listening");
+            // Whatever the sensor may have kept from the dark must not unlock now.
+            if let Err(e) = proxy.cancel_match().await {
+                warn!("CancelMatch: {e}");
+            }
+        }
+        let result = proxy.match_templates(blobs.clone()).await;
+        if result.is_ok() && !screen_lit() {
+            continue; // the screens went dark during this step: drop its result
+        }
+        match result {
             Err(e) => {
                 // e.g. an enrolment holds the sensor: back off and retry.
                 errors += 1;
