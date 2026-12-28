@@ -13,6 +13,7 @@ clones of upstream; this is the only off-machine copy).
     cp -r ../pam-safe ../fprintd-shim src/
     git clone https://github.com/ChocolateLoverRaj/crosec-rs && git -C crosec-rs checkout b67daa7fd2ed
     git -C crosec-rs apply ../upstream-worktree/crosec-rs.diff
+    git -C crosec-rs apply ../patches/crosec-rust-1.101-types.patch   # needed by Rust 1.101 and later
 
-Packages: ../PKGBUILD -> rust-fp-cros-local (1.0.0-6), ../fprintd-shim/pkg/PKGBUILD -> rust-fp-fprintd-local (0.1.0-1).
+Packages: ../PKGBUILD -> rust-fp-cros-local (1.0.0-6), ../fprintd-shim/pkg/PKGBUILD -> rust-fp-fprintd-local (0.1.0-3).
 The older patches/ (daemon-changes.diff etc.) are the step-by-step history; upstream-worktree/ is the current state.
