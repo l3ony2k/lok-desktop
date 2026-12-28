@@ -13,6 +13,9 @@ CRASH=${XDG_CACHE_HOME:-$HOME/.cache}/hyprland
 mkdir -p "$LIB" "$STATE"
 say() { echo "$2"; [ -t 1 ] || setsid -f notify-send -a "Scroll momentum" -u "$1" "Scroll momentum" "$2" >/dev/null 2>&1; }
 loaded() { hyprctl plugin list 2>/dev/null | grep -q hypr-kinetic-scroll; }
+# A crash since the plugin was last loaded, with a plugin in Hyprland (its report says so). Others do not
+# count: a start before the GPU is ready also leaves a report.
+crashed() { [ -e "$STATE/session" ] && find "$CRASH" -name 'hyprlandCrashReport*' -newer "$STATE/session" -exec grep -lq 'running with plugins' {} \; -print 2>/dev/null | grep -q .; }
 hash=$(hyprctl version -j | jq -r .commit) || exit 1
 [ -n "$hash" ] && [ "$hash" != null ] || { echo "Hyprland is not reachable"; exit 1; }
 # a new build for new sources too
@@ -26,7 +29,7 @@ load)
   loaded && { echo "already loaded"; exit 0; }
   if [ "${2:-}" != --force ]; then
     # A Hyprland crash in a session that had the plugin, or a freeze while loading it: stay off.
-    if [ -e "$STATE/loading" ] || { [ -e "$STATE/session" ] && [ -n "$(find "$CRASH" -name 'hyprlandCrashReport*' -newer "$STATE/session" 2>/dev/null)" ]; }; then
+    if [ -e "$STATE/loading" ] || crashed; then
       say critical "Off, because Hyprland crashed or froze last time it was on. To try again: kinetic-scroll load --force"
       exit 1
     fi

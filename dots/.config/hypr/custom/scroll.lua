@@ -31,6 +31,7 @@ M.class = {
     ["telegram"] = 2.5, -- its own factor on Wayland (from its source, not measured)
     ["1password"] = 12, -- Electron, but the process may hide its memory map
     ["onepassword"] = 12,
+    ["twinnel"] = 5, -- MyGo: a GTK3 window with its own scrolling, 50 px per GDK step of 10
     ["dolphin"] = 10, -- its own icon view, faster than other Qt lists
 }
 
