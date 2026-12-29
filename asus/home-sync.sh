@@ -36,7 +36,7 @@ MANIFEST=(
   .local/share/applications/workflowy.desktop .local/share/workflowy-nomenu/launch.sh
   # Herdr interface customisation moved to its own repo: l3ony2k/herdr-lok
   # (its install.sh apply/pull syncs settings, keys, layouts, mods, themes, units)
-  .config/systemd/user/sleep-lock-delay.service .config/systemd/user/awake.service .config/systemd/user/vibe-usage.service .config/systemd/user/win11-tray.service .config/systemd/user/wayvnc.service
+  .config/systemd/user/sleep-lock-delay.service .config/systemd/user/awake.service .config/systemd/user/vibe-usage.service .config/systemd/user/win11-tray.service
   # fonts not shipped by a package (Ioskeley Mono is downloaded by asus/install.sh instead: 90 MB)
   .local/share/fonts/lok-icons
 )

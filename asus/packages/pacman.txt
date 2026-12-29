@@ -118,7 +118,6 @@ virt-manager
 virt-viewer
 vpl-gpu-rt
 vulkan-intel
-wayvnc
 webkit2gtk-4.1
 wimlib
 wireless-regdb
