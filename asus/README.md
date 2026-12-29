@@ -68,7 +68,7 @@ Some entries stay in `~` on purpose: `.ssh`, `.var` (Flatpak), bash's own rc fil
 - `RESTORE.md`: rebuild this setup on a fresh Arch install.
 - `RUNBOOK-updates.md`: update the system and merge upstream end-4.
 - `lok/README.md`: the lok theme and the screenshot gallery.
-- Change history: `~/.local/share/claude/asus-arch-ops/` on the machine (`INDEX.md` and `entries/`).
+- Change history: `~/.local/share/asus-arch-ops/` on the machine (`INDEX.md` and `entries/`).
 
 ## end-4's installer and the symlinks
 

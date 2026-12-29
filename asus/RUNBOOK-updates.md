@@ -101,7 +101,7 @@ merge recognises it). Conflicts: keep upstream's new logic, re-apply the lok sty
 - Symlinked file (anything `asus/links.sh status` lists): just edit it, then `git commit` in ~/.dotfiles.
 - Program-written file (`asus/home-sync.sh` MANIFEST): `asus/home-sync.sh pull`, review, commit.
 - System file: copy into `asus/system/` (`asus/system-diff.sh pull` refreshes tracked ones), commit.
-- Always also write an ops-log entry (`~/.local/share/claude/asus-arch-ops/`).
+- Always also write an ops-log entry (`~/.local/share/asus-arch-ops/`).
 
 ### Upstream changes that touch our custom behaviour (watch when merging)
 - Overview.qml: F4 (XF86LaunchA) = full overview; search = Super+Space (2026-11-20).

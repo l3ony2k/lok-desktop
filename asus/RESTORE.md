@@ -110,7 +110,7 @@ DIFFERS / missing. Nothing is written; copy by hand with `sudo install -m644 asu
   stack from step 8 works; a broken PAM line locks you out of sudo. Keep a root shell open.
 
 ## 8. Local builds (this laptop's hardware)
-Sources in `asus/src/`, history in the ops log (`~/.local/share/claude/asus-arch-ops/`):
+Sources in `asus/src/`, history in the ops log (`~/.local/share/asus-arch-ops/`):
 - `e820-hibfix-1.2/` — DKMS module that makes hibernate resume work on this board
   (`sudo cp -r asus/src/e820-hibfix-1.2 /usr/src/ && sudo dkms install e820-hibfix/1.2`),
   plus the cmdline/mkinitcpio parts of step 7.

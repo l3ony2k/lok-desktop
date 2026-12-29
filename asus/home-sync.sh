@@ -16,7 +16,6 @@ MANIFEST=(
   .config/illogical-impulse/config.json .config/system-fonts/config.json
   # touchpad curves and presets tuned in Settings > Touchpad
   .config/illogical-impulse/touchpad.lua
-  .local/share/claude/hibernate-fix/apply.sh .local/share/claude/hibernate-fix/verify.sh
   # KDE Plasma session: KWin, shortcuts, input, power, lock, wallet -> Secret Service, panel layout
   .config/kwinrc .config/kglobalshortcutsrc .config/kcminputrc .config/kscreenlockerrc .config/plasmarc
   .config/powerdevilrc .config/kwalletrc .config/kwinoutputconfig.json .config/plasma-org.kde.plasma.desktop-appletsrc
