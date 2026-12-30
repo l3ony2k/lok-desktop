@@ -81,7 +81,7 @@ new profile name: edit the two LibreWolf lines in `links.sh` (or rename the prof
 | What | Where it goes |
 |---|---|
 | SSH keys | `~/.ssh/` (copy from a backup; `chmod 600`) |
-| Mihomo subscription URL | `~/.config/mihomo/sub-url` (`chmod 600`), then `mihomo-update-sub` writes `/etc/mihomo/config.yaml` |
+| Mihomo subscription URL | `~/.config/mihomo/sub-url` (`chmod 600`). Install Twinnel, then `twinnel sub put main --url - --interval 1440 < ~/.config/mihomo/sub-url`, `twinnel sub refresh main`, `twinnel layer put local-rules asus/twinnel-local-rules.yaml`, `twinnel sub activate main`, `twinnel compose --apply` |
 | TypeSafe key | `~/.config/typesafe.env` |
 | Tailscale | `sudo tailscale up` |
 | GitHub CLI | `gh auth login` (git uses it as credential helper, see `.gitconfig`) |

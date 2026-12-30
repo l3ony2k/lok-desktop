@@ -59,7 +59,7 @@ Some entries stay in `~` on purpose: `.ssh`, `.var` (Flatpak), bash's own rc fil
 
 ## Secrets (never in this repo)
 
-`~/.ssh`, `~/.config/mihomo/sub-url` (the Mihomo subscription URL, read by `mihomo-update-sub`),
+`~/.ssh`, `~/.config/mihomo/sub-url` (a copy of the Mihomo subscription URL; Twinnel keeps its own),
 `/etc/mihomo/config.yaml`, `~/.config/typesafe.env`, the Tailscale and gh logins, fingerprint templates.
 `RESTORE.md` says where each one comes from on a new machine.
 

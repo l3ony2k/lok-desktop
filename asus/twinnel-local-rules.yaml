@@ -1,0 +1,5 @@
+# Local rules that used to be added by ~/.local/bin/mihomo-update-sub
++rules:
+  - DOMAIN-SUFFIX,cdnyou.com,DIRECT
+  - DOMAIN-SUFFIX,vxtrans.com,DIRECT
+  - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
