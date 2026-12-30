@@ -3,11 +3,9 @@
 -- custom/general.lua calls it again on every config reload (the plugin forgets its buttons then).
 local M = {}
 
--- These draw their own top bar, which can already be dragged.
-local own_bar = {
-    "brave-.*", "librewolf", "steam", "spotify", "org.quickshell", "dev.noctalia.*",
-    "org.gnome.*", "xdg-desktop-portal-gtk",
-}
+-- Programs that say they draw their own title bar (Winc, Brave, GTK) are skipped by the plugin itself, a local
+-- change in asus/src/hyprbars. These draw one without saying so:
+local own_bar = { "org.quickshell", "dev.noctalia.Noctalia", "steam" }
 
 local function colors()
     local c = { surface_container = "#262626", on_surface = "#ededed", on_surface_variant = "#b4b4b4" }
@@ -24,6 +22,9 @@ end
 
 function M.setup()
     if not (hl.plugin and hl.plugin.hyprbars) then return end -- the options do not exist yet
+    -- Once per config load: loading the plugin reloads the config, and a second call would add every button twice.
+    if M.done then return end
+    M.done = true
     local c = colors()
     hl.config({ plugin = { hyprbars = {
         enabled = true,
@@ -46,8 +47,8 @@ function M.setup()
         })
     end
     hl.window_rule({ name = "bars-not-tiled", match = { float = false }, ["hyprbars:no_bar"] = true })
-    hl.window_rule({ name = "bars-own", match = { class = "^(" .. table.concat(own_bar, "|") .. ")$" }, ["hyprbars:no_bar"] = true })
-    hl.window_rule({ name = "bars-pip", match = { title = "^([Pp]icture.in.[Pp]icture)$" }, ["hyprbars:no_bar"] = true })
+    hl.window_rule({ name = "bars-own", match = { float = true, class = "^(" .. table.concat(own_bar, "|") .. ")$" }, ["hyprbars:no_bar"] = true })
+    hl.window_rule({ name = "bars-pip", match = { float = true, title = "^([Pp]icture.in.[Pp]icture)$" }, ["hyprbars:no_bar"] = true })
 end
 
 return M

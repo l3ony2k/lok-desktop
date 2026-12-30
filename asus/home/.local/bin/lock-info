@@ -12,7 +12,8 @@ hint) # $2 = hyprlock's fingerprint message
         *) t=$2 ;;
     esac
     pad '%-32.32s' "$t" ;;
-battery)
+battery) # $2 = false: hidden in Settings
+    [ "$2" = false ] && { pad '%16s' ""; exit; }
     for b in /sys/class/power_supply/BAT*; do [ -r "$b/capacity" ] && break; done
     c=$(cat "$b/capacity" 2>/dev/null) || exit 0
     ac=0; for a in /sys/class/power_supply/AC*/online; do [ "$(cat "$a" 2>/dev/null)" = 1 ] && ac=1; done
@@ -30,5 +31,5 @@ okbar|oktext) # shown over the password box on a fingerprint match: rust-fp-fpri
     # 32 no-break spaces, spaced out to the field's exact 716 px
     if [ "$1" = okbar ]; then echo "<span background='#ededed' letter_spacing='384'>$(pad '%32s' '')</span>"; else pad '%s' "fingerprint ok"; fi ;;
 note) # contact line, kept on this machine only (shared with the disk password screen)
-    cat /etc/plymouth/lok-note 2>/dev/null ;;
+    [ "$2" = false ] || cat /etc/plymouth/lok-note 2>/dev/null ;;
 esac

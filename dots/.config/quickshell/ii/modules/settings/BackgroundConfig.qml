@@ -58,10 +58,7 @@ ContentPage {
         title: Translation.tr("Widget: Clock")
 
         function stylePresent(styleName) {
-            if (!Config.options.background.widgets.clock.showOnlyWhenLocked && Config.options.background.widgets.clock.style === styleName) {
-                return true;
-            }
-            if (Config.options.background.widgets.clock.styleLocked === styleName) {
+            if (Config.options.background.widgets.clock.style === styleName) {
                 return true;
             }
             return false;
@@ -111,49 +108,15 @@ ContentPage {
             }
         }
 
-        ConfigSwitch {
-            visible: !Appearance.lok || !Config.options.lock.useHyprlock // hyprlock draws its own clock
-            buttonIcon: "lock_clock"
-            text: Translation.tr("Show only when locked")
-            checked: Config.options.background.widgets.clock.showOnlyWhenLocked
-            onCheckedChanged: {
-                Config.options.background.widgets.clock.showOnlyWhenLocked = checked;
-            }
-        }
-
         ConfigRow {
             visible: !Appearance.lok // lok: always the digital clock (ClockWidget.qml)
             ContentSubsection {
-                visible: !Config.options.background.widgets.clock.showOnlyWhenLocked
                 title: Translation.tr("Clock style")
                 Layout.fillWidth: true
                 ConfigSelectionArray {
                     currentValue: Config.options.background.widgets.clock.style
                     onSelected: newValue => {
                         Config.options.background.widgets.clock.style = newValue;
-                    }
-                    options: [
-                        {
-                            displayName: Translation.tr("Digital"),
-                            icon: "timer_10",
-                            value: "digital"
-                        },
-                        {
-                            displayName: Translation.tr("Cookie"),
-                            icon: "cookie",
-                            value: "cookie"
-                        }
-                    ]
-                }
-            }
-
-            ContentSubsection {
-                title: Translation.tr("Clock style (locked)")
-                Layout.fillWidth: false
-                ConfigSelectionArray {
-                    currentValue: Config.options.background.widgets.clock.styleLocked
-                    onSelected: newValue => {
-                        Config.options.background.widgets.clock.styleLocked = newValue;
                     }
                     options: [
                         {

@@ -33,7 +33,7 @@ Scope { // Scope
         
         sourceComponent: PanelWindow { // Window
             id: oskRoot
-            visible: oskLoader.active && !GlobalStates.screenLocked
+            visible: oskLoader.active
 
             anchors {
                 bottom: true

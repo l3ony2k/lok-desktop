@@ -106,7 +106,8 @@ merge recognises it). Conflicts: keep upstream's new logic, re-apply the lok sty
 ### Upstream changes that touch our custom behaviour (watch when merging)
 - Overview.qml: F4 (XF86LaunchA) = full overview; search = Super+Space (2026-11-20).
 - hyprland/general.lua: local `scale = 1.25` (custom/general.lua overrides the monitor anyway).
-- lock/pam/fprintd.conf: rust-fp PAM line (see fingerprint entry).
+- ii's own lock screen is deleted (2026-12-30): on a merge keep modules/ii/lock, modules/common/panels/lock and
+  scripts/keyring/unlock.sh deleted, and drop new `GlobalStates.screenLocked` uses. hyprlock is the lock screen.
 - sdata/dist-arch/illogical-impulse-fonts-themes/PKGBUILD: `fish` removed from depends (pkgrel bumped).
   If upstream bumps it, keep fish out, rebuild with makepkg and `pacman -U`. fish is not installed;
   ii's update/change-password commands (config.json) and custom/variables.lua fallbacks use zsh.

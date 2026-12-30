@@ -56,7 +56,6 @@ StyledPopup {
         function onSidebarRightOpenChanged() { if (GlobalStates.sidebarRightOpen) root.dismissRequested(); }
         function onSidebarLeftOpenChanged() { if (GlobalStates.sidebarLeftOpen) root.dismissRequested(); }
         function onSessionOpenChanged() { if (GlobalStates.sessionOpen) root.dismissRequested(); }
-        function onScreenLockedChanged() { if (GlobalStates.screenLocked) root.dismissRequested(); }
     }
 
     // Pinned: a full-screen layer under the popup (which is on Overlay) and over the bar closes it on any outside click.

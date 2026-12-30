@@ -2,7 +2,7 @@
 # Title bars on floating windows (Hyprland plugin hyprbars), and what their buttons do.
 #   title-bars load [--force] | unload | status
 #   title-bars close | maximize | minimize   the active window
-#   title-bars restore                       bring the last minimized window back, here
+#   title-bars restore [address]             bring that or the last minimized window back, here (ii's dock too)
 #   title-bars update                        fetch the hyprbars version made for the running Hyprland
 # Look and exceptions: hypr/custom/bars.lua. Source: ~/.dotfiles/asus/src/hyprbars (BSD).
 # Like kinetic-scroll, it is rebuilt here when Hyprland changed and stays off after a crash.
@@ -29,7 +29,11 @@ restore)
   here=$(hyprctl activeworkspace -j | jq -r .id)
   hidden=$(hyprctl clients -j | jq -r --arg w "$MIN" '.[]|select(.workspace.name==$w)|.address')
   [ -n "$hidden" ] || exit 0
-  a=$(tac "$STACK" 2>/dev/null | grep -m1 -xF "$hidden") || a=${hidden%%$'\n'*}
+  if [ -n "${2:-}" ]; then
+    a=$2; grep -qxF "$a" <<< "$hidden" || exit 1
+  else
+    a=$(tac "$STACK" 2>/dev/null | grep -m1 -xF "$hidden") || a=${hidden%%$'\n'*}
+  fi
   [ -e "$STACK" ] && { grep -vxF "$a" "$STACK" > "$STACK.new"; mv "$STACK.new" "$STACK"; }
   do_ "hl.dsp.window.move({ workspace = \"$here\", follow = false, window = \"address:$a\" })"
   do_ "hl.dsp.focus({ window = \"address:$a\" })" ;;
@@ -42,7 +46,9 @@ update)
   [ -n "$pin" ] || { echo "No hyprbars version for this Hyprland yet ($commit)"; exit 1; }
   git -C "$tmp/p" checkout -q "$pin" || exit 1
   rm -f "$SRC"/*.cpp "$SRC"/*.hpp; cp "$tmp/p/hyprbars/"{*.cpp,*.hpp,Makefile,README.md} "$SRC/"
-  echo "$pin for Hyprland $commit, unmodified" > "$SRC/UPSTREAM"
+  if ! (cd "$SRC" && patch -s -p1 < own-title-bars.patch); then echo "own-title-bars.patch no longer applies: programs with their own title bar get a second one"; fi
+  rm -f "$SRC"/*.orig "$SRC"/*.rej
+  echo "$pin for Hyprland $commit, plus own-title-bars.patch" > "$SRC/UPSTREAM"
   echo "Updated to $pin. Review with git diff, then: title-bars load" ;;
 load)
   loaded && { echo "already loaded"; exit 0; }

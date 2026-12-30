@@ -25,7 +25,7 @@ Scope {
     id: root
     readonly property int grab: 6     // logical px: 3 on each side of a line
     readonly property int corner: 12  // logical px square on a junction
-    readonly property bool enabled: WindowGaps.flush && !GlobalStates.screenLocked
+    readonly property bool enabled: WindowGaps.flush
         && !GlobalStates.sidebarLeftOpen && !GlobalStates.sidebarRightOpen && !GlobalStates.overviewOpen
         && !GlobalStates.searchOpen && !GlobalStates.sessionOpen && !GlobalStates.regionSelectorOpen
         && !GlobalStates.wallpaperSelectorOpen && !GlobalStates.overlayOpen

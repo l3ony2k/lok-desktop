@@ -31,6 +31,8 @@ ShellRoot {
         Cliphist.refresh()
         Wallpapers.load()
         Updates.load()
+        Hyprlock.load()
+        KeyringStorage.fetchKeyringData()
     }
 
 

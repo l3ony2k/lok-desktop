@@ -27,11 +27,13 @@ Singleton {
 
     readonly property string mode: !inhibit ? "auto" : keepScreen ? "screen" : "awake"
     readonly property bool plugged: !UPower.onBattery
-    // What happens when the user walks away. The minutes are the listeners in ~/.config/hypr/hypridle.conf.
+    // What happens when the user walks away. The minutes are the listeners in ~/.config/hypr/hypridle.conf (lock: Settings > Interface > Lock screen).
+    readonly property int lockMinutes: Config.options.lock.lockAfter
+    readonly property int darkMinutes: lockMinutes + Math.ceil(Math.max(60, Config.options.lock.darkAfter) / 60)
     readonly property string effectText: mode === "screen" ? Translation.tr("Never sleeps, and the screen stays on and unlocked.")
-        : mode === "awake" ? Translation.tr("Never sleeps, even on battery. Locks after 5 min, screen off after 10 min.")
-        : plugged ? Translation.tr("Plugged in: does not sleep. Locks after 5 min, screen off after 10 min.")
-        : Translation.tr("On battery: locks after 5 min, screen off after 10 min, sleeps after 15 min.")
+        : mode === "awake" ? Translation.tr("Never sleeps, even on battery. Locks after %1 min, screen off after %2 min.").arg(lockMinutes).arg(darkMinutes)
+        : plugged ? Translation.tr("Plugged in: does not sleep. Locks after %1 min, screen off after %2 min.").arg(lockMinutes).arg(darkMinutes)
+        : Translation.tr("On battery: locks after %1 min, screen off after %2 min, sleeps after 15 min.").arg(lockMinutes).arg(darkMinutes)
     readonly property string lidText: mode === "auto" && !plugged ? Translation.tr("Lid closed: sleeps.")
         : Translation.tr("Lid closed: locks, keeps running.")
 

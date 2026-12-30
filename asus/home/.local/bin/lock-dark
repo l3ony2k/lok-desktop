@@ -13,7 +13,8 @@ run="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 export XDG_RUNTIME_DIR="$run"
 export HYPRLAND_INSTANCE_SIGNATURE=${HYPRLAND_INSTANCE_SIGNATURE:-$(ls -t "$run/hypr" 2>/dev/null | head -1)}
 idle="$run/lock-dark.idle" off="$run/lock-dark.off"
-delay=${LOCK_DARK_DELAY:-30}
+delay=${LOCK_DARK_DELAY:-$(sed -n 's/^$dark_after = //p' ~/.config/hypr/custom/hypridle-settings.conf 2>/dev/null)}
+delay=${delay:-30}
 
 locked() { # the hyprlock wrapper holds this guard while the session is locked
     [ -e "$run/hyprlock-guard.lock" ] || return 1

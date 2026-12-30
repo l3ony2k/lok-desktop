@@ -67,7 +67,7 @@ DockButton {
             return;
         }
         lastFocused = (lastFocused + 1) % appToplevel.toplevels.length
-        appToplevel.toplevels[lastFocused].activate()
+        TaskbarApps.activate(appToplevel.toplevels[lastFocused])
     }
 
     middleClickAction: () => {
@@ -127,6 +127,7 @@ DockButton {
                     model: Math.min(appToplevel.toplevels.length, 3)
                     delegate: Rectangle {
                         required property int index
+                        opacity: TaskbarApps.isMinimized(appToplevel.toplevels[index]) ? 0.4 : 1
                         radius: Appearance.rounding.full
                         implicitWidth: (appToplevel.toplevels.length <= 3) ? 
                             root.countDotWidth : root.countDotHeight // Circles when too many

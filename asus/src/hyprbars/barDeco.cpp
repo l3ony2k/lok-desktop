@@ -24,6 +24,12 @@
 #include <hyprland/src/event/EventBus.hpp>
 #include <hyprland/src/layout/LayoutManager.hpp>
 #include <hyprland/src/render/OpenGL.hpp>
+// local change (2026-12-30): read what a window asked for, see drawsOwnBar
+#define private public
+#include <hyprland/src/protocols/XDGDecoration.hpp>
+#include <hyprland/src/protocols/ServerDecorationKDE.hpp>
+#undef private
+#include <hyprland/src/protocols/XDGShell.hpp>
 #include <hyprland/src/state/MonitorState.hpp>
 
 #include "globals.hpp"
@@ -725,6 +731,24 @@ void CHyprBar::setTitle(std::optional<std::string> title) {
     damageEntire();
 }
 
+// local change (2026-12-30): Hyprland tells every program that it draws no title bar, but some draw their
+// own anyway. Those asked for client-side decorations, or never asked at all (GTK). No second bar for them.
+static bool drawsOwnBar(PHLWINDOW window) {
+    if (!window || window->backend().type() != Desktop::View::eBackendType::WINDOW_BACKEND_WAYLAND)
+        return false;
+    if (PROTO::xdgDecoration)
+        for (const auto& [res, deco] : PROTO::xdgDecoration->m_decorations) {
+            const auto TOP = CXDGToplevelResource::fromResource(res);
+            if (deco && TOP && TOP->m_window == window)
+                return deco->mostRecentlyRequested == ZXDG_TOPLEVEL_DECORATION_V1_MODE_CLIENT_SIDE;
+        }
+    if (PROTO::serverDecorationKDE)
+        for (const auto& deco : PROTO::serverDecorationKDE->m_decos)
+            if (deco && deco->m_surf && deco->m_surf == window->backend().surface())
+                return deco->m_mostRecentlyRequested != ORG_KDE_KWIN_SERVER_DECORATION_MODE_SERVER;
+    return true;
+}
+
 void CHyprBar::updateRules() {
     const auto PWINDOW              = m_pWindow.lock();
     auto       prevHidden           = m_hidden;
@@ -732,7 +756,7 @@ void CHyprBar::updateRules() {
 
     m_bForcedBarColor   = std::nullopt;
     m_bForcedTitleColor = std::nullopt;
-    m_hidden            = false;
+    m_hidden            = drawsOwnBar(PWINDOW);
 
     if (PWINDOW->m_ruleApplicator->m_otherProps.props.contains(g_pGlobalState->nobarRuleIdx))
         m_hidden = truthy(PWINDOW->m_ruleApplicator->m_otherProps.props.at(g_pGlobalState->nobarRuleIdx)->effect);

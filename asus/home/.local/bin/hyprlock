@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Single entry point for every lock path (Quickshell LockScreen.qml, hypridle
+# Single entry point for every lock path (Super+L, ii, hypridle
 # lock_cmd, lid, keybinds): they all run `hyprlock` from PATH, which is this.
 # Uses the machine config in ~/.config/hypr/custom/ (kept across dots updates);
 # fingerprint goes through the rust-fp-fprintd shim. (asus-arch-ops 2026-11-12)

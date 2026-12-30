@@ -169,12 +169,10 @@ Singleton {
                 property JsonObject widgets: JsonObject {
                     property JsonObject clock: JsonObject {
                         property bool enable: true
-                        property bool showOnlyWhenLocked: false
                         property string placementStrategy: "leastBusy" // "free", "leastBusy", "mostBusy"
                         property real x: 100
                         property real y: 100
                         property string style: "cookie"        // Options: "cookie", "digital"
-                        property string styleLocked: "cookie"  // Options: "cookie", "digital"
                         property JsonObject cookie: JsonObject {
                             property bool aiStyling: false
                             property int sides: 14
@@ -391,24 +389,13 @@ Singleton {
                 property int large: 36
             }
 
-            property JsonObject lock: JsonObject {
-                property bool useHyprlock: false
-                // Park monitors on temp workspaces while locked (slide-away animation).
-                // ii-customizations/lock-workspace; toggle with `ii-lock-park on|off`.
-                property bool parkWorkspaces: true
+            property JsonObject lock: JsonObject { // hyprlock and hypridle, see services/Hyprlock.qml
+                property bool fingerprint: true
+                property bool showBattery: true
+                property bool showNote: true
+                property int lockAfter: 5 // minutes without input
+                property int darkAfter: 30 // seconds without input while locked
                 property bool launchOnStartup: false
-                property JsonObject blur: JsonObject {
-                    property bool enable: true
-                    property real radius: 100
-                    property real extraZoom: 1.1
-                }
-                property bool centerClock: true
-                property bool showLockedText: true
-                property JsonObject security: JsonObject {
-                    property bool unlockKeyring: true
-                    property bool requirePasswordToPower: false
-                }
-                property bool materialShapeChars: true
             }
 
             property JsonObject media: JsonObject {

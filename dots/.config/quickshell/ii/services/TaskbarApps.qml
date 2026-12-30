@@ -4,6 +4,7 @@ import qs.modules.common
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Hyprland
 
 Singleton {
     id: root
@@ -18,6 +19,18 @@ Singleton {
         } else {
             Config.options.dock.pinnedApps = Config.options.dock.pinnedApps.concat([appId])
         }
+    }
+
+    // Minimized = waiting on a hidden workspace, see ~/.local/bin/title-bars (Hyprland has no minimize)
+    function isMinimized(toplevel) {
+        return HyprlandData.clientForToplevel(toplevel)?.workspace?.name === "special:minimized";
+    }
+
+    function activate(toplevel) {
+        if (root.isMinimized(toplevel))
+            Quickshell.execDetached([`${Quickshell.env("HOME")}/.local/bin/title-bars`, "restore", `0x${toplevel.HyprlandToplevel.address}`]);
+        else
+            toplevel.activate();
     }
 
     property list<var> apps: {

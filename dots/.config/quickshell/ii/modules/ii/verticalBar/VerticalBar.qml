@@ -26,7 +26,7 @@ Scope {
         }
         LazyLoader {
             id: barLoader
-            active: GlobalStates.barOpen && !GlobalStates.screenLocked
+            active: GlobalStates.barOpen
             required property ShellScreen modelData
             component: PanelWindow { // Bar window
                 id: barRoot
