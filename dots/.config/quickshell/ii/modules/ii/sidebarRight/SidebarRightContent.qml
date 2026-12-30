@@ -19,6 +19,7 @@ import qs.modules.ii.sidebarRight.mihomo
 import qs.modules.ii.sidebarRight.sshLan
 import qs.modules.ii.sidebarRight.windowGaps
 import qs.modules.ii.sidebarRight.coffee
+import qs.modules.ii.sidebarRight.songRec
 import qs.modules.ii.sidebarRight.volumeMixer
 import qs.modules.ii.sidebarRight.wifiNetworks
 
@@ -37,6 +38,7 @@ Item {
     property bool showSshLanDialog: false
     property bool showWindowGapsDialog: false
     property bool showCoffeeDialog: false
+    property bool showSongRecDialog: false
     property bool editMode: false
 
     Connections {
@@ -53,6 +55,7 @@ Item {
                 root.showSshLanDialog = false;
                 root.showWindowGapsDialog = false;
                 root.showCoffeeDialog = false;
+                root.showSongRecDialog = false;
             }
         }
     }
@@ -206,6 +209,12 @@ Item {
     }
 
     ToggleDialog {
+        shownPropertyString: "showSongRecDialog"
+        dialog: SongRecDialog {}
+        onShownChanged: SongRec.panelOpen = shown
+    }
+
+    ToggleDialog {
         shownPropertyString: "showWifiDialog"
         dialog: WifiDialog {}
         onShownChanged: {
@@ -288,6 +297,9 @@ Item {
             }
             function onOpenCoffeeDialog() {
                 root.showCoffeeDialog = true;
+            }
+            function onOpenSongRecDialog() {
+                root.showSongRecDialog = true;
             }
         }
     }

@@ -33,6 +33,9 @@ matugen -c "$XDG_CONFIG_HOME/matugen/config.toml" json "$OUT/matugen.json" --mod
 cp "$OUT/material_colors.scss" "$GEN/material_colors.scss"
 "$COLORS_DIR/applycolor.sh"
 
+# Winc editor
+if command -v winc >/dev/null; then python3 "$SCRIPT_DIR/winc_themes.py"; fi
+
 # KDE / Qt apps
 mkdir -p "$HOME/.local/share/color-schemes"
 cp "$OUT/$scheme_name.colors" "$HOME/.local/share/color-schemes/"

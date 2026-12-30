@@ -70,6 +70,11 @@ Singleton {
             property JsonObject sidebar: JsonObject {
             }
 
+            property JsonObject songRec: JsonObject {
+                property bool microphone: false
+                property list<var> history: []
+            }
+
             property JsonObject booru: JsonObject {
                 property bool allowNsfw: false
                 property string provider: "yandere"

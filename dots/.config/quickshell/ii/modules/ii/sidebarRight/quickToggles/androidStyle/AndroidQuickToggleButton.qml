@@ -20,6 +20,11 @@ GroupButton {
     // Signals
     signal openMenu()
 
+    // The dialog opens under a resting pointer, which still counts as hovering: keep the tooltip off it
+    property bool menuOpened: false
+    onOpenMenu: menuOpened = true
+    onHoveredChanged: if (!hovered) menuOpened = false
+
     // Declared in specific toggles
     property QuickToggleModel toggleModel
     property string name: toggleModel?.name ?? ""
@@ -78,7 +83,7 @@ GroupButton {
     property color colIcon: splitLook || (expandedSize && !Appearance.lok) ? ((root.toggled) ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer3) : colText
 
     onClicked: {
-        if (root.expandedSize && root.altAction) root.altAction();
+        if (root.expandedSize && root.altAction && !root.toggleModel?.mainOnText) root.altAction();
         else root.mainAction();
     }
 
@@ -277,7 +282,7 @@ GroupButton {
     }
 
     StyledToolTip {
-        extraVisibleCondition: root.tooltipText !== ""
+        extraVisibleCondition: root.tooltipText !== "" && !root.menuOpened
         maximumWidth: 340 // the sidebar window clips anything wider than itself
         text: root.tooltipText
     }

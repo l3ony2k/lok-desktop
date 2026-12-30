@@ -139,6 +139,7 @@ AbstractQuickPanel {
                             onOpenSshLanDialog: root.openSshLanDialog()
                             onOpenWindowGapsDialog: root.openWindowGapsDialog()
                             onOpenCoffeeDialog: root.openCoffeeDialog()
+                            onOpenSongRecDialog: root.openSongRecDialog()
                         }
                     }
                 }

@@ -27,11 +27,11 @@ ContentPage {
 
     ContentSection {
         icon: "music_cast"
-        title: Translation.tr("Music Recognition")
+        title: Translation.tr("Find song")
 
         ConfigSpinBox {
             icon: "timer_off"
-            text: Translation.tr("Total duration timeout (s)")
+            text: Translation.tr("Give up after (s)")
             value: Config.options.musicRecognition.timeout
             from: 10
             to: 100
@@ -42,7 +42,7 @@ ContentPage {
         }
         ConfigSpinBox {
             icon: "av_timer"
-            text: Translation.tr("Polling interval (s)")
+            text: Translation.tr("Time between tries (s)")
             value: Config.options.musicRecognition.interval
             from: 2
             to: 10

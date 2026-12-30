@@ -15,6 +15,7 @@ QtObject {
     // Interactions
     required property var mainAction
     property bool hasMenu: false
+    property bool mainOnText: false // wide tile: a click on the text does the main action too, not the menu
     property var altAction: null
 
     // Allow stuff like Processes to be declared freely

@@ -9,5 +9,11 @@ import qs.services
 
 
 AndroidQuickToggleButton {
-    toggleModel: MusicRecognitionToggle {}
+    id: root
+    toggleModel: MusicRecognitionToggle {
+        mainAction: () => { // listen right away and show what happens
+            SongRec.start();
+            root.openMenu();
+        }
+    }
 }

@@ -31,6 +31,7 @@ DelegateChooser {
     signal openSshLanDialog()
     signal openWindowGapsDialog()
     signal openCoffeeDialog()
+    signal openSongRecDialog()
 
     role: "type"
 
@@ -236,6 +237,9 @@ DelegateChooser {
         baseCellHeight: root.baseCellHeight
         cellSpacing: root.spacing
         cellSize: root.sizeFor(modelData.type, modelData.size)
+        onOpenMenu: {
+            root.openSongRecDialog()
+        }
     } }
 
     DelegateChoice { roleValue: "network"; AndroidNetworkToggle {

@@ -20,4 +20,5 @@ Rectangle {
     signal openSshLanDialog()
     signal openWindowGapsDialog()
     signal openCoffeeDialog()
+    signal openSongRecDialog()
 }

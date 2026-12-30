@@ -1,6 +1,5 @@
+// Written by quickshell ii scripts/colors/lok/winc_themes.py. Edits here are lost.
 {
-  // lok dark: colours from quickshell ii scripts/colors/lok/lok_palette.py,
-  // syntax mapping from ~/.config/doom/config.el
   "name": "Lok Dark",
   "base": "winc-night",
   "dark": true,
@@ -14,12 +13,14 @@
     "textMuted": "#c2c2c2",
     "textDim": "#999999",
     "accent": "#f0f0f0",
-    // a mid grey, not the inverted accent, so button labels stay readable
     "accentFill": "#525252",
     "selection": "#444444",
     "error": "#ff7066",
     "warning": "#d7ba7d",
-    "gutter": { "normal": "#777777", "current": "#f0f0f0" },
+    "gutter": {
+      "normal": "#777777",
+      "current": "#f0f0f0"
+    },
     "git": {
       "modified": "#6aaeff",
       "added": "#7fc98a",
@@ -27,7 +28,11 @@
       "conflict": "#b49bdc",
       "untracked": "#e3c16f"
     },
-    "diff": { "modified": "#6aaeff", "added": "#7fc98a", "deleted": "#ff7066" },
+    "diff": {
+      "modified": "#6aaeff",
+      "added": "#7fc98a",
+      "deleted": "#ff7066"
+    },
     "syntax": {
       "text": "#f0f0f0",
       "keyword": "#b49bdc",
@@ -51,10 +56,22 @@
       "macro": "#6aaeff"
     },
     "ansi": {
-      "black": "#111111", "red": "#e8675e", "green": "#7fc98a", "yellow": "#e3c16f",
-      "blue": "#6aaeff", "magenta": "#b49bdc", "cyan": "#6bd2db", "white": "#e6e6e6",
-      "brightBlack": "#6b6b6b", "brightRed": "#ff8077", "brightGreen": "#9fe0a8", "brightYellow": "#f2d48c",
-      "brightBlue": "#93c4ff", "brightMagenta": "#cbb6ea", "brightCyan": "#93e3ea", "brightWhite": "#f5f5f5"
+      "black": "#111111",
+      "red": "#e8675e",
+      "green": "#7fc98a",
+      "yellow": "#e3c16f",
+      "blue": "#6aaeff",
+      "magenta": "#b49bdc",
+      "cyan": "#6bd2db",
+      "white": "#e6e6e6",
+      "brightBlack": "#6b6b6b",
+      "brightRed": "#ff8077",
+      "brightGreen": "#9fe0a8",
+      "brightYellow": "#f2d48c",
+      "brightBlue": "#93c4ff",
+      "brightMagenta": "#cbb6ea",
+      "brightCyan": "#93e3ea",
+      "brightWhite": "#f5f5f5"
     }
   }
 }

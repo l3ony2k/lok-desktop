@@ -1,5 +1,5 @@
+// Written by quickshell ii scripts/colors/lok/winc_themes.py. Edits here are lost.
 {
-  // lok light: colours from quickshell ii scripts/colors/lok/lok_palette.py
   "name": "Lok Light",
   "base": "winc-day",
   "dark": false,
@@ -17,7 +17,10 @@
     "selection": "#cccccc",
     "error": "#b91f1f",
     "warning": "#835c00",
-    "gutter": { "normal": "#8f8f8f", "current": "#333333" },
+    "gutter": {
+      "normal": "#8f8f8f",
+      "current": "#333333"
+    },
     "git": {
       "modified": "#0067b3",
       "added": "#287a35",
@@ -25,7 +28,11 @@
       "conflict": "#6846a5",
       "untracked": "#8a6100"
     },
-    "diff": { "modified": "#0067b3", "added": "#287a35", "deleted": "#b91f1f" },
+    "diff": {
+      "modified": "#0067b3",
+      "added": "#287a35",
+      "deleted": "#b91f1f"
+    },
     "syntax": {
       "text": "#333333",
       "keyword": "#6846a5",
@@ -49,10 +56,22 @@
       "macro": "#0067b3"
     },
     "ansi": {
-      "black": "#ffffff", "red": "#b42318", "green": "#287a35", "yellow": "#8a6100",
-      "blue": "#0067b3", "magenta": "#6846a5", "cyan": "#087780", "white": "#1f1f1f",
-      "brightBlack": "#8a8a8a", "brightRed": "#c9372b", "brightGreen": "#2f8f3f", "brightYellow": "#a37300",
-      "brightBlue": "#0a7ad1", "brightMagenta": "#7d58c2", "brightCyan": "#0a8f9a", "brightWhite": "#141414"
+      "black": "#ffffff",
+      "red": "#b42318",
+      "green": "#287a35",
+      "yellow": "#8a6100",
+      "blue": "#0067b3",
+      "magenta": "#6846a5",
+      "cyan": "#087780",
+      "white": "#1f1f1f",
+      "brightBlack": "#8a8a8a",
+      "brightRed": "#c9372b",
+      "brightGreen": "#2f8f3f",
+      "brightYellow": "#a37300",
+      "brightBlue": "#0a7ad1",
+      "brightMagenta": "#7d58c2",
+      "brightCyan": "#0a8f9a",
+      "brightWhite": "#141414"
     }
   }
 }
