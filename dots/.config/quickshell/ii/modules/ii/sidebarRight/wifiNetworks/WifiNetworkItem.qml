@@ -13,8 +13,10 @@ DialogListItem {
     enabled: !(Network.wifiConnectTarget === root.wifiNetwork && !wifiNetwork?.active)
 
     active: (wifiNetwork?.askingPassword || wifiNetwork?.active) ?? false
+    property bool showActions: false // the connected network: a click offers Disconnect, it does not reconnect
     onClicked: {
-        Network.connectToWifiNetwork(wifiNetwork);
+        if (wifiNetwork?.active) showActions = !showActions;
+        else Network.connectToWifiNetwork(wifiNetwork);
     }
 
     contentItem: ColumnLayout {
@@ -120,6 +122,22 @@ DialogListItem {
                     onClicked: {
                         Network.changePassword(root.wifiNetwork, passwordField.text);
                     }
+                }
+            }
+        }
+
+        RowLayout { // The connected network
+            Layout.topMargin: 8
+            visible: root.showActions && (root.wifiNetwork?.active ?? false)
+
+            Item {
+                Layout.fillWidth: true
+            }
+            DialogButton {
+                buttonText: Translation.tr("Disconnect")
+                onClicked: {
+                    root.showActions = false;
+                    Network.disconnectWifiNetwork();
                 }
             }
         }

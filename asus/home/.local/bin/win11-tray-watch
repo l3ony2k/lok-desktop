@@ -6,7 +6,7 @@ PIDFILE=/run/libvirt/qemu/$DOMAIN.pid
 tray=""
 trap '[ -n "$tray" ] && kill "$tray" 2>/dev/null; exit 0' TERM INT
 while :; do
-  pid=$(cat "$PIDFILE" 2>/dev/null)
+  pid=""; [ -r "$PIDFILE" ] && read -r pid < "$PIDFILE"
   if [ -n "$pid" ] && [ -d "/proc/$pid" ]; then
     if [ -z "$tray" ] || ! kill -0 "$tray" 2>/dev/null; then
       "$HOME/.local/bin/win11-tray" "$DOMAIN" & tray=$!

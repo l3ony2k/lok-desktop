@@ -23,6 +23,7 @@ Item {
     // Widget variables
     property bool translationFor: false // Indicates if the translation is for an autocorrected text
     property string translatedText: ""
+    property bool failed: false
     property list<string> languages: []
 
     // Options
@@ -52,10 +53,10 @@ Item {
         onTriggered: () => {
             if (root.inputField.text.trim().length > 0) {
                 // console.log("Translating with command:", translateProc.command);
-                translateProc.running = false;
-                translateProc.buffer = ""; // Clear the buffer
-                translateProc.running = true; // Restart the process
+                translateProc.start();
             } else {
+                translateProc.running = false;
+                root.failed = false;
                 root.translatedText = "";
             }
         }
@@ -63,11 +64,14 @@ Item {
 
     Process {
         id: translateProc
-        command: ["bash", "-c", `trans -brief -no-bidi`
-            + ` -source '${StringUtils.shellSingleQuoteEscape(root.sourceLanguage)}'`
-            + ` -target '${StringUtils.shellSingleQuoteEscape(root.targetLanguage)}'`
-            + ` '${StringUtils.shellSingleQuoteEscape(root.inputField.text.trim())}'`]
         property string buffer: ""
+        property string request: ""
+        function start() {
+            buffer = "";
+            request = root.inputField.text.trim();
+            // "--": a text that starts with a dash is not an option
+            exec(["timeout", "20", "trans", "-brief", "-no-bidi", "-source", root.sourceLanguage, "-target", root.targetLanguage, "--", request]);
+        }
         stdout: SplitParser {
             onRead: data => {
                 translateProc.buffer += data + "\n";
@@ -75,7 +79,9 @@ Item {
         }
         onExited: (exitCode, exitStatus) => {
             // With -brief mode, we get output with no metadata
+            if (request !== root.inputField.text.trim()) return; // replaced or cleared meanwhile
             root.translatedText = translateProc.buffer.trim();
+            root.failed = root.translatedText.length === 0;
         }
     }
 
@@ -126,7 +132,7 @@ Item {
                 TextCanvas { // Content translation
                     id: outputCanvas
                     isInput: false
-                    placeholderText: Translation.tr("Translation goes here...")
+                    placeholderText: root.failed ? Translation.tr("Could not translate, check the connection") : Translation.tr("Translation goes here...")
                     property bool hasTranslation: (root.translatedText.trim().length > 0)
                     text: hasTranslation ? root.translatedText : ""
                     GroupButton {
@@ -194,7 +200,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     iconSize: Appearance.font.pixelSize.larger
                     text: "content_paste"
-                    color: deleteButton.enabled ? Appearance.colors.colOnLayer1 : Appearance.colors.colSubtext
+                    color: Appearance.colors.colOnLayer1
                 }
                 onClicked: {
                     root.inputField.text = Quickshell.clipboardText

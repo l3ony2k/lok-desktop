@@ -72,7 +72,7 @@ WindowDialog {
         buttonIcon: "power_settings_new"
         text: Translation.tr("Allow SSH from the local network")
         enabled: !SshLan.busy && !SshLan.setupMissing
-        checked: SshLan.active
+        liveChecked: SshLan.active
         onClicked: {
             if (SshLan.active)
                 SshLan.disable();

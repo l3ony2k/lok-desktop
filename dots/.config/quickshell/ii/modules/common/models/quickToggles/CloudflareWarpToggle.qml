@@ -11,6 +11,7 @@ QuickToggleModel {
     name: Translation.tr("Cloudflare WARP")
 
     toggled: false
+    available: false // until warp-cli answers
     icon: "cloud_lock"
     
     mainAction: () => {

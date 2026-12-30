@@ -47,10 +47,8 @@ WindowDialog {
             iconSize: Appearance.font.pixelSize.larger
             buttonIcon: "check"
             text: Translation.tr("Enable now")
-            checked: Hyprsunset.temperatureActive
-            onCheckedChanged: {
-                Hyprsunset.toggleTemperature(checked)
-            }
+            liveChecked: Hyprsunset.temperatureActive
+            onClicked: Hyprsunset.toggleTemperature()
         }
 
         ConfigSwitch {
@@ -110,10 +108,10 @@ WindowDialog {
             iconSize: Appearance.font.pixelSize.larger
             buttonIcon: "filter"
             text: Translation.tr("Content adjustment")
-            checked: HyprlandAntiFlashbangShader.enabled
-            onCheckedChanged: {
-                if (checked) HyprlandAntiFlashbangShader.enable()
-                else HyprlandAntiFlashbangShader.disable()
+            liveChecked: HyprlandAntiFlashbangShader.enabled
+            onClicked: {
+                if (HyprlandAntiFlashbangShader.enabled) HyprlandAntiFlashbangShader.disable()
+                else HyprlandAntiFlashbangShader.enable()
             }
             StyledToolTip {
                 text: Translation.tr("<b>Dims screen content</b> as needed.<br><br>Pros: Immediately responsive<br>Cons: Expensive and can hurt color accuracy<br><br><i>Uses a Hyprland screen shader</i>")

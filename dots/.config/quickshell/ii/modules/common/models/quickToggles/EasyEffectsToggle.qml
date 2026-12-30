@@ -17,6 +17,12 @@ QuickToggleModel {
         EasyEffects.fetchActiveState()
     }
 
+    property Connections refresher: Connections { // it may have been closed or started from its own window
+        target: GlobalStates
+        function onSidebarRightOpenChanged() {
+            if (GlobalStates.sidebarRightOpen) EasyEffects.fetchActiveState();
+        }
+    }
     mainAction: () => {
         EasyEffects.toggle()
     }

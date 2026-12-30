@@ -95,7 +95,8 @@ Singleton {
     }
 
     function disconnectWifiNetwork(): void {
-        if (active) disconnectProc.exec(["nmcli", "connection", "down", active.ssid]);
+        // by UUID: the saved profile may have another name than the network
+        disconnectProc.exec(["sh", "-c", "u=$(nmcli -t -f UUID,TYPE c show --active | sed -n 's/:802-11-wireless$//p' | head -1); [ -n \"$u\" ] && nmcli connection down uuid \"$u\""]);
     }
 
     function openPublicWifiPortal() {

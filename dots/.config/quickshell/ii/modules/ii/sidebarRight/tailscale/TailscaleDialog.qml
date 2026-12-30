@@ -117,7 +117,7 @@ WindowDialog {
             buttonIcon: "power_settings_new"
             text: Translation.tr("tailscaled service")
             enabled: !Tailscale.busy && Tailscale.installed
-            checked: Tailscale.daemonActive
+            liveChecked: Tailscale.daemonActive
             onClicked: {
                 if (Tailscale.daemonActive)
                     Tailscale.stopDaemon();
@@ -130,7 +130,7 @@ WindowDialog {
             buttonIcon: "link"
             text: Translation.tr("Connect to tailnet")
             enabled: !Tailscale.busy && Tailscale.daemonActive && Tailscale.installed
-            checked: Tailscale.running
+            liveChecked: Tailscale.running
             onClicked: {
                 if (Tailscale.running)
                     Tailscale.disconnectNow();

@@ -206,7 +206,7 @@ WindowDialog {
             buttonIcon: "power_settings_new"
             text: Translation.tr("mihomo service")
             enabled: !Mihomo.busy && Mihomo.installed
-            checked: Mihomo.active
+            liveChecked: Mihomo.active
             onClicked: Mihomo.toggle()
         }
     }

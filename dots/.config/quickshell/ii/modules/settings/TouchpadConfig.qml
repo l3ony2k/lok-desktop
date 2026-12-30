@@ -361,11 +361,8 @@ ContentPage {
         ConfigSwitch {
             buttonIcon: "swap_vert"
             text: Translation.tr("Keep scrolling after a flick")
-            checked: page.momentum.on
-            onClicked: {
-                page.setMomentum(!page.momentum.on, page.momentum.glide);
-                checked = Qt.binding(() => page.momentum.on);
-            }
+            liveChecked: page.momentum.on
+            onClicked: page.setMomentum(!page.momentum.on, page.momentum.glide)
             StyledToolTip { text: Translation.tr("Same glide in every program. When off, some programs still use their own.") }
         }
         RowLayout {
