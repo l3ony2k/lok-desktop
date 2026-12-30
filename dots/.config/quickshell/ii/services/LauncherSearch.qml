@@ -23,17 +23,6 @@ Singleton {
         }
     }
 
-    // https://specifications.freedesktop.org/menu/latest/category-registry.html
-    property list<string> mainRegisteredCategories: ["AudioVideo", "Development", "Education", "Game", "Graphics", "Network", "Office", "Science", "Settings", "System", "Utility"]
-    property list<string> appCategories: DesktopEntries.applications.values.reduce((acc, entry) => {
-        for (const category of entry.categories) {
-            if (!acc.includes(category) && mainRegisteredCategories.includes(category)) {
-                acc.push(category);
-            }
-        }
-        return acc;
-    }, []).sort()
-
     // Load user action scripts from ~/.config/illogical-impulse/actions/
     // Uses FolderListModel to auto-reload when scripts are added/removed
     property var userActionScripts: {
@@ -208,6 +197,30 @@ Singleton {
         return result;
     }
 
+    // Same for clipboard entries and emojis: hundreds to thousands of rows, only few of them new
+    readonly property var clipboardResultCache: new Map()
+    readonly property var emojiResultCache: new Map()
+    Connections {
+        target: Cliphist
+        function onEntriesChanged() {
+            const known = new Set(Cliphist.entries);
+            for (const key of [...root.clipboardResultCache.keys()]) if (!known.has(key)) root.clipboardResultCache.delete(key);
+        }
+    }
+    function cachedResult(cache, key, make, blur = false) {
+        let result = cache.get(key);
+        if (!result) cache.set(key, result = make());
+        if (result.blurImage !== blur) result.blurImage = blur;
+        return result;
+    }
+
+    // An app or one of its actions; terminal programs get the words of their command as they are
+    function runDesktop(item, inTerminal) {
+        if (!item) return;
+        if (!inTerminal) item.execute();
+        else Quickshell.execDetached([...Config.options.apps.terminal.split(" "), "-e", ...item.command]);
+    }
+
     function appResult(entry) {
             return resultComp.createObject(null, {
                 type: Translation.tr("App"),
@@ -218,29 +231,20 @@ Singleton {
                 verb: Translation.tr("Open"),
                 execute: () => {
                     LauncherFrequency.record(entry.id);
-                    if (!entry.runInTerminal)
-                        entry.execute();
-                    else {
-                        // Probably needs more proper escaping, but this will do for now
-                        Quickshell.execDetached(["bash", '-c', `${Config.options.apps.terminal} -e '${StringUtils.shellSingleQuoteEscape(entry.command.join(' '))}'`]);
-                    }
+                    root.runDesktop(AppSearch.entryById(entry.id), entry.runInTerminal);
                 },
                 comment: entry.comment,
                 runInTerminal: entry.runInTerminal,
                 genericName: entry.genericName,
                 keywords: entry.keywords,
-                actions: entry.actions.map(action => {
+                actions: entry.actions.map((action, index) => {
                     return resultComp.createObject(null, {
                         name: action.name,
                         iconName: action.icon,
                         iconType: LauncherSearchResult.IconType.System,
                         execute: () => {
                             LauncherFrequency.record(entry.id);
-                            if (!action.runInTerminal)
-                                action.execute();
-                            else {
-                                Quickshell.execDetached(["bash", '-c', `${Config.options.apps.terminal} -e '${StringUtils.shellSingleQuoteEscape(action.command.join(' '))}'`]);
-                            }
+                            root.runDesktop(AppSearch.entryById(entry.id)?.actions[index], entry.runInTerminal);
                         }
                     });
                 })
@@ -257,18 +261,12 @@ Singleton {
         if (root.query.startsWith(Config.options.search.prefix.clipboard)) {
             // Clipboard
             const searchString = StringUtils.cleanPrefix(root.query, Config.options.search.prefix.clipboard);
-            return Cliphist.fuzzyQuery(searchString).map((entry, index, array) => {
-                const mightBlurImage = Cliphist.entryIsImage(entry) && root.clipboardWorkSafetyActive;
-                let shouldBlurImage = mightBlurImage;
-                if (mightBlurImage) {
-                    shouldBlurImage = shouldBlurImage && (root.containsUnsafeLink(array[index - 1]) || root.containsUnsafeLink(array[index + 1]));
-                }
-                const type = `#${entry.match(/^\s*(\S+)/)?.[1] || ""}`;
+            return Cliphist.fuzzyQuery(searchString).map((entry, index, array) => root.cachedResult(root.clipboardResultCache, entry, () => {
                 return resultComp.createObject(null, {
                     rawValue: entry,
                     name: StringUtils.cleanCliphistEntry(entry),
                     verb: "",
-                    type: type,
+                    type: `#${entry.match(/^\s*(\S+)/)?.[1] || ""}`,
                     execute: () => {
                         Cliphist.copy(entry);
                     },
@@ -286,14 +284,14 @@ Singleton {
                             execute: () => {
                                 Cliphist.deleteEntry(entry);
                             }
-                        })],
-                    blurImage: shouldBlurImage
+                        })]
                 });
-            }).filter(Boolean);
+            }, root.clipboardWorkSafetyActive && Cliphist.entryIsImage(entry)
+                && (root.containsUnsafeLink(array[index - 1]) || root.containsUnsafeLink(array[index + 1]))));
         } else if (root.query.startsWith(Config.options.search.prefix.emojis)) {
-            // Clipboard
+            // Emojis
             const searchString = StringUtils.cleanPrefix(root.query, Config.options.search.prefix.emojis);
-            return Emojis.fuzzyQuery(searchString).map(entry => {
+            return Emojis.fuzzyQuery(searchString).map(entry => root.cachedResult(root.emojiResultCache, entry, () => {
                 const emoji = entry.match(/^\s*(\S+)/)?.[1] || "";
                 return resultComp.createObject(null, {
                     rawValue: entry,
@@ -303,10 +301,10 @@ Singleton {
                     verb: Translation.tr("Copy"),
                     type: Translation.tr("Emoji"),
                     execute: () => {
-                        Quickshell.clipboardText = entry.match(/^\s*(\S+)/)?.[1];
+                        Quickshell.clipboardText = emoji;
                     }
                 });
-            }).filter(Boolean);
+            }));
         }
 
         ////////////////// Init ///////////////////
@@ -335,7 +333,7 @@ Singleton {
                 if (cleanedCommand.startsWith(Config.options.search.prefix.shellCommand)) {
                     cleanedCommand = cleanedCommand.slice(Config.options.search.prefix.shellCommand.length);
                 }
-                Quickshell.execDetached(["bash", "-c", root.query.startsWith('sudo') ? `${Config.options.apps.terminal} zsh -ic '${StringUtils.shellSingleQuoteEscape(cleanedCommand)}; exec zsh'` : cleanedCommand]);
+                Quickshell.execDetached(["bash", "-c", /^sudo\b/.test(cleanedCommand) ? `${Config.options.apps.terminal} zsh -ic '${StringUtils.shellSingleQuoteEscape(cleanedCommand)}; exec zsh'` : cleanedCommand]);
             }
         });
         const webSearchResultObject = resultComp.createObject(null, {
@@ -346,9 +344,9 @@ Singleton {
             iconType: LauncherSearchResult.IconType.Material,
             execute: () => {
                 let query = StringUtils.cleanPrefix(root.query, Config.options.search.prefix.webSearch);
-                let url = Config.options.search.engineBaseUrl + query;
+                let url = Config.options.search.engineBaseUrl + encodeURIComponent(query);
                 for (let site of Config.options.search.excludedSites) {
-                    url += ` -site:${site}`;
+                    url += encodeURIComponent(` -site:${site}`);
                 }
                 Qt.openUrlExternally(url);
             }

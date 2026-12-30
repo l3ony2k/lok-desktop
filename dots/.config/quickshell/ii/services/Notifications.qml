@@ -284,6 +284,14 @@ Singleton {
             root.list[index].timer?.stop();
     }
 
+    // After the pointer leaves a popup: a little longer, so brushing past it does not close it
+    function resumeTimeout(id) {
+        const notif = root.list.find((n) => n.notificationId === id);
+        if (!notif?.popup) return;
+        root.cancelTimeout(id);
+        notif.timer = notifTimerComponent.createObject(root, { "notificationId": id, "interval": 2000 });
+    }
+
     function timeoutNotification(id) {
         const index = root.list.findIndex((notif) => notif.notificationId === id);
         if (root.list[index] != null)
@@ -300,6 +308,15 @@ Singleton {
         });
     }
 
+    // The "default" action (what a click on the notification does), if its sender is still there to take it
+    function openNotification(id) {
+        const live = notifServer.trackedNotifications.values.find((notif) => notif.id + root.idOffset === id);
+        if (!live?.actions.some((action) => action.identifier === "default")) return false;
+        root.attemptInvokeAction(id, "default");
+        GlobalStates.sidebarRightOpen = false;
+        return true;
+    }
+
     function attemptInvokeAction(id, notifIdentifier) {
         console.log("[Notifications] Attempting to invoke action with identifier: " + notifIdentifier + " for notification ID: " + id);
         const notifServerIndex = notifServer.trackedNotifications.values.findIndex((notif) => notif.id + root.idOffset === id);
@@ -308,7 +325,7 @@ Singleton {
             const notifServerNotif = notifServer.trackedNotifications.values[notifServerIndex];
             const action = notifServerNotif.actions.find((action) => action.identifier === notifIdentifier);
             // console.log("Action found: " + JSON.stringify(action));
-            action.invoke()
+            action?.invoke()
         } 
         else {
             console.log("Notification not found in server: " + id)

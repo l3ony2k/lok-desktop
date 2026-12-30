@@ -47,7 +47,7 @@ MouseArea { // Notification group area
             Notifications.cancelTimeout(notif.notificationId);
         });
         else root.notifications.forEach(notif => {
-            Notifications.timeoutNotification(notif.notificationId);
+            Notifications.resumeTimeout(notif.notificationId);
         });
     }
 
@@ -94,6 +94,10 @@ MouseArea { // Notification group area
         onClicked: (mouse) => {
             if (mouse.button === Qt.MiddleButton) 
                 root.destroyWithAnimation();
+            // Left click: open it, or show all of it when there is nothing to open. A drag is not a click.
+            else if (mouse.button === Qt.LeftButton && Math.abs(mouse.x - dragManager.startX) < 8
+                    && !(root.notificationCount === 1 && Notifications.openNotification(root.notifications[0].notificationId)))
+                root.toggleExpanded();
         }
 
         onDraggingChanged: () => {
@@ -231,10 +235,6 @@ MouseArea { // Notification group area
                         fontSize: topRow.fontSize
                         onClicked: { root.toggleExpanded() }
                         altAction: () => { root.toggleExpanded() }
-
-                        StyledToolTip {
-                            text: Translation.tr("Tip: right-clicking a group\nalso expands it")
-                        }
                     }
                 }
 

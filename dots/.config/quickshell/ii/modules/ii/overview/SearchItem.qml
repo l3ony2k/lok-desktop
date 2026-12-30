@@ -277,9 +277,7 @@ RippleButton {
         }
 
         RowLayout {
-            Layout.alignment: Qt.AlignTop
-            Layout.topMargin: root.buttonVerticalPadding
-            Layout.bottomMargin: -root.buttonVerticalPadding // Why is this necessary? Good question.
+            Layout.alignment: Qt.AlignVCenter
             spacing: 4
             Repeater {
                 model: (root.entry.actions ?? []).slice(0, 4)

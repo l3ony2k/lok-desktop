@@ -40,7 +40,8 @@ StyledOverlayWidget {
                     name: "Screenshot"
                     onClicked: {
                         GlobalStates.overlayOpen = false;
-                        Quickshell.execDetached(["bash", "-c", "grim - | wl-copy"]);
+                        // After the overlay has faded; only the screen in use
+                        Quickshell.execDetached(["bash", "-c", `sleep 0.4; set -o pipefail; if grim -o "$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')" - | wl-copy; then notify-send -e -t 2500 -a Screenshot 'Screenshot copied'; else notify-send -e -t 2500 -a Screenshot 'Screenshot failed'; fi`]);
                     }
                 }
 

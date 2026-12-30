@@ -15,11 +15,19 @@ Singleton {
     property string pressPasteCommand: "ydotool key -d 1 29:1 47:1 47:0 29:0"
     property bool sloppySearch: Config.options?.search.sloppy ?? false
     property real scoreThreshold: 0.2
-    property list<string> entries: []
-    readonly property var preparedEntries: entries.map(a => ({
-        name: Fuzzy.prepare(`${a.replace(/^\s*\S+\s+/, "")}`),
-        entry: a
-    }))
+    property var entries: [] // replaced as a whole, never changed in place
+    // Prepared on the first search after a change, not on every copy
+    readonly property var prepCache: ({ from: null, list: [] })
+    function prepared() {
+        if (prepCache.from !== entries) {
+            prepCache.list = entries.map(a => ({
+                name: Fuzzy.prepare(a.replace(/^\s*\S+\s+/, "")),
+                entry: a
+            }));
+            prepCache.from = entries;
+        }
+        return prepCache.list;
+    }
     function fuzzyQuery(search: string): var {
         if (search.trim() === "") {
             return entries;
@@ -34,7 +42,7 @@ Singleton {
                 .map(item => item.entry)
         }
 
-        return Fuzzy.go(search, preparedEntries, {
+        return Fuzzy.go(search, root.prepared(), {
             all: true,
             key: "name"
         }).map(r => {
@@ -46,9 +54,11 @@ Singleton {
         return !!(/^\d+\t\[\[.*binary data.*\d+x\d+.*\]\]$/.test(entry))
     }
 
+    // One listing at a time; a change that comes in meanwhile lists once more afterwards
+    property bool refreshPending: false
     function refresh() {
-        readProc.buffer = []
-        readProc.running = true
+        if (readProc.running) root.refreshPending = true;
+        else readProc.running = true;
     }
 
     function copy(entry) {
@@ -82,15 +92,21 @@ Singleton {
 
     Process {
         id: deleteProc
-        property string entry: ""
-        command: ["bash", "-c", `echo '${StringUtils.shellSingleQuoteEscape(deleteProc.entry)}' | ${root.cliphistBinary} delete`]
+        property var queue: []
         function deleteEntry(entry) {
-            deleteProc.entry = entry;
+            // Out of the list at once; quick deletes in a row wait for each other
+            root.entries = root.entries.filter(e => e !== entry);
+            deleteProc.queue.push(entry);
+            if (!deleteProc.running) deleteProc.next();
+        }
+        function next() {
+            const lines = deleteProc.queue.splice(0).map(e => `'${StringUtils.shellSingleQuoteEscape(e)}'`);
+            deleteProc.command = ["bash", "-c", `printf '%s\\n' ${lines.join(" ")} | ${root.cliphistBinary} delete`];
             deleteProc.running = true;
-            deleteProc.entry = "";
         }
         onExited: (exitCode, exitStatus) => {
-            root.refresh();
+            if (deleteProc.queue.length > 0) deleteProc.next();
+            else root.refresh();
         }
     }
 
@@ -128,19 +144,20 @@ Singleton {
 
     Process {
         id: readProc
-        property list<string> buffer: []
-
         command: [root.cliphistBinary, "list"]
 
-        stdout: SplitParser {
-            onRead: (line) => {
-                readProc.buffer.push(line)
-            }
-        }
+        stdout: StdioCollector { id: listing }
 
         onExited: (exitCode, exitStatus) => {
+            if (root.refreshPending) {
+                root.refreshPending = false;
+                readProc.running = true;
+                return;
+            }
             if (exitCode === 0) {
-                root.entries = readProc.buffer
+                const lines = listing.text.split("\n").filter(l => l !== "");
+                // Same list: leave it, so nothing that shows it is rebuilt
+                if (lines.length !== root.entries.length || lines.some((l, i) => l !== root.entries[i])) root.entries = lines;
             } else {
                 console.error("[Cliphist] Failed to refresh with code", exitCode, "and status", exitStatus)
             }

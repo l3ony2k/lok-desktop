@@ -2,6 +2,7 @@ pragma Singleton
 
 import qs.modules.common
 import qs.modules.common.functions
+import QtQuick
 import Quickshell
 
 /**
@@ -40,10 +41,41 @@ Singleton {
         }
     ]
 
-    // Deduped list to fix double icons
-    readonly property list<DesktopEntry> list: {
+    // Plain copies of the desktop entries (deduped by id). Not bindings on DesktopEntries: a rescan of the
+    // .desktop files announces every entry and every property on its own (hundreds of signals), and each one
+    // rebuilt whatever showed apps; an open launcher froze for seconds. A rescan that finds nothing new
+    // changes nothing here. Entries may be replaced by a rescan: get the live one with entryById() to run it.
+    property var list: []
+    property string listKey: ""
+    function rebuildList() {
         const seen = new Set();
-        return Array.from(DesktopEntries.applications.values).filter(app => !seen.has(app.id) && seen.add(app.id));
+        const next = [];
+        for (const e of DesktopEntries.applications.values) {
+            if (!e || seen.has(e.id)) continue;
+            seen.add(e.id);
+            next.push({
+                id: e.id,
+                name: e.name,
+                icon: e.icon,
+                comment: e.comment,
+                genericName: e.genericName,
+                keywords: Array.from(e.keywords ?? []),
+                runInTerminal: e.runInTerminal,
+                actions: Array.from(e.actions ?? []).map(a => ({ id: a.id, name: a.name, icon: a.icon }))
+            });
+        }
+        const key = JSON.stringify(next);
+        if (key === root.listKey) return;
+        root.listKey = key;
+        root.list = next;
+    }
+    Component.onCompleted: root.rebuildList()
+    Connections {
+        target: DesktopEntries.applications
+        function onValuesChanged() { Qt.callLater(root.rebuildList); }
+    }
+    function entryById(id) {
+        return DesktopEntries.applications.values.find(e => e.id === id) ?? null;
     }
 
     readonly property var preppedNames: list.map(a => ({
@@ -54,7 +86,7 @@ Singleton {
     // What the launcher offers: `list` minus Config.options.search.excludedApps. Only the launcher
     // uses this; icon guessing (guessIcon) keeps the full list, so hidden apps' windows keep their icons.
     readonly property list<string> excludedApps: Config.options?.search?.excludedApps ?? []
-    readonly property list<DesktopEntry> launcherList: list.filter(a => !root.excludedApps.includes(a.id))
+    readonly property var launcherList: list.filter(a => !root.excludedApps.includes(a.id))
     readonly property var preppedLauncherNames: launcherList.map(a => ({
         name: Fuzzy.prepare(`${a.name} `),
         entry: a

@@ -26,8 +26,8 @@ RippleButton {
     colBackground: menuEntry.isSeparator ? (Appearance.lok ? "transparent" : Appearance.m3colors.m3outlineVariant) : ColorUtils.transparentize(Appearance.colors.colLayer0)
     colBackgroundHover: Appearance.lok ? Appearance.colors.colLokDialogHover : Appearance.colors.colLayer1Hover
     colRipple: Appearance.lok ? Appearance.colors.colLokDivider : Appearance.colors.colLayer1Active
-    enabled: !menuEntry.isSeparator
-    opacity: 1
+    enabled: !menuEntry.isSeparator && menuEntry.enabled
+    opacity: enabled || menuEntry.isSeparator ? 1 : 0.4
 
     // lok: compact rows (28 px) and a 10 px inset
     horizontalPadding: Appearance.lok ? 10 : 12

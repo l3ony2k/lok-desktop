@@ -75,6 +75,8 @@ Item { // Notification item area
         onClicked: (mouse) => {
             if (mouse.button === Qt.MiddleButton) {
                 root.destroyWithAnimation();
+            } else if (Math.abs(mouse.x - dragManager.startX) < 8) {
+                Notifications.openNotification(root.notificationObject.notificationId);
             }
         }
 
