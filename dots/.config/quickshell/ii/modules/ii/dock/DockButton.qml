@@ -6,6 +6,7 @@ import QtQuick.Layouts
 RippleButton {
     Layout.fillHeight: true
     Layout.topMargin: Appearance.sizes.elevationMargin - Appearance.sizes.hyprlandGapsOut
-    implicitWidth: Config.options.dock.iconSize + 14 // 7 px around the icon, see Dock.qml
+    implicitWidth: Config.options.dock.iconSize + Config.options.dock.padding * 2
     buttonRadius: Appearance.rounding.normal
+    padding: 0 // or the icon shrinks
 }

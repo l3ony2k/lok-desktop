@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Title bars on floating windows (Hyprland plugin hyprbars), and what their buttons do.
 #   title-bars load [--force] | unload | status
-#   title-bars close | maximize | minimize   the active window
+#   title-bars close | maximize | minimize   the active window (minimize [address]: the plugin, for programs with their own buttons)
 #   title-bars restore [address]             bring that or the last minimized window back, here (ii's dock too)
 #   title-bars exceptions [class ...]        the programs that get no title bar (ii Settings > Interface); * = anything
 #   title-bars update                        fetch the hyprbars version made for the running Hyprland
@@ -23,7 +23,7 @@ case ${1:-status} in
 close) do_ 'hl.dsp.window.close()' ;;
 maximize) do_ 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })' ;;
 minimize)
-  a=$(hyprctl activewindow -j | jq -r '.address // empty'); [ -n "$a" ] || exit 0
+  a=${2:-$(hyprctl activewindow -j | jq -r '.address // empty')}; [ -n "$a" ] || exit 0
   echo "$a" >> "$STACK"
   do_ "hl.dsp.window.move({ workspace = \"$MIN\", follow = false, window = \"address:$a\" })" ;;
 restore)
@@ -54,7 +54,7 @@ update)
   [ -n "$pin" ] || { echo "No hyprbars version for this Hyprland yet ($commit)"; exit 1; }
   git -C "$tmp/p" checkout -q "$pin" || exit 1
   rm -f "$SRC"/*.cpp "$SRC"/*.hpp; cp "$tmp/p/hyprbars/"{*.cpp,*.hpp,Makefile,README.md} "$SRC/"
-  if ! (cd "$SRC" && patch -s -p1 < own-title-bars.patch); then echo "own-title-bars.patch no longer applies: programs with their own title bar get a second one"; fi
+  if ! (cd "$SRC" && patch -s -p1 < own-title-bars.patch); then echo "own-title-bars.patch no longer applies: programs with their own title bar get a second one, and their minimize and maximize buttons do nothing"; fi
   rm -f "$SRC"/*.orig "$SRC"/*.rej
   echo "$pin for Hyprland $commit, plus own-title-bars.patch" > "$SRC/UPSTREAM"
   echo "Updated to $pin. Review with git diff, then: title-bars load" ;;

@@ -20,7 +20,7 @@ DockButton {
     readonly property bool isSeparator: appToplevel.appId === "SEPARATOR"
     property var desktopEntry: DesktopEntries.heuristicLookup(appToplevel.appId)
     enabled: !isSeparator
-    implicitWidth: isSeparator ? 5 : iconSize + 14
+    implicitWidth: isSeparator ? 5 : iconSize + Config.options.dock.padding * 2
 
     Connections {
         target: DesktopEntries
@@ -116,7 +116,7 @@ DockButton {
                 spacing: 3
                 anchors {
                     top: iconImageLoader.bottom
-                    topMargin: 2
+                    topMargin: 1
                     horizontalCenter: parent.horizontalCenter
                 }
                 Repeater {

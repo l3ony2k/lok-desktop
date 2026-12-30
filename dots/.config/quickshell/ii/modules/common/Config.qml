@@ -336,6 +336,7 @@ Singleton {
                 property bool enable: false
                 property bool monochromeIcons: true
                 property int iconSize: 28 // the dock is as high as its icons need
+                property int padding: 4 // around each icon
                 property real hoverRegionHeight: 2
                 property bool pinnedOnStartup: false
                 property bool hoverToReveal: true // When false, only reveals on empty workspace

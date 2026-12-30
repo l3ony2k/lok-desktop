@@ -154,6 +154,18 @@ ContentPage {
                 Config.options.dock.iconSize = value;
             }
         }
+        ConfigSpinBox {
+            visible: !Appearance.lok || Config.options.dock.enable
+            icon: "padding"
+            text: Translation.tr("Padding")
+            value: Config.options.dock.padding
+            from: 3
+            to: 16
+            stepSize: 1
+            onValueChanged: {
+                Config.options.dock.padding = value;
+            }
+        }
         ConfigAppList {
             visible: !Appearance.lok || Config.options.dock.enable
             title: Translation.tr("Pinned apps")

@@ -15,6 +15,8 @@
 
 #define private public
 #include <hyprland/src/managers/input/InputManager.hpp>
+#include <hyprland/src/desktop/view/window/WindowBackend.hpp>
+#include <chrono>
 #undef private
 
 namespace Event {
@@ -102,6 +104,9 @@ class CHyprBar : public IHyprWindowDecoration {
     CBox assignedBoxGlobal();
 
     CHyprSignalListener m_pMouseButtonCallback;
+    CHyprSignalListener m_pStateRequestCallback;
+    std::chrono::steady_clock::time_point m_created = std::chrono::steady_clock::now();
+    void                onStateRequest(const Desktop::View::SBackendStateRequest& request);
     CHyprSignalListener m_pTouchDownCallback;
     CHyprSignalListener m_pTouchUpCallback;
 

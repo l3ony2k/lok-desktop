@@ -64,6 +64,9 @@ Singleton {
             map.get(toplevel.appId.toLowerCase()).toplevels.push(toplevel);
         }
 
+        // Nothing open beside the pinned apps: no separator
+        if ([...map.keys()].pop() === "SEPARATOR") map.delete("SEPARATOR");
+
         var values = [];
 
         for (const [key, value] of map) {

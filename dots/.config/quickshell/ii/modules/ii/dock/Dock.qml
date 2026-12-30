@@ -16,7 +16,7 @@ Scope { // Scope
     id: root
     property bool pinned: Config.options?.dock.pinnedOnStartup ?? false
     readonly property int iconSize: Config.options?.dock.iconSize ?? 28
-    readonly property int buttonSize: iconSize + 14 // 7 px around the icon; the window marks sit in the lower 7
+    readonly property int buttonSize: iconSize + (Config.options?.dock.padding ?? 4) * 2
 
     Variants {
         // For each monitor
@@ -76,7 +76,7 @@ Scope { // Scope
                             horizontalCenter: parent.horizontalCenter
                         }
 
-                        implicitWidth: dockRow.implicitWidth + 5 * 2
+                        implicitWidth: dockRow.implicitWidth + dockRow.padding * 2
                         height: parent.height - Appearance.sizes.elevationMargin - Appearance.sizes.hyprlandGapsOut
 
                         StyledRectangularShadow {
@@ -101,14 +101,14 @@ Scope { // Scope
                             anchors.bottom: parent.bottom
                             anchors.horizontalCenter: parent.horizontalCenter
                             spacing: 3
-                            property real padding: 5
+                            property real padding: 3
 
                             VerticalButtonGroup {
                                 Layout.topMargin: Appearance.sizes.elevationMargin
                                 Layout.bottomMargin: Appearance.sizes.hyprlandGapsOut
                                 Layout.alignment: Qt.AlignVCenter
-                                Layout.leftMargin: 4
-                                Layout.rightMargin: 4
+                                Layout.leftMargin: 2
+                                Layout.rightMargin: 2
                                 GroupButton {
                                     // Pin button
                                     baseWidth: root.iconSize

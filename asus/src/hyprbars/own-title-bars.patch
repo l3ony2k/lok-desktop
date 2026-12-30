@@ -1,6 +1,15 @@
---- a/barDeco.cpp	2026-12-30 19:33:08.607644479 +0800
-+++ b/barDeco.cpp	2026-12-30 19:33:08.609635400 +0800
-@@ -24,6 +24,12 @@
+--- a/barDeco.cpp	2026-12-30 20:01:19.104542080 +0800
++++ b/barDeco.cpp	2026-12-30 20:01:19.106479021 +0800
+@@ -7,6 +7,8 @@
+ #include <hyprland/src/desktop/state/ViewHitTester.hpp>
+ #include <hyprland/src/desktop/view/window/Window.hpp>
+ #include <hyprland/src/desktop/view/window/WindowPresentation.hpp>
++#include <hyprland/src/desktop/view/window/WindowBackend.hpp>
++#include <hyprland/src/desktop/view/window/WindowFullscreenPolicy.hpp>
+ #include <hyprland/src/desktop/view/LayerSurface.hpp>
+ #include <hyprland/src/helpers/MiscFunctions.hpp>
+ #include <hyprland/src/keybinds/Manager.hpp>
+@@ -24,6 +26,12 @@
  #include <hyprland/src/event/EventBus.hpp>
  #include <hyprland/src/layout/LayoutManager.hpp>
  #include <hyprland/src/render/OpenGL.hpp>
@@ -13,7 +22,42 @@
  #include <hyprland/src/state/MonitorState.hpp>
  
  #include "globals.hpp"
-@@ -725,6 +731,24 @@
+@@ -48,6 +56,8 @@
+     m_pTouchDownCallback   = Event::bus()->m_events.input.touch.down.listen([&](ITouch::SDownEvent e, Event::SCallbackInfo& info) { onTouchDown(info, e); });
+     m_pTouchUpCallback     = Event::bus()->m_events.input.touch.up.listen([&](ITouch::SUpEvent e, Event::SCallbackInfo& info) { onTouchUp(info, e); });
+ 
++    m_pStateRequestCallback = pWindow->backend().m_events.stateRequest.listen([this](const Desktop::View::SBackendStateRequest& request) { onStateRequest(request); });
++
+     // move events
+     m_pTouchMoveCallback = Event::bus()->m_events.input.touch.motion.listen([&](ITouch::SMotionEvent e, Event::SCallbackInfo& info) { onTouchMove(info, e); });
+     m_pMouseMoveCallback = Event::bus()->m_events.input.mouse.move.listen([&](Vector2D c, Event::SCallbackInfo& info) { onMouseMove(c); });
+@@ -61,6 +71,25 @@
+     std::erase(g_pGlobalState->bars, m_self);
+ }
+ 
++// Local change: the minimize and maximize buttons of programs that draw their own bar.
++// Hyprland drops a program's minimize request. Its maximize request is ignored by the suppress_event rule in
++// hyprland/rules.lua, which is meant for programs that ask for it while opening: here that ends after a second.
++void CHyprBar::onStateRequest(const Desktop::View::SBackendStateRequest& request) {
++    const auto PWINDOW = m_pWindow.lock();
++    if (!PWINDOW || !PWINDOW->mapped() || std::chrono::steady_clock::now() - m_created < std::chrono::seconds(1))
++        return;
++
++    if (request.minimized.value_or(false))
++        Config::Supplementary::executor()->spawn(std::format("~/.local/bin/title-bars minimize 0x{:x}", rc<uintptr_t>(PWINDOW.get())));
++
++    auto suppression = PWINDOW->fullscreenPolicy().requestSuppression();
++    if (request.maximized.has_value() && suppression.maximize) {
++        suppression.maximize = false; // from now on Hyprland handles it itself
++        PWINDOW->fullscreenPolicy().setRequestSuppression(suppression);
++        PWINDOW->requestClientFullscreen({.maximized = request.maximized, .origin = Desktop::View::SClientFullscreenRequest::ORIGIN_BACKEND});
++    }
++}
++
+ SDecorationPositioningInfo CHyprBar::getPositioningInfo() {
+     const auto                 HEIGHT     = g_pGlobalState->config.barHeight->value();
+     const auto                 ENABLED    = g_pGlobalState->config.enabled->value();
+@@ -725,6 +754,24 @@
      damageEntire();
  }
  
@@ -38,7 +82,7 @@
  void CHyprBar::updateRules() {
      const auto PWINDOW              = m_pWindow.lock();
      auto       prevHidden           = m_hidden;
-@@ -732,7 +756,7 @@
+@@ -732,7 +779,7 @@
  
      m_bForcedBarColor   = std::nullopt;
      m_bForcedTitleColor = std::nullopt;
@@ -47,3 +91,24 @@
  
      if (PWINDOW->m_ruleApplicator->m_otherProps.props.contains(g_pGlobalState->nobarRuleIdx))
          m_hidden = truthy(PWINDOW->m_ruleApplicator->m_otherProps.props.at(g_pGlobalState->nobarRuleIdx)->effect);
+--- a/barDeco.hpp	2026-12-30 20:01:19.104603786 +0800
++++ b/barDeco.hpp	2026-12-30 20:01:19.106573883 +0800
+@@ -15,6 +15,8 @@
+ 
+ #define private public
+ #include <hyprland/src/managers/input/InputManager.hpp>
++#include <hyprland/src/desktop/view/window/WindowBackend.hpp>
++#include <chrono>
+ #undef private
+ 
+ namespace Event {
+@@ -102,6 +104,9 @@
+     CBox assignedBoxGlobal();
+ 
+     CHyprSignalListener m_pMouseButtonCallback;
++    CHyprSignalListener m_pStateRequestCallback;
++    std::chrono::steady_clock::time_point m_created = std::chrono::steady_clock::now();
++    void                onStateRequest(const Desktop::View::SBackendStateRequest& request);
+     CHyprSignalListener m_pTouchDownCallback;
+     CHyprSignalListener m_pTouchUpCallback;
+ 

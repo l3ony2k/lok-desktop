@@ -7,6 +7,8 @@
 #include <hyprland/src/desktop/state/ViewHitTester.hpp>
 #include <hyprland/src/desktop/view/window/Window.hpp>
 #include <hyprland/src/desktop/view/window/WindowPresentation.hpp>
+#include <hyprland/src/desktop/view/window/WindowBackend.hpp>
+#include <hyprland/src/desktop/view/window/WindowFullscreenPolicy.hpp>
 #include <hyprland/src/desktop/view/LayerSurface.hpp>
 #include <hyprland/src/helpers/MiscFunctions.hpp>
 #include <hyprland/src/keybinds/Manager.hpp>
@@ -54,6 +56,8 @@ CHyprBar::CHyprBar(PHLWINDOW pWindow) : IHyprWindowDecoration(pWindow) {
     m_pTouchDownCallback   = Event::bus()->m_events.input.touch.down.listen([&](ITouch::SDownEvent e, Event::SCallbackInfo& info) { onTouchDown(info, e); });
     m_pTouchUpCallback     = Event::bus()->m_events.input.touch.up.listen([&](ITouch::SUpEvent e, Event::SCallbackInfo& info) { onTouchUp(info, e); });
 
+    m_pStateRequestCallback = pWindow->backend().m_events.stateRequest.listen([this](const Desktop::View::SBackendStateRequest& request) { onStateRequest(request); });
+
     // move events
     m_pTouchMoveCallback = Event::bus()->m_events.input.touch.motion.listen([&](ITouch::SMotionEvent e, Event::SCallbackInfo& info) { onTouchMove(info, e); });
     m_pMouseMoveCallback = Event::bus()->m_events.input.mouse.move.listen([&](Vector2D c, Event::SCallbackInfo& info) { onMouseMove(c); });
@@ -65,6 +69,25 @@ CHyprBar::CHyprBar(PHLWINDOW pWindow) : IHyprWindowDecoration(pWindow) {
 
 CHyprBar::~CHyprBar() {
     std::erase(g_pGlobalState->bars, m_self);
+}
+
+// Local change: the minimize and maximize buttons of programs that draw their own bar.
+// Hyprland drops a program's minimize request. Its maximize request is ignored by the suppress_event rule in
+// hyprland/rules.lua, which is meant for programs that ask for it while opening: here that ends after a second.
+void CHyprBar::onStateRequest(const Desktop::View::SBackendStateRequest& request) {
+    const auto PWINDOW = m_pWindow.lock();
+    if (!PWINDOW || !PWINDOW->mapped() || std::chrono::steady_clock::now() - m_created < std::chrono::seconds(1))
+        return;
+
+    if (request.minimized.value_or(false))
+        Config::Supplementary::executor()->spawn(std::format("~/.local/bin/title-bars minimize 0x{:x}", rc<uintptr_t>(PWINDOW.get())));
+
+    auto suppression = PWINDOW->fullscreenPolicy().requestSuppression();
+    if (request.maximized.has_value() && suppression.maximize) {
+        suppression.maximize = false; // from now on Hyprland handles it itself
+        PWINDOW->fullscreenPolicy().setRequestSuppression(suppression);
+        PWINDOW->requestClientFullscreen({.maximized = request.maximized, .origin = Desktop::View::SClientFullscreenRequest::ORIGIN_BACKEND});
+    }
 }
 
 SDecorationPositioningInfo CHyprBar::getPositioningInfo() {
