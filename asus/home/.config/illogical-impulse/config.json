@@ -227,14 +227,14 @@
     "code": "0;P;d;1;0l;10;0o;2;1b;0"
   },
   "dock": {
-    "enable": false,
+    "enable": true,
     "height": 60,
     "hoverRegionHeight": 2,
     "hoverToReveal": false,
     "ignoredAppRegexes": [],
     "monochromeIcons": true,
     "pinnedApps": [
-      "org.kde.dolphin",
+      "dev.noctalia.luciole",
       "kitty"
     ],
     "pinnedOnStartup": false
@@ -545,7 +545,8 @@
       "win11-vm",
       "UpNote_status_icon_1",
       "1Password_status_icon_1",
-      "Memoh_status_icon_1"
+      "Memoh_status_icon_1",
+      "tray-icon tray app rustdesk"
     ],
     "showItemId": false
   },
