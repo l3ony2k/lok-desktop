@@ -1,0 +1,182 @@
+[ColorEffects:Disabled]
+ChangeSelectionColor=
+Color=36,36,36
+ColorAmount=0.5
+ColorEffect=3
+ContrastAmount=0.5
+ContrastEffect=0
+Enable=
+IntensityAmount=0
+IntensityEffect=0
+
+[ColorEffects:Inactive]
+ChangeSelectionColor=false
+Color=
+ColorAmount=
+ColorEffect=
+ContrastAmount=
+ContrastEffect=
+Enable=false
+IntensityAmount=
+IntensityEffect=
+
+[Colors:Button]
+BackgroundAlternate=68,68,68
+BackgroundNormal=51,51,51
+DecorationFocus=153,153,153
+DecorationHover=153,153,153
+ForegroundActive=240,240,240
+ForegroundInactive=194,194,194
+ForegroundLink=102,179,255
+ForegroundNegative=255,112,102
+ForegroundNeutral=215,186,125
+ForegroundNormal=240,240,240
+ForegroundPositive=95,212,87
+ForegroundVisited=209,144,255
+
+[Colors:Complementary]
+BackgroundAlternate=30,30,30
+BackgroundNormal=17,17,17
+DecorationFocus=153,153,153
+DecorationHover=153,153,153
+ForegroundActive=240,240,240
+ForegroundInactive=194,194,194
+ForegroundLink=102,179,255
+ForegroundNegative=255,112,102
+ForegroundNeutral=215,186,125
+ForegroundNormal=240,240,240
+ForegroundPositive=95,212,87
+ForegroundVisited=209,144,255
+
+[Colors:Header]
+BackgroundAlternate=51,51,51
+BackgroundNormal=26,26,26
+DecorationFocus=153,153,153
+DecorationHover=153,153,153
+ForegroundActive=240,240,240
+ForegroundInactive=194,194,194
+ForegroundLink=102,179,255
+ForegroundNegative=255,112,102
+ForegroundNeutral=215,186,125
+ForegroundNormal=240,240,240
+ForegroundPositive=95,212,87
+ForegroundVisited=209,144,255
+
+[Colors:Header][Inactive]
+BackgroundAlternate=51,51,51
+BackgroundNormal=36,36,36
+DecorationFocus=153,153,153
+DecorationHover=153,153,153
+ForegroundActive=240,240,240
+ForegroundInactive=194,194,194
+ForegroundLink=102,179,255
+ForegroundNegative=255,112,102
+ForegroundNeutral=215,186,125
+ForegroundNormal=240,240,240
+ForegroundPositive=95,212,87
+ForegroundVisited=209,144,255
+
+[Colors:Selection]
+BackgroundAlternate=56,56,56
+BackgroundNormal=82,82,82
+DecorationFocus=153,153,153
+DecorationHover=153,153,153
+ForegroundActive=240,240,240
+ForegroundInactive=194,194,194
+ForegroundLink=102,179,255
+ForegroundNegative=255,112,102
+ForegroundNeutral=215,186,125
+ForegroundNormal=240,240,240
+ForegroundPositive=95,212,87
+ForegroundVisited=209,144,255
+
+[Colors:Tooltip]
+BackgroundAlternate=51,51,51
+BackgroundNormal=68,68,68
+DecorationFocus=153,153,153
+DecorationHover=153,153,153
+ForegroundActive=240,240,240
+ForegroundInactive=194,194,194
+ForegroundLink=102,179,255
+ForegroundNegative=255,112,102
+ForegroundNeutral=215,186,125
+ForegroundNormal=240,240,240
+ForegroundPositive=95,212,87
+ForegroundVisited=209,144,255
+
+[Colors:View]
+BackgroundAlternate=25,25,25
+BackgroundNormal=30,30,30
+DecorationFocus=153,153,153
+DecorationHover=153,153,153
+ForegroundActive=240,240,240
+ForegroundInactive=194,194,194
+ForegroundLink=102,179,255
+ForegroundNegative=255,112,102
+ForegroundNeutral=215,186,125
+ForegroundNormal=240,240,240
+ForegroundPositive=95,212,87
+ForegroundVisited=209,144,255
+
+[Colors:Window]
+BackgroundAlternate=51,51,51
+BackgroundNormal=26,26,26
+DecorationFocus=153,153,153
+DecorationHover=153,153,153
+ForegroundActive=240,240,240
+ForegroundInactive=194,194,194
+ForegroundLink=102,179,255
+ForegroundNegative=255,112,102
+ForegroundNeutral=215,186,125
+ForegroundNormal=240,240,240
+ForegroundPositive=95,212,87
+ForegroundVisited=209,144,255
+
+[General]
+ColorScheme=LokDark
+LastUsedCustomAccentColor=184,117,220
+TerminalApplication=kitty -1
+XftHintStyle=hintslight
+XftSubPixel=rgb
+fixed=IoskeleyMonoTerm Nerd Font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+font=IBM Plex Sans,10.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+menuFont=IBM Plex Sans,10.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+smallestReadableFont=IBM Plex Sans,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+toolBarFont=IBM Plex Sans,10.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+
+[Icons]
+Theme=lok
+
+[KDE]
+contrast=4
+frameContrast=0.2
+widgetStyle=Fusion
+
+[KFileDialog Settings]
+Allow Expansion=false
+Automatically select filename extension=true
+Breadcrumb Navigation=false
+Decoration position=2
+Show Full Path=false
+Show Inline Previews=true
+Show Preview=false
+Show Speedbar=true
+Show hidden files=false
+Sort by=Name
+Sort directories first=true
+Sort hidden files last=false
+Sort reversed=false
+Speedbar Width=168
+View Style=DetailTree
+
+[Sounds]
+Theme=freedesktop
+
+[WM]
+activeBackground=36,36,36
+activeBlend=26,26,26
+activeFont=IBM Plex Sans,10.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+activeForeground=240,240,240
+inactiveBackground=30,30,30
+inactiveBlend=36,36,36
+inactiveForeground=194,194,194

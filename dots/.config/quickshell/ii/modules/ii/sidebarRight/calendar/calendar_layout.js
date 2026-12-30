@@ -8,36 +8,9 @@ const weekDays = [ // MONDAY IS THE FIRST DAY OF THE WEEK :HESRIGHTYOUKNOW:
     { day: 'Su', today: 0 },
 ]
 
-function checkLeapYear(year) {
-    return (
-        year % 400 == 0 ||
-        (year % 4 == 0 && year % 100 != 0));
-}
-
+// month is 1-12; 0 and 13 roll over into the neighbouring year
 function getMonthDays(month, year) {
-    const leapYear = checkLeapYear(year);
-    if ((month <= 7 && month % 2 == 1) || (month >= 8 && month % 2 == 0)) return 31;
-    if (month == 2 && leapYear) return 29;
-    if (month == 2 && !leapYear) return 28;
-    return 30;
-}
-
-function getNextMonthDays(month, year) {
-    const leapYear = checkLeapYear(year);
-    if (month == 1 && leapYear) return 29;
-    if (month == 1 && !leapYear) return 28;
-    if (month == 12) return 31;
-    if ((month <= 7 && month % 2 == 1) || (month >= 8 && month % 2 == 0)) return 30;
-    return 31;
-}
-
-function getPrevMonthDays(month, year) {
-    const leapYear = checkLeapYear(year);
-    if (month == 3 && leapYear) return 29;
-    if (month == 3 && !leapYear) return 28;
-    if (month == 1) return 31;
-    if ((month <= 7 && month % 2 == 1) || (month >= 8 && month % 2 == 0)) return 30;
-    return 31;
+    return new Date(year, month, 0).getDate();
 }
 
 function getDateInXMonthsTime(x) {
@@ -68,8 +41,8 @@ function getCalendarLayout(dateObject, highlight) {
     const year = dateObject.getFullYear();
     const weekdayOfMonthFirst = (weekday + 35 - (day - 1)) % 7;
     const daysInMonth = getMonthDays(month, year);
-    const daysInNextMonth = getNextMonthDays(month, year);
-    const daysInPrevMonth = getPrevMonthDays(month, year);
+    const daysInNextMonth = getMonthDays(month + 1, year);
+    const daysInPrevMonth = getMonthDays(month - 1, year);
 
     // Fill
     var monthDiff = (weekdayOfMonthFirst == 0 ? 0 : -1);

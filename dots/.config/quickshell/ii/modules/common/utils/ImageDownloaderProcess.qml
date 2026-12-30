@@ -12,25 +12,9 @@ Process {
     required property string sourceUrl;
     property string downloadUserAgent: Config.options?.networking.userAgent ?? ""
     
-    function processFilePath() {
-        return StringUtils.shellSingleQuoteEscape(FileUtils.trimFileProtocol(filePath));
-    }
-
-    function processSourceUrl() {
-        return StringUtils.shellSingleQuoteEscape(sourceUrl);
-    }
-
-    function curlUserAgentArg() {
-        if (!downloadUserAgent) {
-            return "";
-        }
-        return ` -H 'User-Agent: ${StringUtils.shellSingleQuoteEscape(downloadUserAgent)}'`;
-    }
-
     running: true
-    command: ["bash", "-c", 
-        `mkdir -p $(dirname '${processFilePath()}'); [ -f '${processFilePath()}' ] || curl -sSL '${processSourceUrl()}'${curlUserAgentArg()} -o '${processFilePath()}' && file '${processFilePath()}'`
-    ]
+    command: ["bash", "-c", '"$1" "$2" "$3" "$4" && file "$3"', "_",
+        `${Directories.scriptPath}/images/download.sh`, sourceUrl, FileUtils.trimFileProtocol(filePath), downloadUserAgent]
     stdout: StdioCollector {
         id: imageSizeOutputCollector
         onStreamFinished: {

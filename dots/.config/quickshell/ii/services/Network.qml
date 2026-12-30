@@ -151,11 +151,9 @@ Singleton {
     Process {
         id: rescanProcess
         command: ["nmcli", "dev", "wifi", "list", "--rescan", "yes"]
-        stdout: SplitParser {
-            onRead: {
-                wifiScanning = false;
-                getNetworks.running = true;
-            }
+        onExited: { // also with an empty list or a failed scan
+            root.wifiScanning = false;
+            getNetworks.running = true;
         }
     }
 
@@ -229,12 +227,11 @@ Singleton {
 
     Process {
         id: updateNetworkName
-        command: ["sh", "-c", "nmcli -t -f NAME c show --active | head -1"]
+        // the connection that carries the traffic, not a VPN or TUN on top of it
+        command: ["sh", "-c", "nmcli -t -e no -f TYPE,NAME c show --active | sed -nE 's/^(802-11-wireless|802-3-ethernet|gsm|bluetooth)://p' | head -1"]
         running: true
-        stdout: SplitParser {
-            onRead: data => {
-                root.networkName = data;
-            }
+        stdout: StdioCollector {
+            onStreamFinished: root.networkName = text.trim()
         }
     }
 
@@ -284,7 +281,7 @@ Singleton {
                         active: net[0] === "yes",
                         strength: parseInt(net[1]),
                         frequency: parseInt(net[2]),
-                        ssid: net[3],
+                        ssid: net[3]?.replace(rep2, ":") ?? "",
                         bssid: net[4]?.replace(rep2, ":") ?? "",
                         security: net[5] || ""
                     };

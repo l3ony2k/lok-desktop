@@ -114,7 +114,7 @@ Singleton {
             // Value just read from the hardware: writing it back (animated from 0) dimmed the screen a bit
             // more on every start and every monitor change.
             if (!monitor.ready) return;
-            if (monitor.animationEnabled) syncBrightness();
+            if (monitor.animateChanges) syncBrightness();
             else setTimer.restart();
         }
 

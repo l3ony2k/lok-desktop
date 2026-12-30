@@ -15,7 +15,7 @@ import Quickshell.Services.Mpris
 Item { // Player instance
     id: root
     required property MprisPlayer player
-    property var artUrl: player?.trackArtUrl
+    property string artUrl: player?.trackArtUrl ?? ""
     property string artDownloadLocation: Directories.coverArt
     property string artFileName: Qt.md5(artUrl)
     property string artFilePath: `${artDownloadLocation}/${artFileName}`
@@ -65,21 +65,25 @@ Item { // Player instance
             return;
         }
 
-        // Binding does not work in Process
-        coverArtDownloader.targetFile = root.artUrl 
-        coverArtDownloader.artFilePath = root.artFilePath
-        // Download
         root.downloaded = false
-        coverArtDownloader.running = true
+        coverArtDownloader.fetch()
     }
 
     Process { // Cover art downloader
         id: coverArtDownloader
-        property string targetFile: root.artUrl
-        property string artFilePath: root.artFilePath
-        command: [ "bash", "-c", `[ -f ${artFilePath} ] || curl -4 -sSL '${targetFile}' -o '${artFilePath}'` ]
+        property string fetching: ""
+        function fetch() {
+            if (running) return; // onExited picks up a track change that came meanwhile
+            fetching = root.artFilePath
+            // The URL comes from the player (a web page can set it): pass it as an argument, never inside shell code
+            exec([`${Directories.scriptPath}/images/download.sh`, root.artUrl, fetching])
+        }
         onExited: (exitCode, exitStatus) => {
-            root.downloaded = true
+            if (fetching !== root.artFilePath) {
+                if (root.artUrl.length > 0) Qt.callLater(fetch)
+                return
+            }
+            root.downloaded = exitCode === 0
         }
     }
 

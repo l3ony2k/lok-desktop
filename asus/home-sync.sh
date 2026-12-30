@@ -16,22 +16,14 @@ MANIFEST=(
   .config/illogical-impulse/config.json .config/system-fonts/config.json
   # touchpad curves and presets tuned in Settings > Touchpad
   .config/illogical-impulse/touchpad.lua
-  # KDE Plasma session: KWin, shortcuts, input, power, lock, wallet -> Secret Service, panel layout
-  .config/kwinrc .config/kglobalshortcutsrc .config/kcminputrc .config/kscreenlockerrc .config/plasmarc
-  .config/powerdevilrc .config/kwalletrc .config/kwinoutputconfig.json .config/plasma-org.kde.plasma.desktop-appletsrc
-  .config/plasma-workspace/env .config/plasma-workspace/shutdown .config/autostart/plasma-wallpaper-sync.desktop
-  .local/share/plasma/plasmoids/local.iicontrols
-  .local/share/plasma/desktoptheme/lok .local/share/aurorae/themes/lok-dark .local/share/aurorae/themes/lok-light
-  .local/share/color-schemes/LokDark.colors .local/share/color-schemes/LokLight.colors
-  # three-finger drag (Plasma only) + the patched AUR package sources
-  .config/linux-3-finger-drag .config/systemd/user/three-finger-drag-plasma.service
-  .local/src/aur-local/linux-3-finger-drag-git
+  # colours and fonts for programs built on KDE libraries (EasyEffects)
+  .config/kdeglobals .local/share/color-schemes/LokDark.colors .local/share/color-schemes/LokLight.colors
   # input method: fcitx5 writes these itself
   .config/fcitx5/conf .config/fcitx5/profile
   # Winc themes: Winc refuses symlinks
   .config/winc/themes
   # apps: flags, launchers, toolkit settings
-  .config/brave-origin-flags.conf .config/spotify-launcher.conf .config/gtk-2.0/gtkrc .config/gtk-3.0/settings.ini .config/gtk-4.0/settings.ini .config/kded5rc
+  .config/brave-origin-flags.conf .config/spotify-launcher.conf .config/gtk-2.0/gtkrc .config/gtk-3.0/settings.ini .config/gtk-4.0/settings.ini
   .local/share/applications/onekey-wallet.desktop
   .local/share/applications/windows-11.desktop
   .local/share/applications/workflowy.desktop .local/share/workflowy-nomenu/launch.sh
@@ -65,7 +57,7 @@ case "${1:-}" in
     # package lists for asus/install.sh (local builds and end-4's own meta packages excluded)
     mkdir -p "$HERE/packages"
     pacman -Qqen > "$HERE/packages/pacman.txt"
-    pacman -Qqem | grep -vE '^(illogical-impulse-.*|.*-debug|yay-bin|rust-fp-.*-local|linux-3-finger-drag-git)$' > "$HERE/packages/aur.txt"
+    pacman -Qqem | grep -vE '^(illogical-impulse-.*|.*-debug|yay-bin|rust-fp-.*-local)$' > "$HERE/packages/aur.txt"
     echo "pulled into $STORE -- review with git diff, then commit" ;;
   diff)
     for p in "${MANIFEST[@]}"; do

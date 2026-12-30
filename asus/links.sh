@@ -73,8 +73,6 @@ LINKS=(
   ".local/bin/watch-hypr-fullscreen-color.sh|asus/home/.local/bin/watch-hypr-fullscreen-color.sh"
   ".local/bin/dots-cleanup.sh|asus/home/.local/bin/dots-cleanup.sh"
   ".local/bin/mihomo-update-sub|asus/home/.local/bin/mihomo-update-sub"
-  ".local/bin/plasma-coffee|asus/home/.local/bin/plasma-coffee"
-  ".local/bin/plasma-wallpaper-sync|asus/home/.local/bin/plasma-wallpaper-sync"
   ".local/bin/idle-suspend|asus/home/.local/bin/idle-suspend"
   ".local/bin/awake|asus/home/.local/bin/awake"
   ".local/bin/kinetic-scroll|asus/home/.local/bin/kinetic-scroll"

@@ -12,6 +12,12 @@ hl.env("XCURSOR_THEME", "McMojave-cursors")
 hl.env("XCURSOR_SIZE", "40") -- x1.333 = 53.3 -> the nominal-54 frames (72 px) added 2026-11-15; 45 -> 60 (80 px)
 hl.env("XCURSOR_PATH", os.getenv("HOME") .. "/.local/share/icons:/usr/share/icons")
 
+-- Qt programs take colours, fonts and icons from qt6ct (written by ii's qt_theme.py); no Plasma here.
+do
+    local f = io.open("/usr/lib/qt6/plugins/platformthemes/libqt6ct.so")
+    if f then f:close(); hl.env("QT_QPA_PLATFORMTHEME", "qt6ct") end
+end
+
 -- XDG home tidy (asus, 2026-11-24): CARGO_HOME, NVM_DIR, ... from the same file that
 -- systemd --user and zsh read, so apps started from Hyprland (magpie looks up node via
 -- NVM_DIR) see the same locations.

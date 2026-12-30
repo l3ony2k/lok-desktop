@@ -20,7 +20,7 @@ Singleton {
      * @returns { string| null }
      */
     function getDomain(url) {
-        const match = url.match(/^(?:https?:\/\/)?(?:www\.)?([^\/]+)/);
+        const match = url.match(/^(?:https?:\/\/)?(?:[^\/@]*@)?(?:www\.)?([^\/:?#]+)/);
         return match ? match[1] : null;
     }
 

@@ -266,7 +266,7 @@ def apply(selection):
     replace_lines(CONFIG / 'foot/foot.ini', r'^font=.*$', 'font=monospace:size=' + mono_size)
     replace_lines(CONFIG / 'fuzzel/fuzzel.ini', r'^font=.*$', 'font=sans-serif')
     replace_lines(CONFIG / 'fcitx5/conf/classicui.conf', r'^(Font|MenuFont)=.*$', lambda m: m.group(1) + '="' + selection['sans'] + ' ' + ui_size + '"')
-    # GTK2 and XWayland GTK apps; Plasma rewrites both files with its own idea of the size.
+    # GTK2 and XWayland GTK apps.
     replace_lines(CONFIG / 'gtk-2.0/gtkrc', r'^gtk-font-name=.*$', f'gtk-font-name="{selection["sans"]},  {ui_size}"')
     replace_lines(CONFIG / 'xsettingsd/xsettingsd.conf', r'^Gtk/FontName .*$', f'Gtk/FontName "{selection["sans"]},  {ui_size}"')
     lock = CONFIG / 'hypr/hyprlock.conf'
@@ -317,6 +317,9 @@ def apply(selection):
         atomic_write(path, text)
     for (schema, key), value in settings.items():
         subprocess.run(['gsettings', 'set', schema, key, value], check=True)
+    qt_theme = CONFIG / 'quickshell/ii/scripts/colors/lok/qt_theme.py'
+    if qt_theme.exists():
+        subprocess.run([sys.executable, str(qt_theme)], check=True)  # qt6ct fonts follow kdeglobals
     subprocess.run(['gdbus', 'emit', '--session', '--object-path', '/KDEPlatformTheme', '--signal', 'org.kde.KDEPlatformTheme.refreshFonts'], check=True)
     if shutil.which('fcitx5-remote') and subprocess.run(['fcitx5-remote', '--check'], stdout=subprocess.DEVNULL).returncode == 0:
         subprocess.run(['fcitx5-remote', '-r'], check=True)

@@ -33,10 +33,15 @@ laptop-specific packages (sof-firmware, keyd, ...).
 Runs end-4's `./setup install --skip-fish` (this machine uses zsh only; fish is not installed): its dependency meta-packages (`illogical-impulse-*`, quickshell),
 permissions/services, and a first copy of every dots file. On a machine where the configs are
 already symlinked it runs `./setup install --skip-allfiles` instead. Answer its prompts.
+end-4 brings KDE Plasma along; this machine runs without it since 2026-12-30:
+`makepkg -f` in `sdata/dist-arch/illogical-impulse-quickshell-git`, copy the package to
+`~/.cache/remove-plasma/`, then `sudo asus/packages/remove-plasma.sh` (keeps NetworkManager, keyring, fonts, ...).
 
 ## 3. `home` — program-written configs
-`asus/home-sync.sh restore` copies the `MANIFEST` files (KDE, ii `config.json`, fcitx5 profile,
-GTK, lok fonts, user units, the patched 3-finger-drag PKGBUILD) into `$HOME`.
+`asus/home-sync.sh restore` copies the `MANIFEST` files (ii `config.json`, fcitx5 profile,
+GTK, `kdeglobals`, lok fonts, user units) into `$HOME`.
+The lok icon theme falls back to breeze-plus, kept here without its package:
+`tar --zstd -xf asus/lok/icons/breeze-plus.tar.zst -C ~/.local/share/icons`.
 The stored ii `config.json` has an empty weather city; set yours in ii Settings, Weather.
 It backs up whatever it overwrites to `~/.local/state/home-sync/`.
 
@@ -106,7 +111,7 @@ DIFFERS / missing. Nothing is written; copy by hand with `sudo install -m644 asu
   `etc/plymouth/plymouthd.conf`, `usr/local/share/fonts/LokConsoleMono-*.ttf` and `usr/share/plymouth/themes/lok` before `mkinitcpio -P` (images drawn by
   `asus/src/plymouth-lok/make-images.py`; write the contact line to `/etc/plymouth/lok-note` and run it first, `note.png` is not in the repo), `etc/systemd/system/greetd.service.d/wait-gpu.conf`. Disk, login and keyring
   password must be the same for the one-password boot; without an encrypted disk remove `[initial_session]` from greetd's config.
-- PAM (`etc/pam.d/sudo`, `polkit-1`, `greetd`, `kde-fingerprint`) only after the fingerprint
+- PAM (`etc/pam.d/sudo`, `polkit-1`, `greetd`) only after the fingerprint
   stack from step 8 works; a broken PAM line locks you out of sudo. Keep a root shell open.
 
 ## 8. Local builds (this laptop's hardware)
@@ -118,8 +123,6 @@ Sources in `asus/src/`, history in the ops log (`~/.local/share/asus-arch-ops/`)
   `makepkg -si`), PAM helper `pam-safe`, fprintd shim, patches. rust-fp-fprintd-local was built
   the same way; see the fingerprint entries in the ops log before rebuilding.
 - `battery-limit/` — EC charge limit script, service and sudoers rule.
-- `~/.local/src/aur-local/linux-3-finger-drag-git` (restored in step 3) — patched AUR package
-  for Plasma's three-finger drag: `makepkg -si` there.
 - `fw-ectool-git` comes from the AUR (step 1).
 
 ## 9. Check

@@ -47,20 +47,20 @@ Singleton {
     // Internals
 
     function updateWindowList() {
-        getClients.running = true;
+        getClients.refresh();
     }
 
     function updateLayers() {
-        getLayers.running = true;
+        getLayers.refresh();
     }
 
     function updateMonitors() {
-        getMonitors.running = true;
+        getMonitors.refresh();
     }
 
     function updateWorkspaces() {
-        getWorkspaces.running = true;
-        getActiveWorkspace.running = true;
+        getWorkspaces.refresh();
+        getActiveWorkspace.refresh();
     }
 
     function updateAll() {
@@ -89,17 +89,48 @@ Singleton {
         function onRawEvent(event) {
             // console.log("Hyprland raw event:", event.name);
             if (["openlayer", "closelayer", "screencast", "kineticscroll"].includes(event.name)) return;
-            updateAll()
+            // These only change the window list; terminals with a spinner in the title send several a second
+            if (["windowtitle", "windowtitlev2", "activewindow", "activewindowv2"].includes(event.name)) coalesce.windowsOnly = coalesce.running ? coalesce.windowsOnly : true;
+            else coalesce.windowsOnly = false;
+            if (!coalesce.running) coalesce.start();
         }
     }
 
-    Process {
+    Timer { // one user action sends a burst of events
+        id: coalesce
+        property bool windowsOnly: false
+        interval: 30
+        onTriggered: windowsOnly ? root.updateWindowList() : root.updateAll()
+    }
+
+    component Query: Process {
+        property bool again: false
+        function refresh() {
+            if (running) again = true; // the running query may have read the state before this change
+            else running = true;
+        }
+        onRunningChanged: {
+            if (running || !again) return;
+            again = false;
+            running = true;
+        }
+    }
+
+    function parse(text, fallback) {
+        try {
+            return JSON.parse(text);
+        } catch (e) { // hyprctl prints a plain message while Hyprland is reloading or leaving
+            return fallback;
+        }
+    }
+
+    Query {
         id: getClients
         command: ["hyprctl", "clients", "-j"]
         stdout: StdioCollector {
             id: clientsCollector
             onStreamFinished: {
-                root.windowList = JSON.parse(clientsCollector.text)
+                root.windowList = root.parse(clientsCollector.text, root.windowList)
                 let tempWinByAddress = {};
                 for (var i = 0; i < root.windowList.length; ++i) {
                     var win = root.windowList[i];
@@ -111,35 +142,35 @@ Singleton {
         }
     }
 
-    Process {
+    Query {
         id: getMonitors
         command: ["hyprctl", "monitors", "-j"]
         stdout: StdioCollector {
             id: monitorsCollector
             onStreamFinished: {
-                root.monitors = JSON.parse(monitorsCollector.text);
+                root.monitors = root.parse(monitorsCollector.text, root.monitors);
             }
         }
     }
 
-    Process {
+    Query {
         id: getLayers
         command: ["hyprctl", "layers", "-j"]
         stdout: StdioCollector {
             id: layersCollector
             onStreamFinished: {
-                root.layers = JSON.parse(layersCollector.text);
+                root.layers = root.parse(layersCollector.text, root.layers);
             }
         }
     }
 
-    Process {
+    Query {
         id: getWorkspaces
         command: ["hyprctl", "workspaces", "-j"]
         stdout: StdioCollector {
             id: workspacesCollector
             onStreamFinished: {
-                var rawWorkspaces = JSON.parse(workspacesCollector.text);
+                var rawWorkspaces = root.parse(workspacesCollector.text, root.workspaces);
                 // Filter out invalid workspace ids (e.g. lock-screen temp workspace 2147483647 - N)
                 root.workspaces = rawWorkspaces.filter(ws => ws.id >= 1 && ws.id <= 100);
                 let tempWorkspaceById = {};
@@ -153,13 +184,13 @@ Singleton {
         }
     }
 
-    Process {
+    Query {
         id: getActiveWorkspace
         command: ["hyprctl", "activeworkspace", "-j"]
         stdout: StdioCollector {
             id: activeWorkspaceCollector
             onStreamFinished: {
-                root.activeWorkspace = JSON.parse(activeWorkspaceCollector.text);
+                root.activeWorkspace = root.parse(activeWorkspaceCollector.text, root.activeWorkspace);
             }
         }
     }
