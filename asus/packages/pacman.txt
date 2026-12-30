@@ -120,6 +120,7 @@ vpl-gpu-rt
 vulkan-intel
 webkit2gtk-4.1
 wimlib
+winc
 wireless-regdb
 wpa_supplicant
 wqy-microhei
