@@ -9,7 +9,7 @@ browser = "~/.config/hypr/hyprland/scripts/launch_first_available.sh 'brave-orig
 terminal = "~/.config/hypr/hyprland/scripts/launch_first_available.sh 'kitty -1' 'ghostty' 'foot' 'alacritty' 'wezterm' 'konsole' 'kgx' 'uxterm' 'xterm'"
 
 -- fish is not installed (asus 2026-11-24): the dots' last-resort fallbacks use zsh instead.
-fileManager = "~/.config/hypr/hyprland/scripts/launch_first_available.sh 'dolphin' 'nautilus' 'nemo' 'thunar' 'kitty -1 zsh -ic yazi'"
+fileManager = "~/.config/hypr/hyprland/scripts/launch_first_available.sh 'luciole' 'dolphin' 'nautilus' 'nemo' 'thunar' 'kitty -1 zsh -ic yazi'"
 taskManager = "~/.config/hypr/hyprland/scripts/launch_first_available.sh 'command -v btop && kitty -1 zsh -ic btop' 'gnome-system-monitor' 'plasma-systemmonitor --page-name Processes'"
 
 -- One settings window: a second Super+I focuses it (2026-12-27).

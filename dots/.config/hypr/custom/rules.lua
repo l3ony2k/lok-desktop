@@ -39,3 +39,11 @@ for i, ws in ipairs({ "w[tv1]s[false]", "f[1]s[false]" }) do
         border_size = 0,
     })
 end
+
+-- Luciole's Open/Save windows for other programs (portal) float, sized like the KDE ones were.
+hl.window_rule({
+    match = { class = "dev.noctalia.luciole-chooser" },
+    float = true,
+    center = true,
+    size = "monitor_w*0.6 monitor_h*0.65",
+})

@@ -55,6 +55,8 @@ LINKS=(
   ".config/fastfetch/config.jsonc|asus/home/.config/fastfetch/config.jsonc"
   ".config/noctalia|asus/home/.config/noctalia"
   ".config/luciole/config.toml|asus/home/.config/luciole/config.toml"
+  ".config/xdg-desktop-portal/hyprland-portals.conf|dots/.config/xdg-desktop-portal/hyprland-portals.conf"
+  ".local/share/dbus-1/services/org.freedesktop.FileManager1.service|asus/home/.local/share/dbus-1/services/org.freedesktop.FileManager1.service"
   # --- helper scripts ---
   ".local/bin/top-apps|asus/home/.local/bin/top-apps"
   ".local/bin/ii-restart|asus/home/.local/bin/ii-restart"
