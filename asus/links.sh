@@ -36,6 +36,7 @@ LINKS=(
   ".config/fontconfig/fonts.conf|dots/.config/fontconfig/fonts.conf"
   ".config/fontconfig/conf.d/10-plex-text-weight.conf|dots/.config/fontconfig/conf.d/10-plex-text-weight.conf"
   ".config/matugen/config.toml|dots/.config/matugen/config.toml"
+  ".config/matugen/templates/luciole/colors.toml|dots/.config/matugen/templates/luciole/colors.toml"
   # --- shell / git ---
   # zsh reads these from $ZDOTDIR = ~/.config/zsh (set in /etc/zsh/zshenv, see asus/system)
   ".config/zsh/.zshrc|asus/home/.config/zsh/.zshrc"
@@ -53,6 +54,7 @@ LINKS=(
   ".config/nnn/tmux.conf|asus/home/.config/nnn/tmux.conf"
   ".config/fastfetch/config.jsonc|asus/home/.config/fastfetch/config.jsonc"
   ".config/noctalia|asus/home/.config/noctalia"
+  ".config/luciole/config.toml|asus/home/.config/luciole/config.toml"
   # --- helper scripts ---
   ".local/bin/top-apps|asus/home/.local/bin/top-apps"
   ".local/bin/ii-restart|asus/home/.local/bin/ii-restart"

@@ -35,3 +35,8 @@ output_path = '~/.local/state/quickshell/user/generated/color.txt'
 [templates.wallpaper]
 input_path = '~/.config/matugen/templates/wallpaper.txt'
 output_path = '~/.local/state/quickshell/user/generated/wallpaper/path.txt'
+
+# Luciole file manager; reloads live (2026-12-30)
+[templates.luciole]
+input_path = '~/.config/matugen/templates/luciole/colors.toml'
+output_path = '~/.config/luciole/colors.toml'
