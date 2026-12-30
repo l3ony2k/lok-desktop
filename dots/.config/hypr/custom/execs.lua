@@ -8,6 +8,9 @@ hl.on("hyprland.start", function()
     -- Hyprland starts can hang the login. It stays off by itself after a crash (see the script).
     hl.exec_cmd("sleep 4 && $HOME/.local/bin/kinetic-scroll load")
 
+    -- Title bars on floating windows, the same way and after it.
+    hl.exec_cmd("sleep 8 && $HOME/.local/bin/title-bars load")
+
     -- Input method framework (rime / 雾凇拼音 runs inside it)
     hl.exec_cmd("fcitx5 -d --replace")
 

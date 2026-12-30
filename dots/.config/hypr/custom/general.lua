@@ -121,3 +121,6 @@ require("custom.displays")
 
 -- Workspaces 1-10 on the laptop, 11-20 on the first external screen, moved and returned on unplug/plug.
 require("custom.screens")
+
+-- Title bars on floating windows. Does nothing until the plugin is in (~/.local/bin/title-bars).
+pcall(function() require("custom.bars").setup() end)

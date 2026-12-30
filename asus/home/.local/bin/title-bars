@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Title bars on floating windows (Hyprland plugin hyprbars), and what their buttons do.
+#   title-bars load [--force] | unload | status
+#   title-bars close | maximize | minimize   the active window
+#   title-bars restore                       bring the last minimized window back, here
+#   title-bars update                        fetch the hyprbars version made for the running Hyprland
+# Look and exceptions: hypr/custom/bars.lua. Source: ~/.dotfiles/asus/src/hyprbars (BSD).
+# Like kinetic-scroll, it is rebuilt here when Hyprland changed and stays off after a crash.
+set -uo pipefail
+SRC=$HOME/.dotfiles/asus/src/hyprbars
+LIB=$HOME/.local/lib/hyprbars
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/hyprbars
+CRASH=${XDG_CACHE_HOME:-$HOME/.cache}/hyprland
+MIN=special:minimized
+STACK=${XDG_RUNTIME_DIR:-/tmp}/title-bars-${HYPRLAND_INSTANCE_SIGNATURE:-none}
+say() { echo "$2"; [ -t 1 ] || setsid -f notify-send -a "Title bars" -u "$1" "Title bars" "$2" >/dev/null 2>&1; }
+loaded() { hyprctl plugin list 2>/dev/null | grep -q '^Plugin hyprbars'; }
+crashed() { [ -e "$STATE/session" ] && find "$CRASH" -name 'hyprlandCrashReport*' -newer "$STATE/session" -exec grep -lq 'running with plugins' {} \; -print 2>/dev/null | grep -q .; }
+do_() { hyprctl dispatch "$1" >/dev/null; }
+
+case ${1:-status} in
+close) do_ 'hl.dsp.window.close()' ;;
+maximize) do_ 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })' ;;
+minimize)
+  a=$(hyprctl activewindow -j | jq -r '.address // empty'); [ -n "$a" ] || exit 0
+  echo "$a" >> "$STACK"
+  do_ "hl.dsp.window.move({ workspace = \"$MIN\", follow = false, window = \"address:$a\" })" ;;
+restore)
+  here=$(hyprctl activeworkspace -j | jq -r .id)
+  hidden=$(hyprctl clients -j | jq -r --arg w "$MIN" '.[]|select(.workspace.name==$w)|.address')
+  [ -n "$hidden" ] || exit 0
+  a=$(tac "$STACK" 2>/dev/null | grep -m1 -xF "$hidden") || a=${hidden%%$'\n'*}
+  [ -e "$STACK" ] && { grep -vxF "$a" "$STACK" > "$STACK.new"; mv "$STACK.new" "$STACK"; }
+  do_ "hl.dsp.window.move({ workspace = \"$here\", follow = false, window = \"address:$a\" })"
+  do_ "hl.dsp.focus({ window = \"address:$a\" })" ;;
+status) loaded && echo loaded || echo "not loaded" ;;
+unload) for f in "$LIB"/*.so; do hyprctl plugin unload "$f" >/dev/null; done; rm -f "$STATE/loading" "$STATE/session"; loaded && exit 1; echo unloaded ;;
+update)
+  commit=$(hyprctl version -j | jq -r .commit); tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+  git clone -q https://github.com/hyprwm/hyprland-plugins "$tmp/p" || exit 1
+  pin=$(grep -oE "\"$commit\", *\"[0-9a-f]{40}\"" "$tmp/p/hyprpm.toml" | grep -oE '[0-9a-f]{40}"$' | tr -d '"')
+  [ -n "$pin" ] || { echo "No hyprbars version for this Hyprland yet ($commit)"; exit 1; }
+  git -C "$tmp/p" checkout -q "$pin" || exit 1
+  rm -f "$SRC"/*.cpp "$SRC"/*.hpp; cp "$tmp/p/hyprbars/"{*.cpp,*.hpp,Makefile,README.md} "$SRC/"
+  echo "$pin for Hyprland $commit, unmodified" > "$SRC/UPSTREAM"
+  echo "Updated to $pin. Review with git diff, then: title-bars load" ;;
+load)
+  loaded && { echo "already loaded"; exit 0; }
+  mkdir -p "$LIB" "$STATE"
+  if [ "${2:-}" != --force ] && { [ -e "$STATE/loading" ] || crashed; }; then
+    say critical "Off, because Hyprland crashed or froze last time they were on. To try again: title-bars load --force"; exit 1
+  fi
+  rm -f "$STATE/loading" "$STATE/session"
+  hash=$(hyprctl version -j | jq -r .commit); [ -n "$hash" ] && [ "$hash" != null ] || { echo "Hyprland is not reachable"; exit 1; }
+  so=$LIB/${hash:0:12}-$(cat "$SRC"/*.cpp "$SRC"/*.hpp | sha256sum | cut -c1-8).so
+  if [ ! -e "$so" ]; then
+    tmp=$(mktemp -d); cp "$SRC"/{*.cpp,*.hpp,Makefile} "$tmp"
+    if ! make -C "$tmp" > "$STATE/build.log" 2>&1; then
+      rm -rf "$tmp"; say normal "Do not build for this Hyprland version. Try: title-bars update. Log: $STATE/build.log"; exit 1
+    fi
+    rm -f "$LIB"/*.so; mv "$tmp/hyprbars.so" "$so"; rm -rf "$tmp"
+  fi
+  touch "$STATE/loading"; sync "$STATE/loading"
+  out=$(hyprctl plugin load "$so" 2>&1); sleep 1
+  if ! loaded; then rm -f "$STATE/loading"; say normal "Could not be loaded: ${out:0:120}"; exit 1; fi
+  hyprctl eval "require('custom.bars').setup()"
+  mv "$STATE/loading" "$STATE/session"; echo loaded ;;
+*) sed -n 2,8p "$0"; exit 2 ;;
+esac

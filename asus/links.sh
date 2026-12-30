@@ -78,6 +78,7 @@ LINKS=(
   ".local/bin/idle-suspend|asus/home/.local/bin/idle-suspend"
   ".local/bin/awake|asus/home/.local/bin/awake"
   ".local/bin/kinetic-scroll|asus/home/.local/bin/kinetic-scroll"
+  ".local/bin/title-bars|asus/home/.local/bin/title-bars"
   ".local/bin/lid-coffee|asus/home/.local/bin/lid-coffee"
   ".local/bin/power-key-session|asus/home/.local/bin/power-key-session"
   ".local/bin/sleep-lock-delay|asus/home/.local/bin/sleep-lock-delay"
