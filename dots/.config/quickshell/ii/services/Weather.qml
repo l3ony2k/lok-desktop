@@ -26,7 +26,7 @@ Singleton {
     property var location: ({
         valid: false,
         lat: 0,
-        lon: 0
+        long: 0
     })
 
     property var data: ({
@@ -60,8 +60,8 @@ Singleton {
         if (root.useUSCS) {
             temp.wind = (data?.current?.windspeedMiles || 0) + " mph";
             temp.precip = (data?.current?.precipInches || 0) + " in";
-            temp.visib = (data?.current?.visibilityMiles || 0) + " m";
-            temp.press = (data?.current?.pressureInches || 0) + " psi";
+            temp.visib = (data?.current?.visibilityMiles || 0) + " mi";
+            temp.press = (data?.current?.pressureInches || 0) + " inHg";
             temp.temp += (data?.current?.temp_F || 0);
             temp.tempFeelsLike += (data?.current?.FeelsLikeF || 0);
             temp.temp += "°F";
@@ -80,26 +80,30 @@ Singleton {
         root.data = temp;
     }
 
+    // Several settings load at once: one request per change set, and a newer one replaces the old
     function getData() {
-        let command = "curl -s wttr.in";
-
-        if (root.gpsActive && root.location.valid) {
-            command += `/${root.location.lat},${root.location.long}`;
-        } else {
-            command += `/${formatCityName(root.city)}`;
-        }
-
-        // format as json
-        command += "?format=j1";
-        command += " | ";
-        // only take the current weather, location, asytronmy data
-        command += "jq '{current: .current_condition[0], location: .nearest_area[0], astronomy: .weather[0].astronomy[0]}'";
-        fetcher.command[2] = command;
-        fetcher.running = true;
+        if (Config.ready) Qt.callLater(root.fetch);
+    }
+    Connections {
+        target: Config
+        function onReadyChanged() { root.getData(); }
     }
 
-    function formatCityName(cityName) {
-        return cityName.trim().split(/\s+/).join('+');
+    function fetch() {
+        const place = root.gpsActive && root.location.valid ? `${root.location.lat},${root.location.long}`
+            : root.city.trim().split(/\s+/).map(encodeURIComponent).join("+");
+        // only take the current weather, location and astronomy data
+        fetcher.exec(["bash", "-c", `set -o pipefail; curl -sf --max-time 25 "$1" |
+            jq -e '{current: .current_condition[0], location: .nearest_area[0], astronomy: .weather[0].astronomy[0]}'`,
+            "_", `https://wttr.in/${place}?format=j1`]);
+    }
+
+    // No network yet (login, wake-up) or the site is down: try again soon, then less often
+    property int failures: 0
+    Timer {
+        id: retryTimer
+        interval: Math.min(root.fetchInterval, 30000 * Math.pow(2, root.failures - 1))
+        onTriggered: root.getData()
     }
 
     Component.onCompleted: {
@@ -110,7 +114,10 @@ Singleton {
 
     Process {
         id: fetcher
-        command: ["bash", "-c", ""]
+        onExited: exitCode => {
+            if (exitCode === 0) { root.failures = 0; retryTimer.stop(); }
+            else if (exitCode !== 15) { root.failures = Math.min(root.failures + 1, 10); retryTimer.restart(); }
+        }
         stdout: StdioCollector {
             onStreamFinished: {
                 if (text.length === 0)

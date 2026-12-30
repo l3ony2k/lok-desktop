@@ -67,7 +67,9 @@ Rectangle {
                 StyledTextInput {
                     id: addressInput
                     anchors.fill: parent
-                    padding: 10
+                    leftPadding: 10
+                    rightPadding: 10
+                    verticalAlignment: TextInput.AlignVCenter
                     text: root.directory
 
                     Keys.onPressed: event => {

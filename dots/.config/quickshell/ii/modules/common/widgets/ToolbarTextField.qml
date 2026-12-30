@@ -11,7 +11,11 @@ TextField {
 
     Layout.fillHeight: true
     implicitWidth: 200
-    padding: 10
+    // Side padding only: the field is as tall as its toolbar (24 px), so vertical padding cuts the text
+    padding: 0
+    leftPadding: 8
+    rightPadding: 8
+    verticalAlignment: TextInput.AlignVCenter
 
     placeholderTextColor: Appearance.colors.colSubtext
     color: Appearance.colors.colOnLayer1

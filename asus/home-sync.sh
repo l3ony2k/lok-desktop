@@ -31,7 +31,7 @@ MANIFEST=(
   # Winc themes: Winc refuses symlinks
   .config/winc/themes
   # apps: flags, launchers, toolkit settings
-  .config/brave-origin-flags.conf .config/spotify-launcher.conf .config/gtk-2.0/gtkrc .config/gtk-3.0/settings.ini .config/gtk-4.0/settings.ini
+  .config/brave-origin-flags.conf .config/spotify-launcher.conf .config/gtk-2.0/gtkrc .config/gtk-3.0/settings.ini .config/gtk-4.0/settings.ini .config/kded5rc
   .local/share/applications/onekey-wallet.desktop
   .local/share/applications/windows-11.desktop
   .local/share/applications/workflowy.desktop .local/share/workflowy-nomenu/launch.sh

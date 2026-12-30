@@ -124,7 +124,7 @@ Singleton {
         }
     }
 
-    // ---------- remote: inbound SSH (polled) ----------
+    // ---------- remote: inbound SSH and RustDesk (polled) ----------
     // off = nothing listens on port 22; active = an established connection to port 22. Read from
     // /proc/net/tcp{,6}, so a poll starts no process. Peers on the tailnet are named from
     // `tailscale status` ("macbook (Tailscale)"), asked only when an unknown address shows up.
@@ -132,7 +132,8 @@ Singleton {
     property var remoteIps: []
     property var tailnetNames: ({}) // ip -> name
     property real tailnetAskedAt: 0
-    readonly property var remotePeers: remoteIps.map(ip => tailnetNames[ip] ? `${tailnetNames[ip]} (Tailscale)` : ip)
+    property bool rustdesk: false
+    readonly property var remotePeers: (rustdesk ? ["RustDesk"] : []).concat(remoteIps.map(ip => tailnetNames[ip] ? `${tailnetNames[ip]} (Tailscale)` : ip))
     property var tcp4: ({ up: false, ips: [] })
     property var tcp6: ({ up: false, ips: [] })
 
@@ -173,6 +174,13 @@ Singleton {
     }
     FileView { id: tcp4File; path: "/proc/net/tcp"; onLoaded: { root.tcp4 = root.parseTcp(text()); root.updateRemote(); } }
     FileView { id: tcp6File; path: "/proc/net/tcp6"; printErrors: false; onLoaded: { root.tcp6 = root.parseTcp(text()); root.updateRemote(); } }
+    // RustDesk runs its connection manager only while somebody is connected; it listens on ipc_cm
+    FileView {
+        id: unixFile
+        path: "/proc/net/unix"
+        printErrors: false
+        onLoaded: root.rustdesk = /^\S+ \S+ \S+ 00010000 .*\/RustDesk-\d+\/ipc_cm$/m.test(text())
+    }
     Process {
         id: tailnetProc
         command: ["tailscale", "status"]
@@ -191,7 +199,7 @@ Singleton {
         interval: 3000
         running: true
         repeat: true
-        onTriggered: { tcp4File.reload(); tcp6File.reload(); }
+        onTriggered: { tcp4File.reload(); tcp6File.reload(); unixFile.reload(); }
     }
 
     // ---------- states ----------

@@ -4,6 +4,7 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
 import QtQuick
+import Qt.labs.folderlistmodel
 import QtQuick.Controls
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
@@ -326,7 +327,12 @@ MouseArea {
                         }
 
                         model: Wallpapers.folderModel
-                        onModelChanged: currentIndex = 0
+                        // The model object stays the same when the filter or folder changes
+                        Connections {
+                            target: Wallpapers
+                            function onSearchQueryChanged() { grid.currentIndex = 0; }
+                            function onDirectoryChanged() { grid.currentIndex = 0; }
+                        }
                         delegate: WallpaperDirectoryItem {
                             required property var modelData
                             required property int index
@@ -355,6 +361,13 @@ MouseArea {
                                 radius: wallpaperGridBackground.radius
                             }
                         }
+                    }
+
+                    PagePlaceholder {
+                        shown: Wallpapers.folderModel.count === 0 && Wallpapers.folderModel.status === FolderListModel.Ready
+                        icon: Wallpapers.searchQuery.length > 0 ? "search_off" : "image"
+                        title: Wallpapers.searchQuery.length > 0 ? Translation.tr("No matches") : Translation.tr("No images here")
+                        shape: MaterialShape.Shape.Cookie7Sided
                     }
 
                     Row {

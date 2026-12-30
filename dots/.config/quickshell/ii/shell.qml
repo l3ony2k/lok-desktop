@@ -30,7 +30,6 @@ ShellRoot {
         ConflictKiller.load()
         Cliphist.refresh()
         Wallpapers.load()
-        Updates.load()
         Hyprlock.load()
         TitleBars.load()
     }

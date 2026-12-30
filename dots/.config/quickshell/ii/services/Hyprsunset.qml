@@ -79,27 +79,30 @@ Singleton {
         }
     }
 
-    function startHyprsunset() {
-        Quickshell.execDetached(["bash", "-c", `pidof hyprsunset || hyprsunset`]);
+    // Start hyprsunset when it is not running, then retry until it answers: right after a start its
+    // socket is not there yet and the command would be lost. A newer value replaces a running attempt.
+    Process { id: applyProc }
+    function applyTemperature(kelvin) {
+        applyProc.exec(["bash", "-c", `
+            pidof hyprsunset >/dev/null || setsid -f hyprsunset >/dev/null 2>&1
+            for _ in {1..30}; do
+                [ "$(hyprctl hyprsunset temperature "$1" 2>/dev/null)" = ok ] && exit 0
+                sleep 0.1
+            done; exit 1`, "_", `${kelvin}`]);
     }
 
     function load() {
-        root.startHyprsunset();
         root.ensureState();
     }
 
     function enableTemperature() {
         root.temperatureActive = true;
-
-        // console.log("[Hyprsunset] Enabling");
-        root.startHyprsunset();
-        Quickshell.execDetached(["bash", "-c", `hyprctl hyprsunset temperature ${root.colorTemperature}`]);
+        root.applyTemperature(root.colorTemperature);
     }
 
     function disableTemperature() {
         root.temperatureActive = false;
-        // console.log("[Hyprsunset] Disabling");
-        Quickshell.execDetached(["bash", "-c", `hyprctl hyprsunset temperature ${root.defaultColorTemperature}`]);
+        root.applyTemperature(root.defaultColorTemperature);
     }
 
     function fetchState() {
@@ -143,7 +146,7 @@ Singleton {
         target: Config.options.light.night
         function onColorTemperatureChanged() {
             if (!root.temperatureActive) return;
-            Quickshell.execDetached(["hyprctl", "hyprsunset", "temperature", `${Config.options.light.night.colorTemperature}`]);
+            root.applyTemperature(Config.options.light.night.colorTemperature);
         }
     }
 }

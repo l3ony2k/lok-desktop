@@ -92,7 +92,7 @@ Singleton {
 
     Process {
         id: watcher
-        command: ["podsctl", "watch"]
+        command: ["setpriv", "--pdeathsig", "TERM", "podsctl", "watch"] // dies with Quickshell (restarts left one behind each)
         running: true
         stdout: SplitParser {
             onRead: line => {

@@ -39,7 +39,7 @@ Scope {
 
             // id -> { x, y, w, h (handle rect, screen logical px), addrX, addrY, cursor }
             readonly property var handles: {
-                const mon = HyprlandData.monitors.find(m => m.name === screenScope.modelData.name);
+                const mon = HyprlandData.monitors.find(m => m.name === screenScope.modelData?.name);
                 if (!mon || !mon.activeWorkspace) return ({});
                 const wsId = mon.activeWorkspace.id;
                 const all = HyprlandData.windowList.filter(w => w.workspace?.id === wsId && !w.hidden && w.mapped !== false);
