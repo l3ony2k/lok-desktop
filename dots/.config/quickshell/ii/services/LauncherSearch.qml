@@ -76,12 +76,6 @@ Singleton {
             }
         },
         {
-            action: "konachanwallpaper",
-            execute: () => {
-                Quickshell.execDetached([Quickshell.shellPath("scripts/colors/random/random_konachan_wall.sh")]);
-            }
-        },
-        {
             action: "light",
             execute: () => {
                 Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--mode", "light", "--noswitch"]);
@@ -116,7 +110,7 @@ Singleton {
     ]
 
     // Combined built-in and user actions
-    property var allActions: searchActions.filter(a => !(a.action === "konachanwallpaper" && Config.options.policies.weeb === 0) && !(a.action === "accentcolor" && Appearance.lok)).concat(userActionScripts)
+    property var allActions: searchActions.filter(a => !(a.action === "accentcolor" && Appearance.lok)).concat(userActionScripts)
 
     property string mathResult: ""
     // Names of everything in PATH, read when search opens, so "is this a command?" is answered while typing

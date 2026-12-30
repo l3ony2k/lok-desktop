@@ -145,8 +145,6 @@ Singleton {
     // Asked for only when the controller answers 401, in this order: Twinnel's
     // helper (it knows the secret mihomo loaded, also after a change), the
     // keyring, the user. A controller without a secret ignores the header.
-    // The keyring entry is separate: KeyringStorage rewrites all of its data
-    // on every save.
     readonly property list<string> secretAttributes: ["application", "illogical-impulse-mihomo", "key", "controller-secret"]
 
     property list<string> refusedSecrets: [] // since the last accepted one, in this round

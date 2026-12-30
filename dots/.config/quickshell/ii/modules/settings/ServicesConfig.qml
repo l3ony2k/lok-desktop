@@ -8,24 +8,6 @@ ContentPage {
     forceWidth: true
 
     ContentSection {
-        visible: Config.options.policies.ai !== 0 // AI is off
-        icon: "neurology"
-        title: Translation.tr("AI")
-
-        MaterialTextArea {
-            Layout.fillWidth: true
-            placeholderText: Translation.tr("System prompt")
-            text: Config.options.ai.systemPrompt
-            wrapMode: TextEdit.Wrap
-            onTextChanged: {
-                Qt.callLater(() => {
-                    Config.options.ai.systemPrompt = text;
-                });
-            }
-        }
-    }
-
-    ContentSection {
         icon: "music_cast"
         title: Translation.tr("Find song")
 

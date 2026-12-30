@@ -13,20 +13,14 @@ Item {
     // lok: 9 logical = 12 device px at 1.333, so every inset and gap between cards is a whole pixel (same on both sidebars)
     property int sidebarPadding: Appearance.lok ? 9 : 10
     anchors.fill: parent
-    property bool aiChatEnabled: Config.options.policies.ai !== 0
     property bool translatorEnabled: Config.options.sidebar.translator.enable
     property bool dashboardEnabled: Config.options.sidebar.dashboard?.enable ?? false
-    property bool animeEnabled: Config.options.policies.weeb !== 0
-    property bool animeCloset: Config.options.policies.weeb === 2
     property var tabButtonList: [
         ...(root.dashboardEnabled ? [{"icon": "monitoring", "name": Translation.tr("Dashboard")}] : []),
-        ...(root.aiChatEnabled ? [{"icon": "neurology", "name": Translation.tr("Intelligence")}] : []),
-        ...(root.translatorEnabled ? [{"icon": "translate", "name": Translation.tr("Translator")}] : []),
-        ...((root.animeEnabled && !root.animeCloset) ? [{"icon": "bookmark_heart", "name": Translation.tr("Anime")}] : [])
+        ...(root.translatorEnabled ? [{"icon": "translate", "name": Translation.tr("Translator")}] : [])
     ]
     property int tabCount: swipeView.count
     readonly property bool placeholderNeeded: root.tabButtonList.length === 0
-        || (!root.dashboardEnabled && !root.aiChatEnabled && !root.translatorEnabled && root.animeCloset)
 
     // Pages are created once and kept. contentChildren used to call createObject() inside its
     // binding, so every re-evaluation (e.g. tabButtonList changing when the translation loads at
@@ -46,9 +40,7 @@ Item {
         }
     }
     onDashboardEnabledChanged: if (!dashboardEnabled) dropPage("dashboard")
-    onAiChatEnabledChanged: if (!aiChatEnabled) dropPage("aiChat")
     onTranslatorEnabledChanged: if (!translatorEnabled) dropPage("translator")
-    onAnimeEnabledChanged: if (!animeEnabled) dropPage("anime")
     onPlaceholderNeededChanged: if (!placeholderNeeded) dropPage("placeholder")
 
     function focusActiveItem() {
@@ -115,10 +107,8 @@ Item {
 
                 contentChildren: [
                     ...(root.dashboardEnabled ? [root.page("dashboard", dashboard)] : []),
-                    ...(root.aiChatEnabled ? [root.page("aiChat", aiChat)] : []),
                     ...(root.translatorEnabled ? [root.page("translator", translator)] : []),
                     ...(root.placeholderNeeded ? [root.page("placeholder", placeholder)] : []),
-                    ...(root.animeEnabled ? [root.page("anime", anime)] : []),
                 ]
             }
         }
@@ -128,23 +118,15 @@ Item {
             Dashboard {}
         }
         Component {
-            id: aiChat
-            AiChat {}
-        }
-        Component {
             id: translator
             Translator {}
-        }
-        Component {
-            id: anime
-            Anime {}
         }
         Component {
             id: placeholder
             Item {
                 StyledText {
                     anchors.centerIn: parent
-                    text: root.animeCloset ? Translation.tr("Nothing") : Translation.tr("Enjoy your empty sidebar...")
+                    text: Translation.tr("Enjoy your empty sidebar...")
                     color: Appearance.colors.colSubtext
                 }
             }
