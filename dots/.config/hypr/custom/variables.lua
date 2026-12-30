@@ -14,3 +14,6 @@ taskManager = "~/.config/hypr/hyprland/scripts/launch_first_available.sh 'gnome-
 
 -- One settings window: a second Super+I focuses it (2026-12-27).
 settingsApp = "~/.local/bin/ii-settings"
+
+-- Winc first (2026-12-30); the rest is the default list.
+codeEditor = "~/.config/hypr/hyprland/scripts/launch_first_available.sh 'winc' 'windsurf' 'antigravity' 'code' 'codium' 'cursor' 'zed' 'zedit' 'zeditor' 'kate' 'gnome-text-editor' 'emacs' 'command -v nvim && kitty -1 nvim' 'command -v micro && kitty -1 micro'"
