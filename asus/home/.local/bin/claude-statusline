@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Claude Code status line: path, git branch, model + effort, context left, time.
+IFS=$'\x1f' read -r dir model effort left < <(jq -r '[
+  .workspace.current_dir // .cwd // "",
+  .model.display_name // "",
+  .effort.level // "",
+  (.context_window.remaining_percentage // "" | if type == "number" then floor else . end)
+] | map(tostring) | join("\u001f")')
+
+c() { printf '\033[38;5;%sm%s\033[0m' "$1" "$2"; }
+
+path=$dir
+[[ $dir == "$HOME" || $dir == "$HOME"/* ]] && path="~${dir#"$HOME"}"
+out=$(c 68 "$path")
+
+if branch=$(git -C "$dir" symbolic-ref --short -q HEAD 2>/dev/null ||
+            git -C "$dir" rev-parse --short HEAD 2>/dev/null); then
+  [[ -n $(git --no-optional-locks -C "$dir" status --porcelain 2>/dev/null | head -n 1) ]] && branch+=' *'
+  out+=" $(c 179 $'\uf418'" $branch")"
+fi
+[[ -n $model ]] && out+="  $(c 168 "$model")"
+[[ -n $effort ]] && out+=" $(c 37 "$effort")"
+if [[ -n $left ]]; then
+  color=71
+  ((left <= 40)) && color=179
+  ((left <= 15)) && color=167
+  out+="  $(c $color "$left% left")"
+fi
+printf '%s  %s\n' "$out" "$(c 66 "$(date +%H:%M:%S)")"
