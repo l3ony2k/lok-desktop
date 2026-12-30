@@ -10,12 +10,12 @@ Singleton {
     id: root
 
     function isPinned(appId) {
-        return Config.options.dock.pinnedApps.indexOf(appId) !== -1;
+        return Config.options.dock.pinnedApps.some(id => id.toLowerCase() === appId.toLowerCase());
     }
 
     function togglePin(appId) {
         if (root.isPinned(appId)) {
-            Config.options.dock.pinnedApps = Config.options.dock.pinnedApps.filter(id => id !== appId)
+            Config.options.dock.pinnedApps = Config.options.dock.pinnedApps.filter(id => id.toLowerCase() !== appId.toLowerCase())
         } else {
             Config.options.dock.pinnedApps = Config.options.dock.pinnedApps.concat([appId])
         }
@@ -26,11 +26,35 @@ Singleton {
         return HyprlandData.clientForToplevel(toplevel)?.workspace?.name === "special:minimized";
     }
 
-    function activate(toplevel) {
-        if (root.isMinimized(toplevel))
-            Quickshell.execDetached([`${Quickshell.env("HOME")}/.local/bin/title-bars`, "restore", `0x${toplevel.HyprlandToplevel.address}`]);
-        else
-            toplevel.activate();
+    readonly property int minimizedCount: HyprlandData.windowList.filter(w => w.workspace?.name === "special:minimized").length
+
+    function run(action, toplevels) {
+        Quickshell.execDetached([`${Quickshell.env("HOME")}/.local/bin/title-bars`, action, ...toplevels.map(t => `0x${t.HyprlandToplevel.address}`)]);
+    }
+    // Bring windows to the front, from wherever they are. Focusing alone does not raise a window in Hyprland.
+    function show(toplevels) {
+        root.run("show", toplevels);
+    }
+    function minimize(toplevels) {
+        root.run("minimize", toplevels);
+    }
+
+    // Click on an icon, as in a taskbar: open the program; or bring its last used window to the front; or, when it
+    // already is in front, minimize it. With more windows, further clicks go through them.
+    function click(app, desktopEntry) {
+        const windows = app.toplevels;
+        if (windows.length === 0) {
+            desktopEntry?.execute();
+            return;
+        }
+        const front = windows.findIndex(w => w.activated && !root.isMinimized(w));
+        if (front !== -1) {
+            if (windows.length === 1) root.minimize(windows);
+            else root.show([windows[(front + 1) % windows.length]]);
+            return;
+        }
+        const age = w => (root.isMinimized(w) ? 10000 : 0) + (HyprlandData.clientForToplevel(w)?.focusHistoryID ?? 9999);
+        root.show([windows.reduce((best, w) => age(w) < age(best) ? w : best)]);
     }
 
     property list<var> apps: {

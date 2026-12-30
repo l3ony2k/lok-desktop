@@ -113,24 +113,16 @@ ContentPage {
             }
         }
 
-        ConfigRow {
+        ConfigSwitch {
             visible: !Appearance.lok || Config.options.dock.enable
-            uniform: true
-            ConfigSwitch {
-                buttonIcon: "highlight_mouse_cursor"
-                text: Translation.tr("Hover to reveal")
-                checked: Config.options.dock.hoverToReveal
-                onCheckedChanged: {
-                    Config.options.dock.hoverToReveal = checked;
-                }
+            buttonIcon: "keep"
+            text: Translation.tr("Always show")
+            checked: Config.options.dock.pinned
+            onCheckedChanged: {
+                Config.options.dock.pinned = checked;
             }
-            ConfigSwitch {
-                buttonIcon: "keep"
-                text: Translation.tr("Pinned on startup")
-                checked: Config.options.dock.pinnedOnStartup
-                onCheckedChanged: {
-                    Config.options.dock.pinnedOnStartup = checked;
-                }
+            StyledToolTip {
+                text: Translation.tr("Off: the dock hides while a window is in its place.\nRest the pointer on the bottom edge to bring it out.")
             }
         }
         ConfigSwitch {
@@ -169,7 +161,7 @@ ContentPage {
         ConfigAppList {
             visible: !Appearance.lok || Config.options.dock.enable
             title: Translation.tr("Pinned apps")
-            tooltip: Translation.tr("Click an entry to remove it. Right-click an icon in the dock to pin or unpin it there.")
+            tooltip: Translation.tr("Click an entry to remove it. The right-click menu in the dock pins and unpins too.")
             placeholderText: Translation.tr("Add by window class")
             values: Config.options.dock.pinnedApps
             onEdited: newValues => Config.options.dock.pinnedApps = newValues

@@ -20,7 +20,18 @@ Item {
 
     property Item lastHoveredButton: null
     property bool buttonHovered: false
-    property bool requestDockShow: previewPopup.show
+    property bool requestDockShow: previewPopup.show || menu.visible
+
+    function openMenu(button) {
+        root.buttonHovered = false;
+        previewPopup.show = false;
+        menu.open(button.appToplevel, root.popupCenterXForButton(button));
+    }
+
+    DockMenu {
+        id: menu
+        anchor.window: root.QsWindow.window
+    }
 
     Layout.fillHeight: true
     Layout.topMargin: Appearance.sizes.elevationMargin // the list is as high as the visible dock
@@ -92,7 +103,7 @@ Item {
             id: updateTimer
             interval: 100
             onTriggered: {
-                previewPopup.show = previewPopup.shouldShow;
+                previewPopup.show = previewPopup.shouldShow && !menu.visible;
             }
         }
 
@@ -164,7 +175,9 @@ Item {
                                 windowButton.modelData?.close();
                             }
                             onClicked: {
-                                TaskbarApps.activate(windowButton.modelData);
+                                previewPopup.show = false;
+                                root.buttonHovered = false;
+                                TaskbarApps.show([windowButton.modelData]);
                             }
                             contentItem: ColumnLayout {
                                 implicitWidth: screencopyView.implicitWidth

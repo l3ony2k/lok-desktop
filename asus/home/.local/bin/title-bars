@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Title bars on floating windows (Hyprland plugin hyprbars), and what their buttons do.
 #   title-bars load [--force] | unload | status
-#   title-bars close | maximize | minimize   the active window (minimize [address]: the plugin, for programs with their own buttons)
-#   title-bars restore [address]             bring that or the last minimized window back, here (ii's dock too)
+#   title-bars close | maximize | minimize   the active window (minimize [address ...]: the plugin, for programs with their own buttons)
+#   title-bars restore                       bring the last minimized window back, here
+#   title-bars show <address ...>            bring windows to the front, minimized or not (ii's dock)
 #   title-bars exceptions [class ...]        the programs that get no title bar (ii Settings > Interface); * = anything
 #   title-bars update                        fetch the hyprbars version made for the running Hyprland
 # Look and exceptions: hypr/custom/bars.lua. Source: ~/.dotfiles/asus/src/hyprbars (BSD).
@@ -23,21 +24,28 @@ case ${1:-status} in
 close) do_ 'hl.dsp.window.close()' ;;
 maximize) do_ 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })' ;;
 minimize)
-  a=${2:-$(hyprctl activewindow -j | jq -r '.address // empty')}; [ -n "$a" ] || exit 0
-  echo "$a" >> "$STACK"
-  do_ "hl.dsp.window.move({ workspace = \"$MIN\", follow = false, window = \"address:$a\" })" ;;
-restore)
-  here=$(hyprctl activeworkspace -j | jq -r .id)
+  shift; [ $# -gt 0 ] || set -- "$(hyprctl activewindow -j | jq -r '.address // empty')"
+  for a in "$@"; do
+    [ -n "$a" ] || continue
+    echo "$a" >> "$STACK"
+    do_ "hl.dsp.window.move({ workspace = \"$MIN\", follow = false, window = \"address:$a\" })"
+  done ;;
+show|restore) # focusing does not raise a floating window, so both
+  cmd=$1; shift
   hidden=$(hyprctl clients -j | jq -r --arg w "$MIN" '.[]|select(.workspace.name==$w)|.address')
-  [ -n "$hidden" ] || exit 0
-  if [ -n "${2:-}" ]; then
-    a=$2; grep -qxF "$a" <<< "$hidden" || exit 1
-  else
-    a=$(tac "$STACK" 2>/dev/null | grep -m1 -xF "$hidden") || a=${hidden%%$'\n'*}
+  if [ $# = 0 ]; then
+    [ "$cmd" = restore ] && [ -n "$hidden" ] || exit 0
+    set -- "$(tac "$STACK" 2>/dev/null | grep -m1 -xF "$hidden" || echo "${hidden%%$'\n'*}")"
   fi
-  [ -e "$STACK" ] && { grep -vxF "$a" "$STACK" > "$STACK.new"; mv "$STACK.new" "$STACK"; }
-  do_ "hl.dsp.window.move({ workspace = \"$here\", follow = false, window = \"address:$a\" })"
-  do_ "hl.dsp.focus({ window = \"address:$a\" })" ;;
+  here=$(hyprctl activeworkspace -j | jq -r .id)
+  for a in "$@"; do
+    if grep -qxF "$a" <<< "$hidden"; then
+      [ -e "$STACK" ] && { grep -vxF "$a" "$STACK" > "$STACK.new"; mv "$STACK.new" "$STACK"; }
+      do_ "hl.dsp.window.move({ workspace = \"$here\", follow = false, window = \"address:$a\" })"
+    fi
+    do_ "hl.dsp.focus({ window = \"address:$a\" })"
+    do_ "hl.dsp.window.alter_zorder({ mode = \"top\", window = \"address:$a\" })"
+  done ;;
 exceptions) # the whole list each time; the file changes only when the list does
   shift; f=${TITLE_BAR_EXCEPTIONS:-$HOME/.config/hypr/custom/title-bar-exceptions.txt}
   new="# Written by ~/.local/bin/title-bars (ii Settings > Interface > Title bars). Do not edit."
@@ -79,5 +87,5 @@ load)
   if ! loaded; then rm -f "$STATE/loading"; say normal "Could not be loaded: ${out:0:120}"; exit 1; fi
   hyprctl eval "require('custom.bars').setup()"
   mv "$STATE/loading" "$STATE/session"; echo loaded ;;
-*) sed -n 2,9p "$0"; exit 2 ;;
+*) sed -n 2,10p "$0"; exit 2 ;;
 esac

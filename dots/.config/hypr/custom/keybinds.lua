@@ -135,3 +135,4 @@ require("custom.shell").bind_keys()
 --##! Minimize (2026-12-30): Hyprland has none, so the window waits on a hidden workspace
 hl.bind("SUPER + H", hl.dsp.exec_cmd("~/.local/bin/title-bars minimize"), { description = "Window: Minimize" })
 hl.bind("SUPER + SHIFT + H", hl.dsp.exec_cmd("~/.local/bin/title-bars restore"), { description = "Window: Restore last minimized" })
+hl.bind("SUPER + SHIFT + D", hl.dsp.global("quickshell:dockToggle"), { description = "Shell: Keep the dock on screen / let it hide" })

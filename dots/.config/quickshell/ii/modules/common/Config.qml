@@ -338,8 +338,7 @@ Singleton {
                 property int iconSize: 28 // the dock is as high as its icons need
                 property int padding: 4 // around each icon
                 property real hoverRegionHeight: 2
-                property bool pinnedOnStartup: false
-                property bool hoverToReveal: true // When false, only reveals on empty workspace
+                property bool pinned: false // always on screen; otherwise it hides under windows and the bottom edge brings it out
                 property list<string> pinnedApps: [ // IDs of pinned entries
                     "dev.noctalia.luciole", "kitty",]
                 property list<string> ignoredAppRegexes: []

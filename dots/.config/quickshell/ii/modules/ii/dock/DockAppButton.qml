@@ -11,7 +11,6 @@ DockButton {
     id: root
     property var appToplevel
     property var appListRoot
-    property int lastFocused: -1
     property real iconSize: Config.options.dock.iconSize
     property real countDotWidth: Math.round(iconSize * 0.3)
     property real countDotHeight: 3
@@ -47,7 +46,6 @@ DockButton {
             onEntered: {
                 appListRoot.lastHoveredButton = root
                 appListRoot.buttonHovered = true
-                lastFocused = appToplevel.toplevels.length - 1
             }
             onExited: {
                 if (appListRoot.lastHoveredButton === root) {
@@ -57,21 +55,14 @@ DockButton {
         }
     }
 
-    onClicked: {
-        if (appToplevel.toplevels.length === 0) {
-            root.desktopEntry?.execute();
-            return;
-        }
-        lastFocused = (lastFocused + 1) % appToplevel.toplevels.length
-        TaskbarApps.activate(appToplevel.toplevels[lastFocused])
-    }
+    onClicked: TaskbarApps.click(appToplevel, root.desktopEntry)
 
     middleClickAction: () => {
         root.desktopEntry?.execute();
     }
 
     altAction: () => {
-        TaskbarApps.togglePin(appToplevel.appId);
+        appListRoot.openMenu(root);
     }
 
     contentItem: Loader {

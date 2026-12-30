@@ -14,9 +14,23 @@ import Quickshell.Hyprland
 
 Scope { // Scope
     id: root
-    property bool pinned: Config.options?.dock.pinnedOnStartup ?? false
+    readonly property bool pinned: Config.options?.dock.pinned ?? false
     readonly property int iconSize: Config.options?.dock.iconSize ?? 28
     readonly property int buttonSize: iconSize + (Config.options?.dock.padding ?? 4) * 2
+
+    function togglePinned() {
+        Config.options.dock.pinned = !Config.options.dock.pinned;
+    }
+
+    IpcHandler {
+        target: "dock"
+        function toggle(): void { root.togglePinned(); }
+    }
+    GlobalShortcut {
+        name: "dockToggle"
+        description: "Keeps the dock on screen, or lets it hide"
+        onPressed: root.togglePinned()
+    }
 
     Variants {
         // For each monitor
@@ -28,7 +42,51 @@ Scope { // Scope
             required property var modelData
             screen: modelData
 
-            property bool reveal: root.pinned || (Config.options?.dock.hoverToReveal && dockMouseArea.containsMouse) || dockApps.requestDockShow || (!ToplevelManager.activeToplevel?.activated)
+            // Not pinned: hidden only while a window is in its place. The bottom edge brings it out, and it shows
+            // itself for a moment when a window is minimized.
+            readonly property bool reveal: root.pinned || !covered || touched || noticeTimer.running || dockApps.requestDockShow
+
+            readonly property var monitorData: HyprlandData.monitors.find(m => m.name === dockRoot.modelData.name)
+            readonly property var windowsHere: {
+                const ids = [monitorData?.activeWorkspace?.id, monitorData?.specialWorkspace?.id];
+                return HyprlandData.windowList.filter(w => ids.includes(w.workspace?.id) && w.mapped !== false && !w.hidden);
+            }
+            readonly property bool covered: {
+                if (!monitorData) return true;
+                const left = monitorData.x + (modelData.width - dockBackground.implicitWidth) / 2;
+                const right = left + dockBackground.implicitWidth;
+                const bottom = monitorData.y + modelData.height;
+                const top = bottom - root.buttonSize - dockRow.padding * 2;
+                return windowsHere.some(w => w.at[0] < right && w.at[0] + w.size[0] > left && w.at[1] < bottom && w.at[1] + w.size[1] > top);
+            }
+            // Hyprland does not say when a floating window was dragged
+            Timer {
+                running: !root.pinned && !dockRoot.covered && dockRoot.windowsHere.some(w => w.floating)
+                interval: 1500
+                repeat: true
+                onTriggered: HyprlandData.updateWindowList()
+            }
+
+            // The pointer has to rest on the edge, so that passing to a screen below does not bring the dock out
+            property bool touched: false
+            readonly property bool screenBelow: Quickshell.screens.some(s => s !== modelData && s.y === modelData.y + modelData.height && s.x < modelData.x + modelData.width && s.x + s.width > modelData.x)
+            readonly property real edgeHeight: Config.options.dock.hoverRegionHeight + (screenBelow ? 4 : 0)
+            Timer {
+                id: touchTimer
+                interval: dockMouseArea.containsMouse ? 150 : 400
+                onTriggered: dockRoot.touched = dockMouseArea.containsMouse
+            }
+
+            Timer {
+                id: noticeTimer
+                interval: 1800
+            }
+            property int minimizedCount: TaskbarApps.minimizedCount
+            property int lastMinimizedCount: minimizedCount
+            onMinimizedCountChanged: {
+                if (minimizedCount > lastMinimizedCount && monitorData?.focused) noticeTimer.restart();
+                lastMinimizedCount = minimizedCount;
+            }
 
             anchors {
                 bottom: true
@@ -53,11 +111,12 @@ Scope { // Scope
                 height: parent.height
                 anchors {
                     top: parent.top
-                    topMargin: dockRoot.reveal ? 0 : Config.options?.dock.hoverToReveal ? (dockRoot.implicitHeight - Config.options.dock.hoverRegionHeight) : (dockRoot.implicitHeight + 1)
+                    topMargin: dockRoot.reveal ? 0 : dockRoot.implicitHeight - dockRoot.edgeHeight
                     horizontalCenter: parent.horizontalCenter
                 }
-                implicitWidth: dockHoverRegion.implicitWidth + Appearance.sizes.elevationMargin * 2
+                implicitWidth: Math.max(dockHoverRegion.implicitWidth + Appearance.sizes.elevationMargin * 2, dockRoot.reveal ? 0 : 480)
                 hoverEnabled: true
+                onContainsMouseChanged: touchTimer.restart()
 
                 Behavior on anchors.topMargin {
                     animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
@@ -117,7 +176,7 @@ Scope { // Scope
                                     clickedHeight: baseHeight
                                     buttonRadius: Appearance.rounding.normal
                                     toggled: root.pinned
-                                    onClicked: root.pinned = !root.pinned
+                                    onClicked: root.togglePinned()
                                     contentItem: MaterialSymbol {
                                         text: "keep"
                                         horizontalAlignment: Text.AlignHCenter
