@@ -55,7 +55,7 @@ WindowDialog {
                 color: Appearance.colors.colOnSurfaceVariant
                 font.pixelSize: Appearance.font.pixelSize.smaller
                 elide: Text.ElideRight
-                text: Tailscale.selfAddresses.join("  ·  ")
+                text: Tailscale.selfAddresses.join(", ")
             }
         }
 
@@ -64,6 +64,7 @@ WindowDialog {
             active: Tailscale.dnsName.length > 0
             visible: active
             sourceComponent: ConfigRow {
+                spacing: 8
                 MaterialSymbol {
                     iconSize: Appearance.font.pixelSize.normal
                     color: Appearance.colors.colOnSurfaceVariant
@@ -79,8 +80,9 @@ WindowDialog {
                 IconToolbarButton {
                     Layout.fillHeight: false
                     text: "content_copy"
-                    implicitWidth: 32
-                    implicitHeight: 32
+                    implicitWidth: 24
+                    implicitHeight: 24
+                    iconSize: Appearance.font.pixelSize.normal
                     onClicked: Tailscale.copyText(Tailscale.dnsName)
                 }
             }
@@ -199,7 +201,7 @@ WindowDialog {
                         color: Appearance.colors.colOnSurface
                         font.pixelSize: Appearance.font.pixelSize.small
                         elide: Text.ElideRight
-                        text: modelData.hostName + (modelData.isSelf ? "  •" : "")
+                        text: modelData.hostName + (modelData.isSelf ? " " + Translation.tr("(this device)") : "")
                     }
 
                     StyledText {
@@ -218,7 +220,7 @@ WindowDialog {
                                 parts.push(modelData.relay);
                             if (!modelData.online)
                                 parts.push(Translation.tr("offline"));
-                            return parts.join("  ·  ");
+                            return parts.join(", ");
                         }
                     }
                 }
@@ -227,8 +229,9 @@ WindowDialog {
                     visible: (modelData.ips ?? []).length > 0
                     Layout.fillHeight: false
                     text: "content_copy"
-                    implicitWidth: 32
-                    implicitHeight: 32
+                    implicitWidth: 24
+                    implicitHeight: 24
+                    iconSize: Appearance.font.pixelSize.normal
                     onClicked: Tailscale.copyText((modelData.ips ?? [])[0])
                 }
             }
@@ -258,6 +261,7 @@ WindowDialog {
         }
 
         DialogButton {
+            primary: true
             buttonText: Translation.tr("Done")
             onClicked: root.dismiss()
         }

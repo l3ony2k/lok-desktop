@@ -5,7 +5,7 @@ RippleButton {
     id: root
 
     buttonRadius: 0
-    implicitHeight: 36
+    implicitHeight: Appearance.lok ? Appearance.control.menuRow : 36
     implicitWidth: buttonTextWidget.implicitWidth + 14 * 2
 
     contentItem: StyledText {

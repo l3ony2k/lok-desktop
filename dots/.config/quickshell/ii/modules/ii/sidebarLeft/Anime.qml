@@ -450,7 +450,7 @@ Item {
 
                     MouseArea {
                         anchors.fill: parent
-                        cursorShape: sendButton.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        cursorShape: sendButton.enabled ? Appearance.clickCursor : Qt.ArrowCursor
                         onClicked: {
                             const inputText = tagInputField.text
                             root.handleInput(inputText)

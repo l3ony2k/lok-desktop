@@ -100,7 +100,7 @@ ApplicationWindow {
     minimumHeight: 500
     width: 1100
     height: 750
-    color: Appearance.m3colors.m3background
+    color: Appearance.lok ? Appearance.colors.colLokBar : Appearance.m3colors.m3background
 
     ColumnLayout {
         anchors {
@@ -156,14 +156,14 @@ ApplicationWindow {
                 anchors.right: parent.right
                 RippleButton {
                     buttonRadius: Appearance.rounding.full
-                    implicitWidth: 35
-                    implicitHeight: 35
+                    implicitWidth: Appearance.lok ? 24 : 35
+                    implicitHeight: Appearance.lok ? 24 : 35
                     onClicked: root.close()
                     contentItem: MaterialSymbol {
                         anchors.centerIn: parent
                         horizontalAlignment: Text.AlignHCenter
                         text: "close"
-                        iconSize: 20
+                        iconSize: Appearance.lok ? 16 : 20
                     }
                 }
             }
@@ -188,7 +188,7 @@ ApplicationWindow {
                         top: parent.top
                         bottom: parent.bottom
                     }
-                    spacing: 10
+                    spacing: Appearance.lok ? 8 : 10
                     expanded: root.width > 900
                     
                     NavigationRailExpandButton {
@@ -251,6 +251,7 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 color: Appearance.m3colors.m3surfaceContainerLow
+                LokFrame { visible: Appearance.lok; z: 99; color: Appearance.colors.colLokDivider }
                 radius: Appearance.rounding.windowRounding - root.contentPadding
 
                 Loader {
@@ -260,7 +261,7 @@ ApplicationWindow {
 
                     active: Config.ready
                     Component.onCompleted: {
-                        source = root.pages[0].component
+                        source = root.pages[root.currentPage].component
                     }
 
                     Connections {

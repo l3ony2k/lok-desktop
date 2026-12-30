@@ -68,7 +68,7 @@ Button {
 
     MouseArea {
         anchors.fill: parent
-        cursorShape: root.pointingHandCursor ? Qt.PointingHandCursor : Qt.ArrowCursor
+        cursorShape: root.pointingHandCursor ? Appearance.clickCursor : Qt.ArrowCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         onPressed: (event) => { 
             if(event.button === Qt.RightButton) {
@@ -148,6 +148,7 @@ Button {
         color: root.buttonColor
         border.width: (Appearance?.lok ?? false) ? 0 : root.borderWidth // lok: LokFrame below
         LokFrame { visible: (Appearance?.lok ?? false) && root.borderWidth > 0; z: 99; color: root.borderColor }
+        LokFrame { visible: (Appearance?.lok ?? false) && root.visualFocus; z: 100; thickness: 2; color: Appearance.colors.colAccent } // keyboard focus
         border.color: root.borderColor
         Behavior on color {
             animation: Appearance?.animation.elementMoveFast.colorAnimation.createObject(this)

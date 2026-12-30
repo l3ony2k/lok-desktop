@@ -1,0 +1,60 @@
+{
+  // lok dark: colours from quickshell ii scripts/colors/lok/lok_palette.py,
+  // syntax mapping from ~/.config/doom/config.el
+  "name": "Lok Dark",
+  "base": "winc-night",
+  "dark": true,
+  "tintedTab": true,
+  "tintedRows": true,
+  "colors": {
+    "frame": "#1a1a1a",
+    "card": "#1e1e1e",
+    "popup": "#242424",
+    "text": "#f0f0f0",
+    "textMuted": "#c2c2c2",
+    "textDim": "#999999",
+    "accent": "#f0f0f0",
+    // a mid grey, not the inverted accent, so button labels stay readable
+    "accentFill": "#525252",
+    "selection": "#444444",
+    "error": "#ff7066",
+    "warning": "#d7ba7d",
+    "gutter": { "normal": "#777777", "current": "#f0f0f0" },
+    "git": {
+      "modified": "#6aaeff",
+      "added": "#7fc98a",
+      "deleted": "#ff7066",
+      "conflict": "#b49bdc",
+      "untracked": "#e3c16f"
+    },
+    "diff": { "modified": "#6aaeff", "added": "#7fc98a", "deleted": "#ff7066" },
+    "syntax": {
+      "text": "#f0f0f0",
+      "keyword": "#b49bdc",
+      "type": "#6bd2db",
+      "string": "#7fc98a",
+      "number": "#e3c16f",
+      "comment": "#999999",
+      "function": "#6aaeff",
+      "decorator": "#999999",
+      "property": "#c2c2c2",
+      "interpolation": "#e3c16f",
+      "variable": "#f0f0f0",
+      "parameter": "#c2c2c2",
+      "constant": "#6bd2db",
+      "namespace": "#c2c2c2",
+      "builtin": "#6bd2db",
+      "operator": "#c2c2c2",
+      "tag": "#b49bdc",
+      "attribute": "#c2c2c2",
+      "escape": "#e3c16f",
+      "macro": "#6aaeff"
+    },
+    "ansi": {
+      "black": "#111111", "red": "#e8675e", "green": "#7fc98a", "yellow": "#e3c16f",
+      "blue": "#6aaeff", "magenta": "#b49bdc", "cyan": "#6bd2db", "white": "#e6e6e6",
+      "brightBlack": "#6b6b6b", "brightRed": "#ff8077", "brightGreen": "#9fe0a8", "brightYellow": "#f2d48c",
+      "brightBlue": "#93c4ff", "brightMagenta": "#cbb6ea", "brightCyan": "#93e3ea", "brightWhite": "#f5f5f5"
+    }
+  }
+}

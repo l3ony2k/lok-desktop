@@ -10,13 +10,16 @@ RippleButton {
     id: root
     property string iconText: "add"
     property bool expanded: false
-    property real baseSize: 56
+    property real baseSize: Appearance.lok ? (expanded ? 36 : 40) : 56
     property real elementSpacing: 5
     implicitWidth: expanded ? (Math.max(contentRowLayout.implicitWidth + 10 * 2, baseSize)) : baseSize
-    implicitHeight: baseSize
+    Layout.fillWidth: Appearance.lok && expanded
+    implicitHeight: Appearance.lok ? Appearance.control.form : baseSize
+    borderWidth: Appearance.lok ? 1 : 0
+    borderColor: Appearance.colors.colLokDivider
     buttonRadius: baseSize / 14 * 4
-    colBackground: Appearance.colors.colPrimaryContainer
-    colBackgroundHover: Appearance.colors.colPrimaryContainerHover
+    colBackground: Appearance.lok ? Appearance.colors.colLayer3 : Appearance.colors.colPrimaryContainer
+    colBackgroundHover: Appearance.lok ? Appearance.colors.colLayer4 : Appearance.colors.colPrimaryContainerHover
     colRipple: Appearance.colors.colPrimaryContainerActive
     property color colOnBackground: Appearance.colors.colOnPrimaryContainer
     contentItem: Row {
@@ -34,7 +37,7 @@ RippleButton {
             anchors.verticalCenter: parent.verticalCenter
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            iconSize: 26
+            iconSize: Appearance.lok ? 16 : 26
             color: root.colOnBackground
             text: root.iconText
         }

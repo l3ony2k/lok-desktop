@@ -28,6 +28,8 @@ MANIFEST=(
   .local/src/aur-local/linux-3-finger-drag-git
   # input method: fcitx5 writes these itself
   .config/fcitx5/conf .config/fcitx5/profile
+  # Winc themes: Winc refuses symlinks
+  .config/winc/themes
   # apps: flags, launchers, toolkit settings
   .config/brave-origin-flags.conf .config/spotify-launcher.conf .config/gtk-2.0/gtkrc .config/gtk-3.0/settings.ini .config/gtk-4.0/settings.ini
   .local/share/applications/onekey-wallet.desktop

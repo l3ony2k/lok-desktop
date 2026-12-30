@@ -50,7 +50,7 @@ RippleButton {
     implicitWidth: rowLayout.implicitWidth + root.buttonHorizontalPadding * 2
     buttonRadius: Appearance.rounding.normal
     colBackground: Appearance.lok ? ((root.down || root.keyboardDown) ? Appearance.colors.colPrimaryActive
-            : root.focus ? Appearance.colors.colPrimary : "transparent") // lok: shared selected fill
+            : root.focus ? Appearance.colors.colLokRowOn : "transparent") // lok: shared selected fill
         : (root.down || root.keyboardDown) ? Appearance.colors.colPrimaryContainerActive : 
         (selected ? Appearance.colors.colPrimaryContainer : 
         ColorUtils.transparentize(Appearance.colors.colPrimaryContainer, 1))
@@ -289,8 +289,8 @@ RippleButton {
                     property var iconType: modelData.iconType
                     property string iconName: modelData.iconName ?? ""
                     readonly property bool hasThemeIcon: iconType === LauncherSearchResult.IconType.System && iconName !== "" && Quickshell.iconPath(iconName, true).length > 0 // else a symbol, never the magenta squares
-                    implicitHeight: 34
-                    implicitWidth: 34
+                    implicitHeight: Appearance.lok ? 24 : 34
+                    implicitWidth: Appearance.lok ? 24 : 34
 
                     colBackgroundHover: Appearance.colors.colSecondaryContainerHover
                     colRipple: Appearance.colors.colSecondaryContainerActive

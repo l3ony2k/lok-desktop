@@ -33,11 +33,11 @@ WindowDialog {
                 Layout.preferredWidth: 1 // equal segments
                 buttonText: modelData[1]
                 enabled: WindowGaps.enabled
-                colBackground: selected ? Appearance.colors.colPrimary : ColorUtils.transparentize(Appearance.colors.colLayer3)
-                colBackgroundHover: selected ? Appearance.colors.colPrimaryHover
+                colBackground: selected ? Appearance.colors.colInvert : ColorUtils.transparentize(Appearance.colors.colLayer3)
+                colBackgroundHover: selected ? Appearance.colors.colInvertHover
                     : (Appearance.lok ? Appearance.colors.colLokDialogHover : Appearance.colors.colLayer3Hover)
-                colText: selected ? Appearance.colors.colOnPrimary : Appearance.colors.colAccent
-                borderColor: (Appearance.lok && selected) ? Appearance.colors.colSelectedEdge
+                colText: selected ? Appearance.colors.colOnInvert : Appearance.colors.colAccent
+                borderColor: (Appearance.lok && selected) ? Appearance.colors.colInvert
                     : (enabled ? Appearance.colors.colLokFrame : Appearance.colors.colLokDivider)
                 onClicked: WindowGaps.setMode(modelData[0])
             }
@@ -88,6 +88,7 @@ WindowDialog {
         }
 
         DialogButton {
+            primary: true
             buttonText: Translation.tr("Done")
             onClicked: root.dismiss()
         }

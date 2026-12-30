@@ -32,8 +32,8 @@ Item {
     Rectangle {
         id: background
         anchors.fill: parent
-        color: Appearance.m3colors.m3surfaceContainer
-        implicitHeight: 56
+        color: Appearance.lok ? Appearance.colors.colLokBar : Appearance.m3colors.m3surfaceContainer
+        implicitHeight: Appearance.lok ? 48 : 56
         implicitWidth: toolbarLayout.implicitWidth + root.padding * 2
         radius: Appearance.lok ? 0 : height / 2
 

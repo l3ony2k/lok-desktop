@@ -100,7 +100,7 @@ MouseArea {
                 anchors.fill: lokGrey
                 source: lokGrey
                 // alpha is mapped too: low end transparent, high end opaque
-                readonly property color barCol: Appearance.colors.colLayer0
+                readonly property color barCol: Appearance.colors.colLokBar
                 readonly property color sub: Appearance.colors.colSubtext
                 minimumOutput: Qt.rgba(barCol.r, barCol.g, barCol.b, 0)
                 maximumOutput: Qt.rgba(sub.r, sub.g, sub.b, 1)

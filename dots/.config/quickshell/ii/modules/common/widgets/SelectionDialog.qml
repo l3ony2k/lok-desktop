@@ -116,6 +116,7 @@ Item {
                     onClicked: root.canceled()
                 }
                 DialogButton {
+                    primary: true
                     buttonText: Translation.tr("OK")
                     onClicked: root.selected(
                         root.selectedId === -1 ? null :

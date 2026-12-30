@@ -65,7 +65,7 @@ Item {
                 id: headerMouseArea
                 enabled: root.completed
                 anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
+                cursorShape: Appearance.clickCursor
                 hoverEnabled: true
                 onClicked: {
                     root.collapsed = !root.collapsed

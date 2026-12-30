@@ -10,7 +10,7 @@ Rectangle {
     // lok: flat square keycap with a 1 device px frame, no raised bottom edge
     property real borderWidth: Appearance.lok ? 0 : 1 // lok: LokFrame below draws the edge
     property real extraBottomBorderWidth: Appearance.lok ? 0 : 2
-    property color borderColor: Appearance.lok ? Appearance.colors.colLokFrame : Appearance.colors.colOnLayer0
+    property color borderColor: Appearance.lok ? Appearance.colors.colLokDivider : Appearance.colors.colOnLayer0
     property real borderRadius: Appearance.lok ? 0 : 5
     property real pixelSize: Appearance.font.pixelSize.smaller
     property color keyColor: Appearance.lok ? Appearance.colors.colLayer1 : Appearance.m3colors.m3surfaceContainerLow

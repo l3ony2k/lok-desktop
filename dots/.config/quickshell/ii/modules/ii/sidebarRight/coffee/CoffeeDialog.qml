@@ -15,11 +15,11 @@ WindowDialog {
         property bool selected: false
         Layout.fillWidth: true
         Layout.preferredWidth: 1 // equal segments
-        colBackground: selected ? Appearance.colors.colPrimary : ColorUtils.transparentize(Appearance.colors.colLayer3)
-        colBackgroundHover: selected ? Appearance.colors.colPrimaryHover
+        colBackground: selected ? Appearance.colors.colInvert : ColorUtils.transparentize(Appearance.colors.colLayer3)
+        colBackgroundHover: selected ? Appearance.colors.colInvertHover
             : (Appearance.lok ? Appearance.colors.colLokDialogHover : Appearance.colors.colLayer3Hover)
-        colText: selected ? Appearance.colors.colOnPrimary : Appearance.colors.colAccent
-        borderColor: (Appearance.lok && selected) ? Appearance.colors.colSelectedEdge : Appearance.colors.colLokFrame
+        colText: selected ? Appearance.colors.colOnInvert : Appearance.colors.colAccent
+        borderColor: (Appearance.lok && selected) ? Appearance.colors.colInvert : Appearance.colors.colLokFrame
     }
 
     WindowDialogTitle {
@@ -91,6 +91,7 @@ WindowDialog {
         }
 
         DialogButton {
+            primary: true
             buttonText: Translation.tr("Done")
             onClicked: root.dismiss()
         }

@@ -140,7 +140,7 @@ StyledPopup {
                     anchors { left: parent.left; right: monthButtons.left; top: parent.top }
                     height: monthButtons.height
                     enabled: root.monthShift !== 0
-                    cursorShape: Qt.PointingHandCursor
+                    cursorShape: Appearance.clickCursor
                     onClicked: {
                         root.monthShift = 0;
                         calendarRoot.forceActiveFocus();

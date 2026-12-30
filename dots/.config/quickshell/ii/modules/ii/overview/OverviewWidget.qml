@@ -79,7 +79,7 @@ Item {
 
         implicitWidth: workspaceColumnLayout.implicitWidth + padding * 2
         implicitHeight: workspaceColumnLayout.implicitHeight + padding * 2
-        radius: root.largeWorkspaceRadius + padding
+        radius: Appearance.lok ? 0 : root.largeWorkspaceRadius + padding
         color: Appearance.colors.colBackgroundSurfaceContainer
 
         Column { // Workspaces
@@ -121,6 +121,7 @@ Item {
                             bottomRightRadius: (workspaceAtRight && workspaceAtBottom) ? root.largeWorkspaceRadius : root.smallWorkspaceRadius
                             border.width: 2
                             border.color: hoveredWhileDragging ? hoveredBorderColor : "transparent"
+                            LokFrame { visible: Appearance.lok; color: hoveredWhileDragging ? Appearance.colors.colAccent : Appearance.colors.colLokDivider }
 
                             StyledText {
                                 anchors.centerIn: parent

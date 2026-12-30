@@ -65,7 +65,7 @@ Rectangle {
     ColumnLayout {
         id: cardColumn
         visible: !card.wide
-        anchors { left: parent.left; right: parent.right; verticalCenter: extra.children.length > 0 ? undefined : parent.verticalCenter; top: extra.children.length > 0 ? parent.top : undefined; topMargin: 10; leftMargin: 12; rightMargin: 12 }
+        anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 10; leftMargin: 12; rightMargin: 12 }
         spacing: 2
         Caption { Layout.alignment: Qt.AlignHCenter }
         StyledText {
@@ -96,7 +96,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.topMargin: 6
             implicitHeight: 3
-            Rectangle { anchors.fill: parent; color: Appearance.colors.colLokFrame }
+            Rectangle { anchors.fill: parent; color: Appearance.colors.colLokDivider }
             Rectangle {
                 width: parent.width * Math.max(0, Math.min(1, card.fraction))
                 height: parent.height

@@ -14,11 +14,11 @@ RippleButton {
     property color previewFg: dark ? Qt.lighter(previewBg, 2.2) : ColorUtils.mix(previewBg, "#292929", 0.85)
     padding: 5
     Layout.fillWidth: true
-    colBackground: Appearance.colors.colLayer2
+    colBackground: Appearance.lok ? Appearance.colors.colLayer1 : Appearance.colors.colLayer2
     toggled: Appearance.m3colors.darkmode === dark
     colBackgroundToggled: Appearance.colors.colPrimary
-    borderWidth: (Appearance.lok && toggled) ? 1 : 0 // lok: shared selected style
-    borderColor: Appearance.colors.colSelectedEdge
+    borderWidth: Appearance.lok ? 1 : 0 // lok: shared selected style
+    borderColor: toggled ? Appearance.colors.colAccent : Appearance.colors.colLokDivider
     onClicked: {
         Quickshell.execDetached(["bash", "-c", `${Directories.wallpaperSwitchScriptPath} --mode ${dark ? "dark" : "light"} --noswitch`])
     }

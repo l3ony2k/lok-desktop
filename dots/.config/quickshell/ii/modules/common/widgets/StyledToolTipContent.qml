@@ -8,8 +8,8 @@ Item {
     id: root
     required property string text
     property bool shown: false
-    property real horizontalPadding: 10
-    property real verticalPadding: 5
+    property real horizontalPadding: 8
+    property real verticalPadding: 6
     property real maximumWidth: Infinity
     property alias font: tooltipTextObject.font
     implicitWidth: tooltipTextObject.width + 2 * root.horizontalPadding

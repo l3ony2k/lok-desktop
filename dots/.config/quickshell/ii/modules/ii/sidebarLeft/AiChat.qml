@@ -708,7 +708,7 @@ Inline w/ backslash and round brackets \\(e^{i\\pi} + 1 = 0\\)
 
                     MouseArea {
                         anchors.fill: parent
-                        cursorShape: sendButton.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        cursorShape: sendButton.enabled ? Appearance.clickCursor : Qt.ArrowCursor
                         onClicked: {
                             const inputText = messageInputField.text;
                             root.handleInput(inputText);

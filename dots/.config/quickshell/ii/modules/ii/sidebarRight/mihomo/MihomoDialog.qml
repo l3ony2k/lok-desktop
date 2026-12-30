@@ -187,15 +187,15 @@ WindowDialog {
                     buttonText: modelData[1]
                     enabled: Mihomo.active && !Mihomo.needsSecret
                     colBackground: Mihomo.mode === modelData[0]
-                        ? Appearance.colors.colPrimary
+                        ? Appearance.colors.colInvert
                         : ColorUtils.transparentize(Appearance.colors.colLayer3)
                     colBackgroundHover: Mihomo.mode === modelData[0]
-                        ? Appearance.colors.colPrimaryHover
+                        ? Appearance.colors.colInvertHover
                         : (Appearance.lok ? Appearance.colors.colLokDialogHover : Appearance.colors.colLayer3Hover)
                     colText: Mihomo.mode === modelData[0]
-                        ? Appearance.colors.colOnPrimary
+                        ? Appearance.colors.colOnInvert
                         : Appearance.colors.colAccent
-                    borderColor: (Appearance.lok && Mihomo.mode === modelData[0]) ? Appearance.colors.colSelectedEdge
+                    borderColor: (Appearance.lok && Mihomo.mode === modelData[0]) ? Appearance.colors.colInvert
                         : (enabled ? Appearance.colors.colLokFrame : Appearance.colors.colLokDivider)
                     onClicked: Mihomo.setMode(modelData[0])
                 }
@@ -233,6 +233,7 @@ WindowDialog {
         }
 
         DialogButton {
+            primary: true
             buttonText: Translation.tr("Done")
             onClicked: root.dismiss()
         }

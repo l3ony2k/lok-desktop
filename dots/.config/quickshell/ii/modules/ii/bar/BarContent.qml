@@ -51,10 +51,10 @@ Item { // Bar content region
             // lok: stop 1 px short; that row belongs to the windows' top border (no line of its own)
             bottomMargin: Appearance.sizes.lokBarLineBelow ? 1 : (Config.options.bar.cornerStyle === 1 ? Appearance.sizes.hyprlandGapsOut : 0)
         }
-        color: Config.options.bar.showBackground ? Appearance.colors.colLayer0 : "transparent"
+        color: Config.options.bar.showBackground ? (Appearance.colors.colLokBar ?? "transparent") : "transparent"
         radius: Config.options.bar.cornerStyle === 1 ? Appearance.rounding.windowRounding : 0
         border.width: Config.options.bar.cornerStyle === 1 ? 1 : 0
-        border.color: Appearance.colors.colLayer0Border
+        border.color: Appearance.colors.colLokBarBorder
     }
 
     FocusedScrollMouseArea { // Left side | scroll to change brightness

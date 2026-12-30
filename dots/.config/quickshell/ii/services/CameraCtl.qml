@@ -40,7 +40,7 @@ Singleton {
         if (privacy)
             return "Blocked";
         if (health === "broken")
-            return "Broken · right-click";
+            return "Broken, right-click";
         return "On";
     }
 

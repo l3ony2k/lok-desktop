@@ -17,12 +17,12 @@ ColumnLayout {
         spacing: 6
         OptionalMaterialSymbol {
             icon: root.icon
-            iconSize: Appearance.font.pixelSize.hugeass
+            iconSize: Appearance.lok ? 16 : Appearance.font.pixelSize.hugeass
         }
         StyledText {
             text: root.title
             font.pixelSize: Appearance.font.pixelSize.larger
-            font.weight: Font.Medium
+            font.weight: Appearance.lok ? Font.DemiBold : Font.Medium
             color: Appearance.colors.colOnSecondaryContainer
         }
     }

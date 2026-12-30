@@ -13,7 +13,7 @@ MouseArea {
     implicitHeight: Appearance.sizes.barHeight
 
     hoverEnabled: !Config.options.bar.tooltips.clickToShow
-    cursorShape: Pods.ready ? Qt.PointingHandCursor : Qt.ArrowCursor
+    cursorShape: Pods.ready ? Appearance.clickCursor : Qt.ArrowCursor
 
     onClicked: {
         Pods.cycleMode();

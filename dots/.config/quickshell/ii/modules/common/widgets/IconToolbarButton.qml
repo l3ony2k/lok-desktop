@@ -4,6 +4,7 @@ import qs.modules.common
 
 ToolbarButton {
     id: iconBtn
+    property real iconSize: 22
     implicitWidth: height
 
     colBackgroundToggled: Appearance.colors.colSecondaryContainer
@@ -15,7 +16,7 @@ ToolbarButton {
         anchors.centerIn: parent
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        iconSize: 22
+        iconSize: iconBtn.iconSize
         text: iconBtn.text
         color: iconBtn.colText
         animateChange: true

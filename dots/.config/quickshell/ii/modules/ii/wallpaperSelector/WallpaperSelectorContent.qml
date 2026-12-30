@@ -222,7 +222,7 @@ MouseArea {
                             enabled: modelData.icon.length > 0
                             toggled: Wallpapers.directory === Qt.resolvedUrl(modelData.path)
                             // lok: the shared selected style (raised fill + bright hairline frame)
-                            colBackgroundToggled: Appearance.lok ? Appearance.colors.colPrimary : Appearance.colors.colSecondaryContainer
+                            colBackgroundToggled: Appearance.lok ? Appearance.colors.colLokRowOn : Appearance.colors.colSecondaryContainer
                             borderWidth: (Appearance.lok && toggled) ? 1 : 0
                             borderColor: Appearance.colors.colSelectedEdge
                             readonly property bool lokSeparator: Appearance.lok && modelData.icon.length === 0
@@ -236,7 +236,7 @@ MouseArea {
                             colBackgroundToggledHover: Appearance.colors.colSecondaryContainerHover
                             colRippleToggled: Appearance.colors.colSecondaryContainerActive
                             buttonRadius: Appearance.lok ? 0 : height / 2
-                            implicitHeight: 38
+                            implicitHeight: Appearance.lok ? 32 : 38
 
                             contentItem: RowLayout {
                                 MaterialSymbol {

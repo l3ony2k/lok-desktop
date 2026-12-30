@@ -14,9 +14,10 @@ TabButton {
     property string buttonText
     property bool expanded: false
     property bool showToggledHighlight: true
-    readonly property real visualWidth: root.expanded ? root.baseSize + 20 + itemText.implicitWidth : root.baseSize
+    readonly property real visualWidth: root.expanded ? root.baseSize + (Appearance.lok ? 12 : 20) + itemText.implicitWidth : root.baseSize
 
-    property real baseSize: 56
+    property real baseSize: (Appearance.lok && expanded) ? 36 : 56
+    property real rowHeight: (Appearance.lok && expanded) ? Appearance.control.form : baseSize
     property real baseHighlightHeight: 32
     property real highlightCollapsedTopMargin: 8
     padding: 0
@@ -25,7 +26,7 @@ TabButton {
     // nav rail, even if the item container hugs its contents.
     Layout.fillWidth: true
     // implicitWidth: contentItem.implicitWidth
-    implicitHeight: baseSize
+    implicitHeight: rowHeight
 
     background: null
     PointingHandInteraction {}
@@ -50,9 +51,9 @@ TabButton {
             // lok: the highlight covers the whole item (icon + label), not a pill around the icon
             anchors.bottom: (Appearance.lok && !root.expanded) ? buttonContent.bottom : itemIconBackground.bottom
             LokFrame { visible: Appearance.lok && root.toggled && root.showToggledHighlight; z: 1; color: Appearance.colors.colSelectedEdge }
-            implicitWidth: root.visualWidth
+            implicitWidth: (Appearance.lok && root.expanded) ? root.width : root.visualWidth
             radius: Appearance.rounding.full
-            color: Appearance.lok ? (toggled && root.showToggledHighlight ? Appearance.colors.colPrimary
+            color: Appearance.lok ? (toggled && root.showToggledHighlight ? Appearance.colors.colLokRowOn
                     : ((root.down || root.hovered) && !root.toggled) ? Appearance.colors.colLayer2 : "transparent") // lok: selection wins over hover (the rail indicator shows through)
                 : toggled ? 
                 root.showToggledHighlight ?
@@ -71,7 +72,7 @@ TabButton {
                 }
                 PropertyChanges {
                     target: itemBackground
-                    implicitWidth: root.visualWidth
+                    implicitWidth: Appearance.lok ? root.width : root.visualWidth
                 }
             }
             transitions: Transition {
@@ -106,7 +107,7 @@ TabButton {
                 id: navRailButtonIcon
                 rotation: root.buttonIconRotation
                 anchors.centerIn: parent
-                iconSize: 24
+                iconSize: Appearance.lok ? 16 : 24
                 fill: toggled ? 1 : 0
                 font.weight: (toggled || root.hovered) ? Font.DemiBold : Font.Normal
                 text: buttonIcon
@@ -147,7 +148,8 @@ TabButton {
             }
             text: buttonText
             font.pixelSize: 14
-            color: Appearance.colors.colOnLayer1
+            font.weight: (Appearance.lok && root.toggled) ? Font.DemiBold : Font.Normal
+            color: (Appearance.lok && root.toggled) ? Appearance.colors.colOnLayer0 : Appearance.colors.colOnLayer1
         }
     }
 

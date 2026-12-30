@@ -20,7 +20,7 @@ MouseArea {
 
     // lok: same item as the horizontal bar (Bar/BatteryIndicator.qml), stacked: the power-profile
     // glyph (click cycles it) over the charge
-    cursorShape: Appearance.lok ? Qt.PointingHandCursor : Qt.ArrowCursor
+    cursorShape: Appearance.lok ? Appearance.clickCursor : Qt.ArrowCursor
     onClicked: {
         if (!Appearance.lok) return;
         if (PowerProfiles.hasPerformanceProfile) {

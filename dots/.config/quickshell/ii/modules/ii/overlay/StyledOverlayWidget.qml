@@ -277,7 +277,7 @@ AbstractOverlayWidget {
                     MaterialSymbol {
                         text: root.materialSymbol
                         Layout.leftMargin: 6
-                        iconSize: 20
+                        iconSize: Appearance.lok ? 16 : 20
                         Layout.alignment: Qt.AlignVCenter
                         Layout.rightMargin: 4
                     }
@@ -356,13 +356,13 @@ AbstractOverlayWidget {
 
         contentItem: Item {
             anchors.centerIn: parent
-            implicitWidth: 30
-            implicitHeight: 30
+            implicitWidth: Appearance.lok ? 24 : 30
+            implicitHeight: Appearance.lok ? 24 : 30
 
             MaterialSymbol {
                 id: iconWidget
                 anchors.centerIn: parent
-                iconSize: 20
+                iconSize: Appearance.lok ? 16 : 20
                 text: titlebarButton.materialSymbol
                 fill: titlebarButton.toggled
                 color: titlebarButton.toggled ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnSurface

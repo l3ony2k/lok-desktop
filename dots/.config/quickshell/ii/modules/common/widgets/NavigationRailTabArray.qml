@@ -10,10 +10,11 @@ Item {
     default property alias tabData: tabBarColumn.data  
     implicitHeight: tabBarColumn.implicitHeight
     implicitWidth: tabBarColumn.implicitWidth
-    Layout.topMargin: 25
+    Layout.topMargin: Appearance.lok ? 6 : 25
+    Layout.fillWidth: Appearance.lok
 
     Rectangle {
-        property real itemHeight: tabBarColumn.children[0]?.baseSize ?? 56
+        property real itemHeight: (root.expanded ? tabBarColumn.children[0]?.rowHeight : tabBarColumn.children[0]?.baseSize) ?? 56
         property real baseHighlightHeight: tabBarColumn.children[0]?.baseHighlightHeight ?? 56
         anchors {
             top: tabBarColumn.top
@@ -23,10 +24,10 @@ Item {
             topMargin: itemHeight * root.currentIndex + (root.expanded ? 0 : ((itemHeight - baseHighlightHeight) / 2))
         }
         radius: Appearance.rounding.full
-        color: Appearance.lok ? Appearance.colors.colPrimary : Appearance.colors.colSecondaryContainer
+        color: Appearance.lok ? Appearance.colors.colLokRowOn : Appearance.colors.colSecondaryContainer
         implicitHeight: root.expanded ? itemHeight : baseHighlightHeight
         LokFrame { visible: Appearance.lok; z: 1; color: Appearance.colors.colSelectedEdge }
-        implicitWidth: tabBarColumn?.children[root.currentIndex]?.visualWidth ?? 100
+        implicitWidth: (Appearance.lok && root.expanded) ? tabBarColumn.width : (tabBarColumn?.children[root.currentIndex]?.visualWidth ?? 100)
 
         Behavior on anchors.topMargin {
             NumberAnimation {

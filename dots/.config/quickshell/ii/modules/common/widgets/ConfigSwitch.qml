@@ -10,7 +10,7 @@ RippleButton {
     property alias iconSize: iconWidget.iconSize
 
     Layout.fillWidth: true
-    implicitHeight: contentItem.implicitHeight + 8 * 2
+    implicitHeight: Appearance.lok ? Math.max(Appearance.control.form, contentItem.implicitHeight + 6 * 2) : contentItem.implicitHeight + 8 * 2
     font.pixelSize: Appearance.font.pixelSize.small
     // lok: icon, label and switch sit on the content edges like every other dialog row;
     // the 10 px padding (hover fill) bleeds outwards instead of indenting the content

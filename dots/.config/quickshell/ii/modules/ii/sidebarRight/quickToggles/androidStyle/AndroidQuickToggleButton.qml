@@ -103,7 +103,7 @@ GroupButton {
             Layout.bottomMargin: root.lokWide ? 0 : root.verticalPadding
             implicitHeight: iconBackground.implicitHeight
             implicitWidth: iconBackground.implicitWidth
-            cursorShape: Qt.PointingHandCursor
+            cursorShape: Appearance.clickCursor
 
             onClicked: root.mainAction()
 
@@ -191,7 +191,7 @@ GroupButton {
         id: editModeInteraction
         visible: root.editMode
         anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
+        cursorShape: Appearance.clickCursor
         hoverEnabled: true
         acceptedButtons: Qt.AllButtons
 

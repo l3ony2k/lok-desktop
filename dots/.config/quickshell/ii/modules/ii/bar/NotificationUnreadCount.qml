@@ -31,7 +31,7 @@ MaterialSymbol {
             visible: root.showUnreadCount
             anchors.centerIn: parent
             font.pixelSize: Appearance.font.pixelSize.smallest
-            color: Appearance.colors.colLayer0
+            color: Appearance.colors.colLokBar
             text: Notifications.unread
         }
     }
@@ -44,7 +44,7 @@ MaterialSymbol {
         visible: Appearance.lok && !Notifications.silent && Notifications.unread > 0
         z: 1
         readonly property real pad: 1.5
-        color: rightSidebarButton.toggled ? Appearance.colors.colSecondaryContainer : Appearance.colors.colLayer0
+        color: rightSidebarButton.toggled ? Appearance.colors.colSecondaryContainer : Appearance.colors.colLokBar
         anchors {
             right: parent.right
             top: parent.top

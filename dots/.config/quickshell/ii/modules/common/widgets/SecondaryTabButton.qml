@@ -14,7 +14,7 @@ TabButton {
     property int tabContentWidth: buttonBackground.width - buttonBackground.radius*2
 
     property color colBackground: ColorUtils.transparentize(Appearance.colors.colSurfaceContainer)
-    property color colBackgroundHover: ColorUtils.transparentize(Appearance.colors.colOnSurface, root.checked ? 1 : 0.95)
+    property color colBackgroundHover: ColorUtils.transparentize(Appearance.colors.colOnSurface, root.checked ? 1 : 0.92)
     property color colRipple: ColorUtils.transparentize(Appearance.colors.colOnSurface, 0.95)
 
     PointingHandInteraction {}
@@ -27,7 +27,7 @@ TabButton {
 
     MouseArea {
         anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
+        cursorShape: Appearance.clickCursor
         onPressed: (event) => {
             root.click() // Because the MouseArea already consumed the event
             const {x,y} = event
@@ -94,7 +94,7 @@ TabButton {
             margins: 3
         }
         radius: Appearance?.rounding.normal
-        implicitHeight: 42
+        implicitHeight: Appearance.lok ? Appearance.control.form : 42
         color: (root.hovered ? root.colBackgroundHover : root.colBackground)
         layer.enabled: !Appearance.lok // lok: square, no mask (the texture blurred hairlines)
         clip: Appearance.lok // stands in for the mask's clipping
@@ -160,7 +160,7 @@ TabButton {
                     text: buttonIcon
                     iconSize: Appearance.font.pixelSize.huge
                     fill: root.checked ? 1 : 0
-                    color: root.checked ? Appearance.colors.colAccent : Appearance.colors.colOnLayer1
+                    color: root.checked ? Appearance.colors.colAccent : Appearance.lok ? Appearance.colors.colSubtext : Appearance.colors.colOnLayer1
                     Behavior on color {
                         animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
                     }
@@ -170,7 +170,7 @@ TabButton {
                 id: buttonTextWidget
                 verticalAlignment: Text.AlignVCenter
                 font.pixelSize: Appearance.font.pixelSize.small
-                color: root.checked ? Appearance.colors.colAccent : Appearance.colors.colOnLayer1
+                color: root.checked ? Appearance.colors.colAccent : Appearance.lok ? Appearance.colors.colSubtext : Appearance.colors.colOnLayer1
                 text: buttonText
                 Behavior on color {
                     animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)

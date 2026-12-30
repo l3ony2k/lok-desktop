@@ -12,6 +12,7 @@ Singleton {
     property QtObject colors
     property QtObject rounding
     property QtObject roundingSpace
+    property QtObject control
     property QtObject font
     property QtObject sizes
     property string syntaxHighlightingTheme
@@ -119,8 +120,7 @@ Singleton {
     }
 
     colors: QtObject {
-        // lok dark: #808080 is 3.8:1 on the dialog surface; #8f8f8f clears 4.5:1 on every surface
-        property color colSubtext: (root.lok && m3colors.darkmode) ? "#8f8f8f" : m3colors.m3outline
+        property color colSubtext: m3colors.m3outline
         // Layer 0
         // lok: no primary tint, so the bar is exactly the palette background
         property color colLayer0Base: root.lok ? m3colors.m3background : ColorUtils.mix(m3colors.m3background, m3colors.m3primary, Config.options.appearance.extraBackgroundTint ? 0.99 : 1)
@@ -129,20 +129,30 @@ Singleton {
         property color colLayer0Hover: ColorUtils.transparentize(ColorUtils.mix(colLayer0, colOnLayer0, 0.9, root.contentTransparency))
         property color colLayer0Active: ColorUtils.transparentize(ColorUtils.mix(colLayer0, colOnLayer0, 0.8, root.contentTransparency))
         // lok: frame of a floating dialog > dividers inside it (one window, not a stack of boxes)
-        property color colLokFrame: m3colors.darkmode ? "#5e5e5e" : "#8c8c8c"
+        property color colLokFrame: m3colors.darkmode ? "#555555" : "#333333" // line-outer
         // lok workspace states: active = 3:1 against the bar (WCAG 1.4.11), occupied = L* midpoint
-        property color colLokWsActive: m3colors.darkmode ? "#616161" : "#8c8c8c"
+        property color colLokWsActive: m3colors.darkmode ? "#6b6b6b" : "#8a8a8a"
         property color colLokWsOccupied: m3colors.darkmode ? "#383838" : "#bebebe"
         // lok: every floating surface (dialogs, popups, notifications, search, OSD).
         // Light mode floats near-white over the grey base; in-panel groups still step darker.
-        property color colLokDialog: m3colors.darkmode ? "#272727" : "#fbfbfb"
-        property color colLokDivider: m3colors.darkmode ? "#3d3d3d" : "#bdbdbd"
+        property color colLokDialog: m3colors.darkmode ? "#242424" : "#ffffff" // raised
+        property color colLokDivider: m3colors.darkmode ? "#555555" : "#c4c4c4" // line-inner
         // lok: hover on the dialog surface = one ramp step (never deeper than the selected fill)
-        property color colLokDialogHover: m3colors.darkmode ? "#313131" : "#efefef"
-        // lok: icons/text drawn on top of a meter fill (#a6a6a6 dark / #5c5c5c light)
-        property color colOnMeterFill: m3colors.darkmode ? "#121212" : "#fbfbfb"
+        property color colLokDialogHover: m3colors.darkmode ? "#2a2a2a" : "#e8e8e8" // row-hover
+        // lok-design-system roles that Material has no name for
+        property color colLokBar: root.lok ? (m3colors.darkmode ? "#1a1a1a" : "#f0f0f0") : colLayer0
+        property color colLokBarBorder: colLayer0Border // floating bar and dock outline
+        property color colLokRowOn: m3colors.darkmode ? "#383838" : "#dddddd" // selected list row
+        property color colLokLineHover: m3colors.darkmode ? "#777777" : "#8f8f8f"
+        // inversion: switches that are on, the selected tab, the one main button of a surface
+        property color colInvert: root.lok ? m3colors.m3onSurface : m3colors.m3primary
+        property color colOnInvert: root.lok ? m3colors.m3background : m3colors.m3onPrimary
+        property color colInvertHover: ColorUtils.mix(colors.colInvert, colors.colOnInvert, 0.82)
+        property color colLokShadow: m3colors.darkmode ? "#8c000000" : "#40000000"
+        // lok: icons/text drawn on top of a meter fill
+        property color colOnMeterFill: m3colors.darkmode ? "#111111" : "#ffffff"
         // lok: one muted grey for de-emphasised items (outside-month days etc), ~3:1
-        property color colLokMuted: m3colors.darkmode ? "#858585" : "#666666"
+        property color colLokMuted: m3colors.darkmode ? "#777777" : "#8f8f8f"
         property color colLayer0Border: root.lok ? colors.colLokFrame : ColorUtils.mix(root.m3colors.m3outlineVariant, colLayer0, 0.4)
         // Layer 1
         property color colLayer1Base: m3colors.m3surfaceContainerLow
@@ -173,16 +183,16 @@ Singleton {
         property color colOnLayer4: m3colors.m3onSurface;
         // Primary
         // lok: "primary" is the selected/on state. Instead of inverting (text colour as
-        // fill) it is one surface step above the top layer: #4a4a4a dark, white light.
+        // fill) it is the control-on grey; list rows use colLokRowOn, and switches, tabs and main buttons colInvert.
         // Text/icon accents that used primary use colAccent (plain text colour in lok).
-        property color colPrimary: root.lok ? (m3colors.darkmode ? "#4a4a4a" : "#c8c8c8") /* selected = one step from the surface toward the text colour */ : m3colors.m3primary
+        property color colPrimary: root.lok ? (m3colors.darkmode ? "#525252" : "#bdbdbd") /* control-on: pressed or active */ : m3colors.m3primary
         property color colOnPrimary: root.lok ? m3colors.m3onSurface : m3colors.m3onPrimary
         property color colPrimaryHover: root.lok ? colors.colPrimary /* lok: hovering a selection keeps the selected fill */ : ColorUtils.mix(colors.colPrimary, colLayer1Hover, 0.87)
         property color colPrimaryActive: root.lok ? ColorUtils.mix(colors.colPrimary, m3colors.m3onSurface, 0.84) : ColorUtils.mix(colors.colPrimary, colLayer1Active, 0.7)
         property color colAccent: root.lok ? m3colors.m3onSurface : m3colors.m3primary
         // lok: frame + status strip of a selected surface, and fills of meters/sliders
-        property color colSelectedEdge: root.lok ? (m3colors.darkmode ? "#8c8c8c" : "#3a3a3a") : "transparent"
-        property color colMeterFill: root.lok ? (m3colors.darkmode ? "#a6a6a6" : "#5c5c5c") : m3colors.m3primary
+        property color colSelectedEdge: root.lok ? (m3colors.darkmode ? "#777777" : "#8f8f8f") : "transparent"
+        property color colMeterFill: root.lok ? (m3colors.darkmode ? "#999999" : "#666666") : m3colors.m3primary
         property color colPrimaryContainer: m3colors.m3primaryContainer
         property color colPrimaryContainerHover: ColorUtils.mix(colors.colPrimaryContainer, colors.colOnPrimaryContainer, 0.9)
         property color colPrimaryContainerActive: ColorUtils.mix(colors.colPrimaryContainer, colors.colOnPrimaryContainer, 0.8)
@@ -246,6 +256,14 @@ Singleton {
         property int windowRounding: root.lok ? 0 : 11
     }
 
+    // lok control heights: toolbar 24, form 32, main action 40; one height per row
+    control: QtObject {
+        readonly property int toolbar: 24
+        readonly property int form: 32
+        readonly property int big: 40
+        readonly property int menuRow: 28
+    }
+
     // Spacing that upstream derives from corner radii. Same numbers in material;
     // lok keeps real padding on a 4 px grid even though its radii are 0.
     roundingSpace: QtObject {
@@ -255,6 +273,9 @@ Singleton {
         property int large: root.lok ? 16 : 23
         property int screenRounding: root.lok ? 8 : 13
     }
+
+    // Clickable things keep the arrow in lok: the control itself shows hover. The hand is for links in text.
+    readonly property int clickCursor: root.lok ? Qt.ArrowCursor : Qt.PointingHandCursor
 
     font: QtObject {
         property QtObject family: QtObject {
@@ -282,15 +303,15 @@ Singleton {
             })
         }
         property QtObject pixelSize: QtObject {
-            property int smallest: 10
+            property int smallest: root.lok ? 11 : 10
             property int smaller: 12
             property int smallie: 13
-            property int small: 15
-            property int normal: 16
-            property int large: 17
-            property int larger: 19
-            property int huge: 22
-            property int hugeass: 23
+            property int small: root.lok ? 14 : 15
+            property int normal: root.lok ? 14 : 16
+            property int large: root.lok ? 16 : 17
+            property int larger: root.lok ? 16 : 19
+            property int huge: root.lok ? 18 : 22
+            property int hugeass: root.lok ? 24 : 23
             property int title: huge
         }
     }

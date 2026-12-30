@@ -10,19 +10,21 @@ RippleButton {
     id: root
 
     property string buttonText
-    padding: 14
-    implicitHeight: 36
-    implicitWidth: buttonTextWidget.implicitWidth + padding * 2
+    property bool primary: false // the one main action of a dialog: inverted, always last
+    readonly property bool lok: Appearance?.lok ?? false
+    padding: lok ? 12 : 14
+    implicitHeight: lok ? Appearance.control.form : 36
+    implicitWidth: Math.max(lok ? 76 : 0, buttonTextWidget.implicitWidth + padding * 2)
     buttonRadius: Appearance?.rounding.full ?? 9999
 
-    property color colEnabled: Appearance?.colors.colAccent ?? "#65558F"
+    property color colEnabled: (lok && primary) ? Appearance.colors.colOnInvert : (Appearance?.colors.colAccent ?? "#65558F")
     property color colDisabled: Appearance?.m3colors.m3outline ?? "#8D8C96"
-    colBackground: ColorUtils.transparentize(Appearance.colors.colLayer3)
+    colBackground: !lok ? ColorUtils.transparentize(Appearance.colors.colLayer3) : primary ? Appearance.colors.colInvert : Appearance.colors.colLayer3
     // lok: a hairline frame so the button reads as a control, not loose text
     borderWidth: (Appearance?.lok ?? false) ? 1 : 0
-    borderColor: root.enabled ? Appearance.colors.colLokFrame : Appearance.colors.colLokDivider
-    colBackgroundHover: (Appearance?.lok ?? false) ? Appearance.colors.colLokDialogHover : Appearance.colors.colLayer3Hover
-    colRipple: Appearance.colors.colLayer3Active
+    borderColor: primary ? Appearance.colors.colInvert : (root.enabled && root.hovered) ? Appearance.colors.colLokLineHover : Appearance.colors.colLokDivider
+    colBackgroundHover: !lok ? Appearance.colors.colLayer3Hover : primary ? Appearance.colors.colInvertHover : Appearance.colors.colLayer4
+    colRipple: !lok ? Appearance.colors.colLayer3Active : primary ? Appearance.colors.colInvertHover : Appearance.colors.colPrimary
     property alias colText: buttonTextWidget.color
 
     contentItem: StyledText {
@@ -33,6 +35,7 @@ RippleButton {
         text: buttonText
         horizontalAlignment: Text.AlignHCenter
         font.pixelSize: Appearance?.font.pixelSize.small ?? 12
+        font.weight: (root.lok && root.primary) ? Font.DemiBold : Font.Normal
         color: root.enabled ? root.colEnabled : root.colDisabled
 
         Behavior on color {

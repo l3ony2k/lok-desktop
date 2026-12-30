@@ -1,0 +1,58 @@
+{
+  // lok light: colours from quickshell ii scripts/colors/lok/lok_palette.py
+  "name": "Lok Light",
+  "base": "winc-day",
+  "dark": false,
+  "tintedTab": true,
+  "tintedRows": true,
+  "colors": {
+    "frame": "#f0f0f0",
+    "card": "#ffffff",
+    "popup": "#ffffff",
+    "text": "#333333",
+    "textMuted": "#4d4d4d",
+    "textDim": "#666666",
+    "accent": "#333333",
+    "accentFill": "#333333",
+    "selection": "#cccccc",
+    "error": "#b91f1f",
+    "warning": "#835c00",
+    "gutter": { "normal": "#8f8f8f", "current": "#333333" },
+    "git": {
+      "modified": "#0067b3",
+      "added": "#287a35",
+      "deleted": "#b91f1f",
+      "conflict": "#6846a5",
+      "untracked": "#8a6100"
+    },
+    "diff": { "modified": "#0067b3", "added": "#287a35", "deleted": "#b91f1f" },
+    "syntax": {
+      "text": "#333333",
+      "keyword": "#6846a5",
+      "type": "#087780",
+      "string": "#287a35",
+      "number": "#8a6100",
+      "comment": "#666666",
+      "function": "#0067b3",
+      "decorator": "#666666",
+      "property": "#4d4d4d",
+      "interpolation": "#8a6100",
+      "variable": "#333333",
+      "parameter": "#4d4d4d",
+      "constant": "#087780",
+      "namespace": "#666666",
+      "builtin": "#087780",
+      "operator": "#666666",
+      "tag": "#6846a5",
+      "attribute": "#4d4d4d",
+      "escape": "#8a6100",
+      "macro": "#0067b3"
+    },
+    "ansi": {
+      "black": "#ffffff", "red": "#b42318", "green": "#287a35", "yellow": "#8a6100",
+      "blue": "#0067b3", "magenta": "#6846a5", "cyan": "#087780", "white": "#1f1f1f",
+      "brightBlack": "#8a8a8a", "brightRed": "#c9372b", "brightGreen": "#2f8f3f", "brightYellow": "#a37300",
+      "brightBlue": "#0a7ad1", "brightMagenta": "#7d58c2", "brightCyan": "#0a8f9a", "brightWhite": "#141414"
+    }
+  }
+}

@@ -79,7 +79,7 @@ Item {
         id: mouseArea
         anchors.fill: parent
         anchors.margins: -5
-        cursorShape: Qt.PointingHandCursor
+        cursorShape: Appearance.clickCursor
         hoverEnabled: !Config.options.bar.tooltips.clickToShow
         onPressed: event => {
             if (event.button !== Qt.LeftButton) return;

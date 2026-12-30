@@ -23,7 +23,7 @@ Item {
 
     Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
     implicitWidth: contentItem.implicitWidth
-    implicitHeight: 40
+    implicitHeight: Appearance.lok ? Appearance.control.form : 40
 
     property Component delegate: ToolbarTabButton {
         required property int index
@@ -51,8 +51,8 @@ Item {
     Rectangle {
         id: activeIndicator
         z: 0
-        color: Appearance.lok ? Appearance.colors.colPrimary : Appearance.colors.colSecondaryContainer
-        LokFrame { visible: Appearance.lok; z: 1; color: Appearance.colors.colSelectedEdge } // lok: shared selected style
+        color: Appearance.lok ? Appearance.colors.colInvert : Appearance.colors.colSecondaryContainer
+        
         implicitWidth: contentItem.children[root.currentIndex]?.implicitWidth ?? 0
         implicitHeight: contentItem.children[root.currentIndex]?.implicitHeight ?? 0
         radius: Appearance.lok ? 0 : height / 2
@@ -78,7 +78,7 @@ Item {
         anchors.fill: parent
         z: 2
         acceptedButtons: Qt.NoButton
-        cursorShape: Qt.PointingHandCursor
+        cursorShape: Appearance.clickCursor
         onWheel: event => {
             const n = TouchpadGlide.steps(event, 100);
             if (n < 0) {

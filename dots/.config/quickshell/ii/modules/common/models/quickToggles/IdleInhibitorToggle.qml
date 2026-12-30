@@ -11,7 +11,7 @@ QuickToggleModel {
 
     toggled: Idle.inhibit
     icon: "coffee"
-    statusText: Idle.mode === "screen" ? Translation.tr("Screen on · %1").arg(Idle.remainingText) : Idle.mode === "awake" ? Idle.remainingText : Translation.tr("Auto")
+    statusText: Idle.mode === "screen" ? Translation.tr("Screen on, %1").arg(Idle.remainingText) : Idle.mode === "awake" ? Idle.remainingText : Translation.tr("Auto")
     hasMenu: true
     mainAction: () => {
         Idle.toggleInhibit()

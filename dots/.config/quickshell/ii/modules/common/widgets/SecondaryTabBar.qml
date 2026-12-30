@@ -28,14 +28,14 @@ TabBar {
             topRightRadius: Appearance.lok ? 0 : height
             bottomLeftRadius: 0
             bottomRightRadius: 0
-            color: Appearance.lok ? Appearance.colors.colSelectedEdge : Appearance.colors.colAccent
+            color: Appearance.colors.colAccent
             // Animation
             property real baseWidth: root.width / root.count
             AnimatedTabIndexPair {
                 id: idxPair
                 index: root.currentIndex
             }
-            height: Appearance.lok ? 2 * Appearance.sizes.hairline : 3
+            height: Appearance.lok ? 2 : 3
             x: Math.min(idxPair.idx1, idxPair.idx2) * baseWidth + root.indicatorPadding
             width: ((Math.max(idxPair.idx1, idxPair.idx2) + 1) * baseWidth - root.indicatorPadding) - x
         }

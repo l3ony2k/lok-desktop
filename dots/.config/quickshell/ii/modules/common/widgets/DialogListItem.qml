@@ -19,7 +19,7 @@ RippleButton {
     }
 
     colBackground: ColorUtils.transparentize(Appearance.colors.colLayer3)
-    colBackgroundHover: active ? colBackground : Appearance.colors.colLayer3Hover
+    colBackgroundHover: active ? colBackground : (Appearance.lok ? Appearance.colors.colLokDialogHover : Appearance.colors.colLayer3Hover)
     colRipple: Appearance.colors.colLayer3Active
     buttonRadius: 0
 }

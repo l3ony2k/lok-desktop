@@ -13,6 +13,11 @@ GroupButton {
     horizontalPadding: 12
     verticalPadding: 8
     bounce: false
+    lokInvert: true
+    Binding on baseHeight { when: Appearance.lok; value: Appearance.control.form }
+    Binding on colBackgroundToggled { when: Appearance.lok; value: Appearance.colors.colInvert }
+    Binding on colBackgroundToggledActive { when: Appearance.lok; value: Appearance.colors.colInvertHover }
+    readonly property color lokText: toggled ? Appearance.colors.colOnInvert : Appearance.colors.colOnLayer0
     property string buttonIcon
     property bool leftmost: false
     property bool rightmost: false
@@ -36,7 +41,7 @@ GroupButton {
                     anchors.centerIn: parent
                     text: root.buttonIcon
                     iconSize: Appearance.font.pixelSize.larger
-                    color: root.toggled ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
+                    color: Appearance.lok ? root.lokText : root.toggled ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
                 }
             }
         }
@@ -54,7 +59,7 @@ GroupButton {
             StyledText {
                 id: textItem
                 anchors.centerIn: parent
-                color: root.toggled ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
+                color: Appearance.lok ? root.lokText : root.toggled ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
                 text: root.buttonText
             }
         }

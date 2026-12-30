@@ -42,7 +42,7 @@ ContentPage {
                         elide: Text.ElideRight
                         color: Appearance.colors.colSubtext
                         font.pixelSize: Appearance.font.pixelSize.smaller
-                        text: Translation.tr("%1 · %2 × %3 · %4 Hz · scale %5").arg(screenRow.modelData.name)
+                        text: Translation.tr("%1, %2 × %3, %4 Hz, scale %5").arg(screenRow.modelData.name)
                             .arg(screenRow.modelData.width).arg(screenRow.modelData.height)
                             .arg(Math.round(screenRow.modelData.refreshRate)).arg(+screenRow.modelData.scale.toFixed(2))
                     }

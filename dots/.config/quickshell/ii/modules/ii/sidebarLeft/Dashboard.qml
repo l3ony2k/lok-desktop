@@ -133,7 +133,7 @@ Item {
                         alert: ResourceUsage.cpuUsage >= 0.9
                     }
                     BarHistory { values: ResourceUsage.cpuUsageHistory }
-                    CardFooter { text: (ResourceUsage.cpuUsage < 0.1 ? Translation.tr("idle") : Translation.tr("busy")) + (MachineStats.cpuCores > 0 ? " · " + Translation.tr("%1 cores").arg(MachineStats.cpuCores) : "") }
+                    CardFooter { text: (ResourceUsage.cpuUsage < 0.1 ? Translation.tr("idle") : Translation.tr("busy")) + (MachineStats.cpuCores > 0 ? ", " + Translation.tr("%1 cores").arg(MachineStats.cpuCores) : "") }
                 }
                 // GPU
                 Card {
@@ -146,7 +146,7 @@ Item {
                         unit: "%"
                     }
                     LineHistory { values: MachineStats.gpuUsageHistory }
-                    CardFooter { text: (MachineStats.gpuUsage < 0.1 ? Translation.tr("idle") : Translation.tr("busy")) + " · " + Translation.tr("max %1 MHz").arg(MachineStats.gpuMaxFreq) }
+                    CardFooter { text: (MachineStats.gpuUsage < 0.1 ? Translation.tr("idle") : Translation.tr("busy")) + ", " + Translation.tr("max %1 MHz").arg(MachineStats.gpuMaxFreq) }
                 }
                 // Memory
                 Card {
@@ -189,7 +189,7 @@ Item {
                             }
                         }
                     }
-                    CardFooter { text: `R ${MachineStats.formatBytes(MachineStats.diskReadRate, 0)}/s · W ${MachineStats.formatBytes(MachineStats.diskWriteRate, 0)}/s` }
+                    CardFooter { text: `R ${MachineStats.formatBytes(MachineStats.diskReadRate, 0)}/s, W ${MachineStats.formatBytes(MachineStats.diskWriteRate, 0)}/s` }
                 }
                 // Network
                 Card {
@@ -223,9 +223,9 @@ Item {
                         // because it decides how much heat there is (it never touches the fan here)
                         readonly property string profile: PowerProfiles.profile === PowerProfile.PowerSaver ? Translation.tr("saver")
                             : PowerProfiles.profile === PowerProfile.Performance ? Translation.tr("performance") : Translation.tr("balanced")
-                        text: MachineStats.fanMode === "cool" ? Translation.tr("Boost %1% · until ≤ 50°C").arg(Math.max(0, MachineStats.fanDuty))
+                        text: MachineStats.fanMode === "cool" ? Translation.tr("Boost %1% until ≤ 50°C").arg(Math.max(0, MachineStats.fanDuty))
                             : MachineStats.fanMode === "max" ? Translation.tr("Forced 100%")
-                            : Translation.tr("EC auto · %1").arg(profile)
+                            : Translation.tr("EC auto, %1").arg(profile)
                     }
                     RowLayout {
                         Layout.fillWidth: true
@@ -240,10 +240,10 @@ Item {
                                 implicitHeight: 24
                                 padding: 4
                                 buttonText: modelData[1]
-                                colBackground: selected ? Appearance.colors.colPrimary : Appearance.colors.colLayer2
-                                colBackgroundHover: selected ? Appearance.colors.colPrimaryHover : Appearance.colors.colLayer2Hover
-                                colText: selected ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer2
-                                borderColor: selected ? Appearance.colors.colSelectedEdge : Appearance.colors.colLokDivider
+                                colBackground: selected ? Appearance.colors.colInvert : Appearance.colors.colLayer2
+                                colBackgroundHover: selected ? Appearance.colors.colInvertHover : Appearance.colors.colLayer2Hover
+                                colText: selected ? Appearance.colors.colOnInvert : Appearance.colors.colOnLayer2
+                                borderColor: selected ? Appearance.colors.colInvert : Appearance.colors.colLokDivider
                                 onClicked: MachineStats.setFanMode(modelData[0])
                             }
                         }
@@ -256,7 +256,7 @@ Item {
                     rowGap: root.gap
                     icon: MachineStats.batteryStatus === "Charging" && !BatteryLimit.held ? "battery_charging_full" : Icons.getBatteryIcon(Math.round(Battery.percentage * 100))
                     detailKey: "battery"
-                    title: Translation.tr("Battery · %1 cycles").arg(MachineStats.batteryCycles)
+                    title: Translation.tr("Battery, %1 cycles").arg(MachineStats.batteryCycles)
                     badge: Translation.tr("%1% health").arg(Math.round(MachineStats.batteryHealth * 100))
                     RowLayout {
                         Layout.fillWidth: true
@@ -280,12 +280,12 @@ Item {
                             const w = MachineStats.batteryPower.toFixed(1) + " W";
                             const mins = Math.round(h * 60); // whole minutes first, so it never reads 2:60
                             if (BatteryLimit.draining)
-                                return Translation.tr("On AC · easing to %1%").arg(BatteryLimit.limit);
+                                return Translation.tr("On AC, easing to %1%").arg(BatteryLimit.limit);
                             if (MachineStats.batteryStatus === "Discharging")
-                                return Translation.tr("Discharging %1").arg(w) + (h > 0 ? ` · ${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, "0")} ${Translation.tr("left")}` : "");
+                                return Translation.tr("Discharging %1").arg(w) + (h > 0 ? `, ${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, "0")} ${Translation.tr("left")}` : "");
                             if (MachineStats.batteryStatus === "Charging" && MachineStats.batteryPower >= 0.5)
                                 return Translation.tr("Charging %1").arg(w);
-                            return BatteryLimit.held ? Translation.tr("On AC · charging paused") : Translation.tr("On AC");
+                            return BatteryLimit.held ? Translation.tr("On AC, charging paused") : Translation.tr("On AC");
                         }
                     }
                 }
@@ -320,7 +320,7 @@ Item {
             id: procMouse
             anchors.fill: parent
             hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
+            cursorShape: Appearance.clickCursor
             onClicked: root.detail = "proc"
         }
         ProcList {
@@ -452,7 +452,7 @@ Item {
         font.underline: current === key
         MouseArea {
             anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
+            cursorShape: Appearance.clickCursor
             onClicked: sortHeader.picked(sortHeader.key)
         }
     }
@@ -532,7 +532,7 @@ Item {
             spacing: 6
             Item { Layout.fillWidth: true }
             MaterialSymbol { text: cell.glyph; iconSize: Appearance.font.pixelSize.normal; color: cell.alert ? Appearance.colors.colError : cell.selected ? Appearance.colors.colOnPrimary : Appearance.colors.colSubtext }
-            StyledText { text: cell.label; elide: Text.ElideRight; Layout.maximumWidth: Math.max(0, cell.width - 40); font.pixelSize: Appearance.font.pixelSize.smaller; color: cell.alert ? Appearance.colors.colError : cell.selected ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer2 }
+            StyledText { text: cell.label; elide: Text.ElideRight; Layout.maximumWidth: Math.max(0, cell.width - 40); font.pixelSize: Appearance.font.pixelSize.smaller; color: cell.alert ? Appearance.colors.colError : cell.selected ? Appearance.colors.colOnInvert : Appearance.colors.colOnLayer2 }
             Item { Layout.fillWidth: true }
         }
     }
@@ -735,14 +735,14 @@ Item {
                     DetailGraph { visible: dv.kind === "net"; label: Translation.tr("Upload"); value: `${MachineStats.formatBytes(ResourceUsage.netTxRate)}/s`; values: dv.norm(MachineStats.netTxHistory, dv.peakOf(MachineStats.netTxHistory, 1024)) }
                     DetailRows {
                         visible: dv.kind === "net"
-                        rows: [[Translation.tr("Network"), Network.networkName.length > 0 ? `${Network.networkName} · ${Network.networkStrength}%` : Translation.tr("offline")],
+                        rows: [[Translation.tr("Network"), Network.networkName.length > 0 ? `${Network.networkName}, ${Network.networkStrength}%` : Translation.tr("offline")],
                                ...dv.ifaces.map(i => [i.name, `↓ ${MachineStats.formatBytes(i.rx, 0)}/s  ↑ ${MachineStats.formatBytes(i.tx, 0)}/s`])]
                     }
                     // Fan
                     DetailGraph { visible: dv.kind === "fan"; label: Translation.tr("Speed"); value: `${MachineStats.fanRpm} RPM`; values: dv.norm(MachineStats.fanRpmHistory, 6500) }
                     DetailRows {
                         visible: dv.kind === "fan"
-                        rows: [[Translation.tr("Mode"), MachineStats.fanMode === "cool" ? Translation.tr("Cool · %1%").arg(MachineStats.fanDuty) : MachineStats.fanMode === "max" ? Translation.tr("Max · 100%") : Translation.tr("EC automatic")],
+                        rows: [[Translation.tr("Mode"), MachineStats.fanMode === "cool" ? Translation.tr("Cool, %1%").arg(MachineStats.fanDuty) : MachineStats.fanMode === "max" ? Translation.tr("Max, 100%") : Translation.tr("EC automatic")],
                                [Translation.tr("CPU package"), `${Math.round(MachineStats.cpuTemp)}°C`],
                                ...dv.ecTemps.map(t => [Translation.tr("EC %1").arg(t.label), `${t.c.toFixed(0)}°C`])]
                     }
@@ -765,6 +765,7 @@ Item {
         WindowDialogButtonRow {
             Item { Layout.fillWidth: true }
             DialogButton {
+                primary: true
                 buttonText: Translation.tr("Done")
                 onClicked: dv.dismiss()
             }
@@ -865,7 +866,7 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             enabled: card.detailKey.length > 0
-            cursorShape: Qt.PointingHandCursor
+            cursorShape: Appearance.clickCursor
             onClicked: root.detail = card.detailKey
         }
         ColumnLayout {

@@ -119,6 +119,7 @@ Item {
             }
             DialogButton {
                 enabled: PolkitService.interactionAvailable
+                primary: true
                 buttonText: Translation.tr("OK")
                 onClicked: root.submit();
             }

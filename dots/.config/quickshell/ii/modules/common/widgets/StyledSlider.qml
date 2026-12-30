@@ -29,23 +29,24 @@ Slider {
 
     property var configuration: StyledSlider.Configuration.S
 
-    property real handleDefaultWidth: Appearance.lok ? 2 : 3
-    property real handlePressedWidth: Appearance.lok ? 2 : 1.5
-    property color highlightColor: Appearance.colors.colMeterFill
-    property color trackColor: Appearance.colors.colSecondaryContainer
+    readonly property bool lokThin: Appearance.lok && configuration <= StyledSlider.Configuration.S && !wavy
+    property real handleDefaultWidth: lokThin ? 14 : Appearance.lok ? 2 : 3
+    property real handlePressedWidth: lokThin ? 14 : Appearance.lok ? 2 : 1.5
+    property color highlightColor: lokThin ? Appearance.colors.colAccent : Appearance.colors.colMeterFill
+    property color trackColor: lokThin ? Appearance.colors.colLokDivider : Appearance.colors.colSecondaryContainer
     property color handleColor: Appearance.colors.colAccent
     property color dotColor: Appearance.m3colors.m3onSecondaryContainer
     property color dotColorHighlighted: Appearance.m3colors.m3onPrimary
     property real unsharpenRadius: Appearance.lok ? 0 : Appearance.rounding.unsharpen
-    property real trackWidth: configuration
+    property real trackWidth: lokThin ? 2 : configuration
     property real trackRadius: Appearance.lok ? 0 : trackWidth >= StyledSlider.Configuration.XL ? 21
         : trackWidth >= StyledSlider.Configuration.L ? 12
         : trackWidth >= StyledSlider.Configuration.M ? 9
         : trackWidth >= StyledSlider.Configuration.S ? 6
         : height / 2
-    property real handleHeight: (configuration === StyledSlider.Configuration.Wavy) ? 24 : Math.max(33, trackWidth + 9)
+    property real handleHeight: lokThin ? 14 : (configuration === StyledSlider.Configuration.Wavy) ? 24 : Math.max(33, trackWidth + 9)
     property real handleWidth: root.pressed ? handlePressedWidth : handleDefaultWidth
-    property real handleMargins: Appearance.lok ? 2 : 4
+    property real handleMargins: lokThin ? 0 : Appearance.lok ? 2 : 4
     // lok: the brightness/gamma boundary is a 1 device px slit, not a 4 px break
     property real dividerMargins: Appearance.lok ? Appearance.sizes.hairline / 2 : 2
     property real trackDotSize: 3
@@ -96,7 +97,7 @@ Slider {
     MouseArea {
         anchors.fill: parent
         onPressed: (mouse) => mouse.accepted = false
-        cursorShape: root.pressed ? Qt.ClosedHandCursor : Qt.PointingHandCursor 
+        cursorShape: Appearance.clickCursor 
     }
 
     background: Item {
@@ -209,7 +210,8 @@ Slider {
         x: root.leftPadding + (root.visualPosition * root.effectiveDraggingWidth) - (root.handleWidth / 2)
         anchors.verticalCenter: parent.verticalCenter
         radius: Appearance.rounding.full
-        color: root.handleColor
+        color: root.lokThin ? (root.pressed ? Appearance.colors.colAccent : root.hovered ? Appearance.colors.colLayer4 : Appearance.colors.colLayer1) : root.handleColor
+        LokFrame { visible: root.lokThin; color: Appearance.colors.colAccent }
 
         Behavior on implicitWidth {
             animation: Appearance?.animation.elementMoveFast.numberAnimation.createObject(this)

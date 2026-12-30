@@ -24,7 +24,7 @@ function M.exceptions()
 end
 
 local function colors()
-    local c = { surface_container = "#262626", on_surface = "#ededed", on_surface_variant = "#b4b4b4" }
+    local c = { background = "#111111", on_surface = "#f0f0f0", on_surface_variant = "#c2c2c2" }
     local f = io.open((os.getenv("XDG_STATE_HOME") or os.getenv("HOME") .. "/.local/state")
         .. "/quickshell/user/generated/colors.json")
     if f then
@@ -32,6 +32,7 @@ local function colors()
         f:close()
         for k in pairs(c) do c[k] = s:match('"' .. k .. '"%s*:%s*"(#%x%x%x%x%x%x)"') or c[k] end
     end
+    c.bar = c.background == "#111111" and "#1a1a1a" or c.background -- the shell bar's colour (--lok-bar)
     for k, v in pairs(c) do c[k] = "rgb(" .. v:sub(2) .. ")" end
     return c
 end
@@ -44,8 +45,8 @@ function M.setup()
     local c = colors()
     hl.config({ plugin = { hyprbars = {
         enabled = true,
-        bar_height = 24,
-        bar_color = c.surface_container,
+        bar_height = 30,
+        bar_color = c.bar,
         ["col.text"] = c.on_surface_variant,
         bar_text_font = "IoskeleyMonoTerm Nerd Font",
         bar_text_size = 10,
@@ -58,7 +59,7 @@ function M.setup()
     -- right to left
     for _, b in ipairs({ { "󰖭", "close" }, { "󰖯", "maximize" }, { "󰖰", "minimize" } }) do
         hl.plugin.hyprbars.add_button({
-            bg_color = c.surface_container, fg_color = c.on_surface, size = 16,
+            bg_color = c.bar, fg_color = c.on_surface, size = 16,
             icon = b[1], action = "~/.local/bin/title-bars " .. b[2],
         })
     end

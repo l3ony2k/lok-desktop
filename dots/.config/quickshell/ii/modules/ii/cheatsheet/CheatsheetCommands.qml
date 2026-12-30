@@ -94,7 +94,7 @@ Item {
             id: area
             anchors.fill: parent
             hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
+            cursorShape: Appearance.clickCursor
             onClicked: {
                 Quickshell.clipboardText = line.command;
                 root.copied = line.command;

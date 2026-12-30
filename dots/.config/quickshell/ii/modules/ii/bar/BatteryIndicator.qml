@@ -22,7 +22,7 @@ MouseArea {
 
     // lok: battery and power mode are one item. The glyph is the power profile and a
     // click cycles it; the text is the charge.
-    cursorShape: Appearance.lok ? Qt.PointingHandCursor : Qt.ArrowCursor
+    cursorShape: Appearance.lok ? Appearance.clickCursor : Qt.ArrowCursor
     onClicked: {
         if (!Appearance.lok) return;
         if (PowerProfiles.hasPerformanceProfile) {
@@ -68,7 +68,7 @@ MouseArea {
                 width: 11
                 height: 11
                 radius: width / 2
-                color: Appearance.colors.colLayer0
+                color: Appearance.colors.colLokBar
 
                 StyledText {
                     anchors.centerIn: parent

@@ -47,9 +47,9 @@ Rectangle {
         id: dialogBackground
         anchors.horizontalCenter: parent.horizontalCenter
         radius: Appearance.rounding.large
-        color: Appearance.lok ? Appearance.colors.colLokDialog : Appearance.m3colors.m3surfaceContainerHigh // Use opaque version of layer3
+        color: Appearance.lok ? Appearance.colors.colLayer1 : Appearance.m3colors.m3surfaceContainerHigh // Use opaque version of layer3
         
-        property real targetY: root.height / 2 - root.backgroundHeight / 2
+        property real targetY: Math.round(root.height / 2 - root.backgroundHeight / 2) // whole pixels: on a half one, clipped fields lose their top line
         y: root.show ? targetY : (targetY - root.backgroundAnimationMovementDistance)
         // At least backgroundWidth, wider when the content needs it (wider fonts, translations), never past the screen
         readonly property real wantedWidth: Math.max(root.backgroundWidth, contentColumn.implicitWidth + dialogBackground.padding * 2)
@@ -57,10 +57,10 @@ Rectangle {
         clip: true
         property real padding: Appearance.lok ? Appearance.roundingSpace.large : dialogBackground.radius
         // Declarative so the dialog keeps following its content (wrapped or changing text) while open
-        property real naturalHeight: contentColumn.implicitHeight + dialogBackground.padding * 2
+        property real naturalHeight: Math.ceil(contentColumn.implicitHeight) + dialogBackground.padding * 2
         implicitHeight: root.show ? root.backgroundHeight : 0
         border.width: 0 // lok: LokFrame below (border drops sides at 1.333 scale)
-        LokFrame { visible: Appearance.lok; z: 99; color: parent?.border?.color ?? Appearance.colors.colLokFrame }
+        LokFrame { visible: Appearance.lok; z: 99; thickness: 2; color: parent?.border?.color ?? Appearance.colors.colLokFrame }
         border.color: Appearance.colors.colLokFrame
         Behavior on implicitHeight {
             NumberAnimation {

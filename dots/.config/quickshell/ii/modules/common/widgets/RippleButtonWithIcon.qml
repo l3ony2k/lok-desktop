@@ -17,10 +17,13 @@ RippleButton {
             color: Appearance.colors.colOnSecondaryContainer
         }
     }
-    implicitHeight: 35
+    implicitHeight: Appearance.lok ? Appearance.control.form : 35
+    borderWidth: Appearance.lok ? 1 : 0
+    borderColor: buttonWithIconRoot.hovered ? Appearance.colors.colLokLineHover : Appearance.colors.colLokDivider
     horizontalPadding: 10
     buttonRadius: Appearance.rounding.small
-    colBackground: Appearance.colors.colLayer2
+    colBackground: Appearance.lok ? Appearance.colors.colLayer3 : Appearance.colors.colLayer2
+    colBackgroundHover: Appearance.lok ? Appearance.colors.colLayer4 : Appearance.colors.colLayer1Hover
 
     contentItem: RowLayout {
         Item {

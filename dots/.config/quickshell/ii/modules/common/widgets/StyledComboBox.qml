@@ -13,15 +13,16 @@ ComboBox {
     property string buttonIcon: ""
     property real buttonRadius: Appearance.lok ? 0 : height / 2
     // lok: header = one step above the dialog surface, hover = one more step (stays below the selected fill)
-    property color colBackground: Appearance.lok ? Appearance.colors.colLokDialogHover : Appearance.colors.colSecondaryContainer
-    property color colBackgroundHover: Appearance.lok ? (Appearance.m3colors.darkmode ? "#3b3b3b" : "#e3e3e3") : Appearance.colors.colSecondaryContainerHover
+    property color colBackground: Appearance.lok ? Appearance.colors.colLayer1 : Appearance.colors.colSecondaryContainer
+    property color colBackgroundHover: Appearance.lok ? Appearance.colors.colLokDialogHover : Appearance.colors.colSecondaryContainerHover
     property color colBackgroundActive: Appearance.colors.colSecondaryContainerActive
 
-    implicitHeight: 40
+    implicitHeight: Appearance.lok ? Appearance.control.form : 40
     Layout.fillWidth: true
 
     background: Rectangle {
         radius: root.buttonRadius
+        LokFrame { visible: Appearance.lok; z: 99; thickness: (root.visualFocus || root.popup.visible) ? 2 : 1; color: (root.visualFocus || root.popup.visible) ? Appearance.colors.colAccent : root.hovered ? Appearance.colors.colLokLineHover : Appearance.colors.colLokDivider }
         color: (root.down && !root.popup.visible) ? root.colBackgroundActive : root.hovered ? root.colBackgroundHover : root.colBackground
 
         Behavior on color {
@@ -31,12 +32,12 @@ ComboBox {
         MouseArea {
             anchors.fill: parent
             acceptedButtons: Qt.NoButton
-            cursorShape: Qt.PointingHandCursor
+            cursorShape: Appearance.clickCursor
         }
     }
 
     indicator: MaterialSymbol {
-        x: root.width - width - 16
+        x: root.width - width - (Appearance.lok ? 10 : 16)
         y: root.height / 2 - height / 2
         text: "keyboard_arrow_down"
         iconSize: Appearance.font.pixelSize.larger
@@ -56,8 +57,8 @@ ComboBox {
             id: buttonLayout
             anchors.fill: parent
             spacing: 8
-            anchors.leftMargin: 16
-            anchors.rightMargin: 16
+            anchors.leftMargin: Appearance.lok ? 10 : 16
+            anchors.rightMargin: Appearance.lok ? 10 : 16
 
             Loader {
                 Layout.alignment: Qt.AlignVCenter
@@ -89,13 +90,13 @@ ComboBox {
     delegate: ItemDelegate {
         id: itemDelegate
         width: ListView.view ? ListView.view.width : root.width
-        implicitHeight: 40
+        implicitHeight: Appearance.lok ? Appearance.control.menuRow : 40
 
         required property var model
         required property int index
         property color color: {
             if (Appearance.lok) { // lok: selected = raised fill + edge; hover = one step; selection wins
-                if (root.currentIndex === itemDelegate.index) return itemDelegate.hovered ? Appearance.colors.colPrimaryHover : Appearance.colors.colPrimary;
+                if (root.currentIndex === itemDelegate.index) return Appearance.colors.colLokRowOn;
                 if (itemDelegate.down) return Appearance.colors.colLayer3Active;
                 return itemDelegate.hovered ? Appearance.colors.colLokDialogHover : "transparent";
             }
@@ -115,7 +116,6 @@ ComboBox {
             anchors.fill: parent
             radius: Appearance.lok ? 0 : Appearance.rounding.small
             color: itemDelegate.color
-            LokFrame { visible: Appearance.lok && root.currentIndex === itemDelegate.index; z: 99; color: Appearance.colors.colSelectedEdge }
 
             Behavior on color {
                 animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
@@ -124,7 +124,7 @@ ComboBox {
             MouseArea {
                 anchors.fill: parent
                 acceptedButtons: Qt.NoButton
-                cursorShape: Qt.PointingHandCursor
+                cursorShape: Appearance.clickCursor
             }
         }
 
@@ -168,7 +168,7 @@ ComboBox {
         y: root.height + 4
         width: root.width
         height: Math.min(listView.contentHeight + topPadding + bottomPadding, 300)
-        padding: 8
+        padding: Appearance.lok ? 1 : 8
 
         enter: Transition {
             PropertyAnimation {
@@ -199,7 +199,7 @@ ComboBox {
                 id: popupBackground
                 anchors.fill: parent
                 radius: Appearance.lok ? 0 : Appearance.rounding.normal
-                // lok: floating surface colour, so the one-step hover (#313131 / #efefef) is visible on it
+                // lok: floating surface colour, so the one-step hover is visible on it
                 color: Appearance.lok ? Appearance.colors.colLokDialog : Appearance.m3colors.m3surfaceContainerHigh
                 LokFrame { visible: Appearance.lok; z: 99; color: Appearance.colors.colLokFrame }
             }
@@ -209,7 +209,7 @@ ComboBox {
             id: listView
             clip: true
             implicitHeight: contentHeight
-            spacing: 2
+            spacing: Appearance.lok ? 0 : 2
             model: root.popup.visible ? root.delegateModel : null
             currentIndex: root.highlightedIndex
         }

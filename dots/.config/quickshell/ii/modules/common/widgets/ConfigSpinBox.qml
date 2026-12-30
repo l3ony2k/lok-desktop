@@ -12,8 +12,8 @@ RowLayout {
     property alias from: spinBoxWidget.from
     property alias to: spinBoxWidget.to
     spacing: 10
-    Layout.leftMargin: 8
-    Layout.rightMargin: 8
+    Layout.leftMargin: Appearance.lok ? 0 : 8
+    Layout.rightMargin: Appearance.lok ? 0 : 8
 
     RowLayout {
         spacing: 10

@@ -18,17 +18,17 @@ TextField {
     Material.containerStyle: Material.Outlined
     renderType: Text.QtRendering
 
-    selectedTextColor: Appearance.m3colors.m3onSecondaryContainer
-    selectionColor: Appearance.colors.colSecondaryContainer
+    selectedTextColor: Appearance.lok ? Appearance.colors.colOnInvert : Appearance.m3colors.m3onSecondaryContainer
+    selectionColor: Appearance.lok ? Appearance.colors.colInvert : Appearance.colors.colSecondaryContainer
     // lok: the Material outlined field (rounded box, label floating into a notch in the
     // border) is replaced by a square inset field with an in-field placeholder
     placeholderTextColor: Appearance.lok ? "transparent" : Appearance.m3colors.m3outline
     property Item lokBackground: Rectangle {
-        implicitHeight: 40
+        implicitHeight: Appearance.control.form
         color: Appearance.colors.colLayer1
         border.width: 0 // lok: LokFrame below (border drops sides at 1.333 scale)
-        LokFrame { visible: true; z: 99; color: parent?.border?.color ?? Appearance.colors.colLokFrame }
-        border.color: root.activeFocus ? Appearance.colors.colSelectedEdge : Appearance.colors.colLokDivider
+        LokFrame { visible: true; z: 99; thickness: root.activeFocus ? 2 : 1; color: parent?.border?.color ?? Appearance.colors.colLokFrame }
+        border.color: root.activeFocus ? Appearance.colors.colAccent : root.hovered ? Appearance.colors.colLokLineHover : Appearance.colors.colLokDivider
     }
     Binding on background {
         when: Appearance.lok
@@ -39,10 +39,10 @@ TextField {
     // box down while the text stays put; lok has no floating label
     Binding on topInset { when: Appearance.lok; value: 0 }
     Binding on bottomInset { when: Appearance.lok; value: 0 }
-    Binding on topPadding { when: Appearance.lok; value: 10 }
-    Binding on bottomPadding { when: Appearance.lok; value: 10 }
-    Binding on leftPadding { when: Appearance.lok; value: 12 }
-    Binding on rightPadding { when: Appearance.lok; value: 12 }
+    Binding on topPadding { when: Appearance.lok; value: 6 }
+    Binding on bottomPadding { when: Appearance.lok; value: 6 }
+    Binding on leftPadding { when: Appearance.lok; value: 8 }
+    Binding on rightPadding { when: Appearance.lok; value: 8 }
     clip: true
 
     font {

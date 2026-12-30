@@ -151,7 +151,7 @@ Scope { // Scope
                         Layout.alignment: Qt.AlignHCenter
                         enableShadow: false
                         padding: 3
-                        implicitHeight: 34
+                        implicitHeight: Appearance.lok ? 32 : 34
                         ToolbarTabBar {
                             id: tabBar
                             tabButtonList: root.tabButtonList

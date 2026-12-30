@@ -27,7 +27,7 @@ Item {
             Layout.preferredWidth: size
             Layout.preferredHeight: size
 
-            cursorShape: Qt.PointingHandCursor
+            cursorShape: Appearance.clickCursor
             onClicked: root.node.audio.muted = !root.node.audio.muted
 
             hoverEnabled: true
@@ -91,7 +91,7 @@ Item {
                     // application.name -> description -> name
                     const app = Audio.appNodeDisplayName(root.node);
                     const media = root.node.properties["media.name"];
-                    return media != undefined ? `${app} • ${media}` : app;
+                    return media != undefined ? `${app}: ${media}` : app;
                 }
             }
 

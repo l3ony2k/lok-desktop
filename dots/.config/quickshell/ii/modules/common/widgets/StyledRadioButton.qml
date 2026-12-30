@@ -28,19 +28,19 @@ RadioButton {
             id: radio
             Layout.fillWidth: false
             Layout.alignment: Qt.AlignVCenter
-            width: 20
-            height: 20
-            radius: Appearance?.rounding.full
-            border.color: checked ? root.activeColor : root.inactiveColor
-            border.width: 2
+            width: Appearance.lok ? 16 : 20
+            height: Appearance.lok ? 16 : 20
+            radius: width / 2 // the one round control: the shape says "only one"
+            border.color: checked ? root.activeColor : Appearance.lok ? Appearance.colors.colLokLineHover : root.inactiveColor
+            border.width: Appearance.lok ? 1 : 2
             color: "transparent"
 
             // Checked indicator
             Rectangle {
                 anchors.centerIn: parent
-                width: checked ? 10 : 4
-                height: checked ? 10 : 4
-                radius: Appearance?.rounding.full
+                width: checked ? (Appearance.lok ? 8 : 10) : 4
+                height: width
+                radius: width / 2
                 color: Appearance?.colors.colAccent
                 opacity: checked ? 1 : 0
 
@@ -59,6 +59,7 @@ RadioButton {
             // Hover
             Rectangle {
                 anchors.centerIn: parent
+                visible: !Appearance.lok
                 width: root.hovered ? 40 : 20
                 height: root.hovered ? 40 : 20
                 radius: Appearance?.rounding.full

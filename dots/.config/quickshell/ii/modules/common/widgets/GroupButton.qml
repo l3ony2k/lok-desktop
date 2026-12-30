@@ -41,6 +41,7 @@ Button {
     property color colBackgroundHover: (Appearance?.lok ?? false) ? Appearance.colors.colLayer2 : (Appearance?.colors.colLayer1Hover ?? "#E5DFED")
     property color colBackgroundActive: Appearance?.colors.colLayer1Active ?? "#D6CEE2"
     property bool lokStatusStrip: false // lok: show the status strip when toggled
+    property bool lokInvert: false // lok: toggled = inverted (the chosen one of a set)
     property bool lokOutline: false // lok: frame a transparent button (an outlined control inside a card)
     property color colBackgroundToggled: Appearance?.colors.colPrimary ?? "#65558F"
     property color colBackgroundToggledHover: Appearance?.colors.colPrimaryHover ?? "#77699C"
@@ -88,7 +89,7 @@ Button {
     MouseArea {
         id: buttonMouseArea
         anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
+        cursorShape: Appearance.clickCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         onPressed: (event) => { 
             if(event.button === Qt.RightButton) {
@@ -143,11 +144,12 @@ Button {
         readonly property bool lok: Appearance?.lok ?? false
         // hover never adds a frame (hover = fill one ramp step up); frames mark filled or toggled buttons
         readonly property bool lokFrame: lok && (root.toggled || root.colBackground.a > 0.01 || root.lokOutline)
-        border.width: root.tabbedTo ? 2 : 0 // lok: LokFrame below (border drops sides at 1.333 scale)
+        LokFrame { visible: parent.lok && root.tabbedTo; z: 100; thickness: 2; color: Appearance.colors.colAccent } // keyboard focus
+        border.width: (root.tabbedTo && !lok) ? 2 : 0 // lok: LokFrame below (border drops sides at 1.333 scale)
         LokFrame { visible: !root.tabbedTo && parent.lokFrame; z: 99; color: parent?.border?.color ?? Appearance.colors.colLokFrame }
         border.color: root.tabbedTo ? Appearance.colors.colSecondary
-            : (lok && root.toggled) ? Appearance.colors.colSelectedEdge
-            : (root.hovered || root.down) ? (lok ? Appearance.colors.colLokDivider : Appearance.colors.colOutline)
+            : (lok && root.toggled) ? (root.lokInvert ? Appearance.colors.colInvert : Appearance.colors.colSelectedEdge)
+            : (root.hovered || root.down) ? (lok ? Appearance.colors.colLokLineHover : Appearance.colors.colOutline)
             : (lok ? Appearance.colors.colLokDivider : Appearance.colors.colOutlineVariant)
 
         Rectangle {

@@ -115,6 +115,7 @@ DialogListItem {
                 }
 
                 DialogButton {
+                    primary: true
                     buttonText: Translation.tr("Connect")
                     onClicked: {
                         Network.changePassword(root.wifiNetwork, passwordField.text);

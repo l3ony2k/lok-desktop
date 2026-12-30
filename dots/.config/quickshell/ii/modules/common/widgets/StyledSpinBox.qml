@@ -9,7 +9,7 @@ import QtQuick.Controls
 SpinBox {
     id: root
 
-    property real baseHeight: 35
+    property real baseHeight: Appearance.lok ? Appearance.control.form : 35
     property real radius: Appearance.rounding.small
     property real innerButtonRadius: Appearance.rounding.unsharpen
     editable: true
@@ -19,7 +19,7 @@ SpinBox {
     background: Rectangle {
         // lok: a control is outlined, not filled (on a dialog or a card the layer-2 fill read as a
         // grey slab in light mode and vanished in dark); the -/+ buttons still fill on hover
-        color: Appearance.lok ? "transparent" : Appearance.colors.colLayer2
+        color: Appearance.lok ? Appearance.colors.colLayer1 : Appearance.colors.colLayer2
         radius: root.radius
         LokFrame { visible: Appearance.lok; color: Appearance.colors.colLokDivider }
     }
@@ -65,7 +65,7 @@ SpinBox {
         MaterialSymbol {
             anchors.centerIn: parent
             text: "remove"
-            iconSize: 20
+            iconSize: Appearance.lok ? 16 : 20
             color: Appearance.colors.colOnLayer2
         }
     }
@@ -92,7 +92,7 @@ SpinBox {
         MaterialSymbol {
             anchors.centerIn: parent
             text: "add"
-            iconSize: 20
+            iconSize: Appearance.lok ? 16 : 20
             color: Appearance.colors.colOnLayer2
         }
     }

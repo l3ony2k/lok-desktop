@@ -180,6 +180,7 @@ WindowDialog {
         }
 
         DialogButton {
+            primary: true
             buttonText: Translation.tr("Done")
             onClicked: root.dismiss()
         }
