@@ -335,13 +335,14 @@ Singleton {
             property JsonObject dock: JsonObject {
                 property bool enable: false
                 property bool monochromeIcons: true
-                property real height: 60
+                property int iconSize: 28 // the dock is as high as its icons need
                 property real hoverRegionHeight: 2
                 property bool pinnedOnStartup: false
                 property bool hoverToReveal: true // When false, only reveals on empty workspace
                 property list<string> pinnedApps: [ // IDs of pinned entries
-                    "org.kde.dolphin", "kitty",]
+                    "dev.noctalia.luciole", "kitty",]
                 property list<string> ignoredAppRegexes: []
+                property list<string> hiddenApps: [] // window classes, * matches anything
             }
 
             property JsonObject interactions: JsonObject {
@@ -592,6 +593,7 @@ Singleton {
             property JsonObject windows: JsonObject {
                 property bool showTitlebar: true // Client-side decoration for shell apps
                 property bool centerTitle: true
+                property list<string> noTitleBar: ["org.quickshell", "dev.noctalia.Noctalia", "steam"] // window classes that get no bar from hyprbars, * matches anything
             }
 
             property JsonObject hacks: JsonObject {

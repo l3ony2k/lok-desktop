@@ -142,6 +142,44 @@ ContentPage {
                 Config.options.dock.monochromeIcons = checked;
             }
         }
+        ConfigSpinBox {
+            visible: !Appearance.lok || Config.options.dock.enable
+            icon: "photo_size_select_small"
+            text: Translation.tr("Icon size")
+            value: Config.options.dock.iconSize
+            from: 16
+            to: 64
+            stepSize: 2
+            onValueChanged: {
+                Config.options.dock.iconSize = value;
+            }
+        }
+        ConfigAppList {
+            visible: !Appearance.lok || Config.options.dock.enable
+            title: Translation.tr("Pinned apps")
+            tooltip: Translation.tr("Click an entry to remove it. Right-click an icon in the dock to pin or unpin it there.")
+            placeholderText: Translation.tr("Add by window class")
+            values: Config.options.dock.pinnedApps
+            onEdited: newValues => Config.options.dock.pinnedApps = newValues
+        }
+        ConfigAppList {
+            visible: !Appearance.lok || Config.options.dock.enable
+            title: Translation.tr("Never show in the dock")
+            values: Config.options.dock.hiddenApps
+            onEdited: newValues => Config.options.dock.hiddenApps = newValues
+        }
+    }
+
+    ContentSection { // applied by services/TitleBars.qml
+        icon: "toolbar"
+        title: Translation.tr("Title bars")
+
+        ConfigAppList {
+            title: Translation.tr("Programs without a title bar")
+            tooltip: Translation.tr("Floating windows get a title bar. Programs that say they draw their own (Winc, Brave, GTK) are skipped by themselves; add the ones that still show two.")
+            values: Config.options.windows.noTitleBar
+            onEdited: newValues => Config.options.windows.noTitleBar = newValues
+        }
     }
 
     ContentSection { // hyprlock and hypridle, applied by services/Hyprlock.qml

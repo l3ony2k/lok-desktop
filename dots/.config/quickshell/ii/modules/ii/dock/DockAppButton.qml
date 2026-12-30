@@ -12,15 +12,15 @@ DockButton {
     property var appToplevel
     property var appListRoot
     property int lastFocused: -1
-    property real iconSize: 35
-    property real countDotWidth: 10
-    property real countDotHeight: 4
+    property real iconSize: Config.options.dock.iconSize
+    property real countDotWidth: Math.round(iconSize * 0.3)
+    property real countDotHeight: 3
     property bool appIsActive: appToplevel.toplevels.find(t => (t.activated == true)) !== undefined
 
     readonly property bool isSeparator: appToplevel.appId === "SEPARATOR"
     property var desktopEntry: DesktopEntries.heuristicLookup(appToplevel.appId)
     enabled: !isSeparator
-    implicitWidth: isSeparator ? 1 : implicitHeight - topInset - bottomInset
+    implicitWidth: isSeparator ? 5 : iconSize + 14
 
     Connections {
         target: DesktopEntries
@@ -32,11 +32,7 @@ DockButton {
 
     Loader {
         active: isSeparator
-        anchors {
-            fill: parent
-            topMargin: dockVisualBackground.margin + dockRow.padding + Appearance.roundingSpace.normal
-            bottomMargin: dockVisualBackground.margin + dockRow.padding + Appearance.roundingSpace.normal
-        }
+        anchors.centerIn: parent
         sourceComponent: DockSeparator {}
     }
 
@@ -127,12 +123,12 @@ DockButton {
                     model: Math.min(appToplevel.toplevels.length, 3)
                     delegate: Rectangle {
                         required property int index
-                        opacity: TaskbarApps.isMinimized(appToplevel.toplevels[index]) ? 0.4 : 1
+                        readonly property var window: appToplevel.toplevels[index]
+                        opacity: TaskbarApps.isMinimized(window) ? 0.4 : 1
                         radius: Appearance.rounding.full
-                        implicitWidth: (appToplevel.toplevels.length <= 3) ? 
-                            root.countDotWidth : root.countDotHeight // Circles when too many
+                        implicitWidth: appToplevel.toplevels.length > 1 ? Math.round(root.countDotWidth * 0.6) : root.countDotWidth
                         implicitHeight: root.countDotHeight
-                        color: appIsActive ? Appearance.colors.colAccent : ColorUtils.transparentize(Appearance.colors.colOnLayer0, 0.4)
+                        color: (window?.activated || (index === 2 && appIsActive && !appToplevel.toplevels.slice(0, 2).some(t => t.activated))) ? Appearance.colors.colAccent : ColorUtils.transparentize(Appearance.colors.colOnLayer0, 0.4)
                     }
                 }
             }

@@ -3,6 +3,7 @@
 #   title-bars load [--force] | unload | status
 #   title-bars close | maximize | minimize   the active window
 #   title-bars restore [address]             bring that or the last minimized window back, here (ii's dock too)
+#   title-bars exceptions [class ...]        the programs that get no title bar (ii Settings > Interface); * = anything
 #   title-bars update                        fetch the hyprbars version made for the running Hyprland
 # Look and exceptions: hypr/custom/bars.lua. Source: ~/.dotfiles/asus/src/hyprbars (BSD).
 # Like kinetic-scroll, it is rebuilt here when Hyprland changed and stays off after a crash.
@@ -37,6 +38,13 @@ restore)
   [ -e "$STACK" ] && { grep -vxF "$a" "$STACK" > "$STACK.new"; mv "$STACK.new" "$STACK"; }
   do_ "hl.dsp.window.move({ workspace = \"$here\", follow = false, window = \"address:$a\" })"
   do_ "hl.dsp.focus({ window = \"address:$a\" })" ;;
+exceptions) # the whole list each time; the file changes only when the list does
+  shift; f=${TITLE_BAR_EXCEPTIONS:-$HOME/.config/hypr/custom/title-bar-exceptions.txt}
+  new="# Written by ~/.local/bin/title-bars (ii Settings > Interface > Title bars). Do not edit."
+  for c in "$@"; do [[ -n $c && $c != *$'\n'* && $c != '#'* ]] && new+=$'\n'$c; done
+  [ "$(cat "$f" 2>/dev/null)" = "$new" ] && exit 0
+  printf '%s\n' "$new" > "$f.new" && mv "$f.new" "$f"
+  loaded && hyprctl reload >/dev/null; exit 0 ;;
 status) loaded && echo loaded || echo "not loaded" ;;
 unload) for f in "$LIB"/*.so; do hyprctl plugin unload "$f" >/dev/null; done; rm -f "$STATE/loading" "$STATE/session"; loaded && exit 1; echo unloaded ;;
 update)
@@ -71,5 +79,5 @@ load)
   if ! loaded; then rm -f "$STATE/loading"; say normal "Could not be loaded: ${out:0:120}"; exit 1; fi
   hyprctl eval "require('custom.bars').setup()"
   mv "$STATE/loading" "$STATE/session"; echo loaded ;;
-*) sed -n 2,8p "$0"; exit 2 ;;
+*) sed -n 2,9p "$0"; exit 2 ;;
 esac

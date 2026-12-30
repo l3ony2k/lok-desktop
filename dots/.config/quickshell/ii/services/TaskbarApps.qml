@@ -52,7 +52,8 @@ Singleton {
 
         // Ignored apps
         const ignoredRegexStrings = Config.options?.dock.ignoredAppRegexes ?? [];
-        const ignoredRegexes = ignoredRegexStrings.map(pattern => new RegExp(pattern, "i"));
+        const hiddenApps = (Config.options?.dock.hiddenApps ?? []).map(name => "^" + name.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$");
+        const ignoredRegexes = [...ignoredRegexStrings, ...hiddenApps].map(pattern => new RegExp(pattern, "i"));
         // Open windows
         for (const toplevel of ToplevelManager.toplevels.values) {
             if (ignoredRegexes.some(re => re.test(toplevel.appId))) continue;

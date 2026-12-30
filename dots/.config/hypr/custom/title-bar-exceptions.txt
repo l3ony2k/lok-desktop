@@ -1,0 +1,4 @@
+# Written by ~/.local/bin/title-bars (ii Settings > Interface > Title bars). Do not edit.
+org.quickshell
+dev.noctalia.Noctalia
+steam

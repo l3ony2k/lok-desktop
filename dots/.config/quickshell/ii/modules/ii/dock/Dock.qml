@@ -15,6 +15,8 @@ import Quickshell.Hyprland
 Scope { // Scope
     id: root
     property bool pinned: Config.options?.dock.pinnedOnStartup ?? false
+    readonly property int iconSize: Config.options?.dock.iconSize ?? 28
+    readonly property int buttonSize: iconSize + 14 // 7 px around the icon; the window marks sit in the lower 7
 
     Variants {
         // For each monitor
@@ -40,7 +42,7 @@ Scope { // Scope
             WlrLayershell.namespace: "quickshell:dock"
             color: "transparent"
 
-            implicitHeight: (Config.options?.dock.height ?? 70) + Appearance.sizes.elevationMargin + Appearance.sizes.hyprlandGapsOut
+            implicitHeight: root.buttonSize + dockRow.padding * 2 + Appearance.sizes.elevationMargin + Appearance.sizes.hyprlandGapsOut
 
             mask: Region {
                 item: dockMouseArea
@@ -102,20 +104,24 @@ Scope { // Scope
                             property real padding: 5
 
                             VerticalButtonGroup {
-                                Layout.topMargin: Appearance.sizes.hyprlandGapsOut // why does this work
+                                Layout.topMargin: Appearance.sizes.elevationMargin
+                                Layout.bottomMargin: Appearance.sizes.hyprlandGapsOut
+                                Layout.alignment: Qt.AlignVCenter
+                                Layout.leftMargin: 4
+                                Layout.rightMargin: 4
                                 GroupButton {
                                     // Pin button
-                                    baseWidth: 35
-                                    baseHeight: 35
+                                    baseWidth: root.iconSize
+                                    baseHeight: root.iconSize
                                     clickedWidth: baseWidth
-                                    clickedHeight: baseHeight + 20
+                                    clickedHeight: baseHeight
                                     buttonRadius: Appearance.rounding.normal
                                     toggled: root.pinned
                                     onClicked: root.pinned = !root.pinned
                                     contentItem: MaterialSymbol {
                                         text: "keep"
                                         horizontalAlignment: Text.AlignHCenter
-                                        iconSize: Appearance.font.pixelSize.larger
+                                        iconSize: Math.round(root.iconSize * 0.55)
                                         color: root.pinned ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer0
                                     }
                                 }
@@ -134,7 +140,7 @@ Scope { // Scope
                                 contentItem: MaterialSymbol {
                                     anchors.fill: parent
                                     horizontalAlignment: Text.AlignHCenter
-                                    font.pixelSize: parent.width / 2
+                                    iconSize: Math.round(root.iconSize * 0.7)
                                     text: "apps"
                                     color: Appearance.colors.colOnLayer0
                                 }

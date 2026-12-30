@@ -32,6 +32,7 @@ ShellRoot {
         Wallpapers.load()
         Updates.load()
         Hyprlock.load()
+        TitleBars.load()
         KeyringStorage.fetchKeyringData()
     }
 

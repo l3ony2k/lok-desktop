@@ -4,8 +4,24 @@
 local M = {}
 
 -- Programs that say they draw their own title bar (Winc, Brave, GTK) are skipped by the plugin itself, a local
--- change in asus/src/hyprbars. These draw one without saying so:
-local own_bar = { "org.quickshell", "dev.noctalia.Noctalia", "steam" }
+-- change in asus/src/hyprbars. The others are listed in title-bar-exceptions.txt, one window class per line, * matches
+-- anything: Settings > Interface > Title bars writes it through `title-bars exceptions`.
+local here = debug.getinfo(1, "S").source:match("^@(.*/)") or (os.getenv("HOME") .. "/.config/hypr/custom/")
+
+function M.exceptions()
+    local names = {}
+    local f = io.open(here .. "title-bar-exceptions.txt")
+    if f then
+        for line in f:lines() do
+            if line ~= "" and line:sub(1, 1) ~= "#" then
+                names[#names + 1] = (line:gsub("[^%w%s_\128-\255]", "\\%0"):gsub("\\%*", ".*"))
+            end
+        end
+        f:close()
+    end
+    local class = #names > 0 and "^(?i:" .. table.concat(names, "|") .. ")$" or "^(no program)$"
+    hl.window_rule({ name = "bars-own", match = { float = true, class = class }, ["hyprbars:no_bar"] = true })
+end
 
 local function colors()
     local c = { surface_container = "#262626", on_surface = "#ededed", on_surface_variant = "#b4b4b4" }
@@ -47,7 +63,7 @@ function M.setup()
         })
     end
     hl.window_rule({ name = "bars-not-tiled", match = { float = false }, ["hyprbars:no_bar"] = true })
-    hl.window_rule({ name = "bars-own", match = { float = true, class = "^(" .. table.concat(own_bar, "|") .. ")$" }, ["hyprbars:no_bar"] = true })
+    M.exceptions()
     hl.window_rule({ name = "bars-pip", match = { float = true, title = "^([Pp]icture.in.[Pp]icture)$" }, ["hyprbars:no_bar"] = true })
 end
 
