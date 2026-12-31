@@ -94,18 +94,11 @@ Item { // Bar content region
             anchors.fill: parent
             spacing: 0
 
-            LeftSidebarButton { // Left sidebar button
-                id: leftSidebarButton
-                Layout.alignment: Qt.AlignVCenter
-                Layout.leftMargin: Appearance.lok ? 4 : Appearance.roundingSpace.screenRounding
-                colBackground: (barLeftSideMouseArea.hovered && !Appearance.lok) ? Appearance.colors.colLayer1Hover : ColorUtils.transparentize(Appearance.colors.colLayer1Hover, 1)
-            }
-
             Loader { // Workspaces in the top-left (centerClock layout)
                 active: root.centerClock
                 visible: active
                 Layout.alignment: Qt.AlignVCenter
-                Layout.leftMargin: leftSidebarButton.visible ? 8 : (Appearance.lok ? 4 : Appearance.roundingSpace.screenRounding)
+                Layout.leftMargin: Appearance.lok ? 4 : Appearance.roundingSpace.screenRounding
                 sourceComponent: BarGroup {
                     Workspaces {
                         id: leftWorkspaces
@@ -127,7 +120,7 @@ Item { // Bar content region
             }
 
             ActiveWindow {
-                Layout.leftMargin: 10 + (leftSidebarButton.visible ? 0 : Appearance.roundingSpace.screenRounding)
+                Layout.leftMargin: 10 + Appearance.roundingSpace.screenRounding
                 Layout.rightMargin: Appearance.roundingSpace.screenRounding
                 Layout.fillWidth: true
                 Layout.fillHeight: true

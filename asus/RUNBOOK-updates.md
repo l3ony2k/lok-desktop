@@ -111,6 +111,9 @@ merge recognises it). Conflicts: keep upstream's new logic, re-apply the lok sty
 - AI chat and Anime (booru) are removed (2026-12-30): on a merge keep modules/ii/sidebarLeft/{aiChat,anime,AiChat.qml,Anime.qml},
   services/{ai,Ai,Booru,BooruResponseData,LatexRenderer,KeyringStorage}, scripts/ai, scripts/colors/random deleted, and drop new
   `Config.options.policies`, `Config.options.ai`, `sidebar.booru` uses (also the Gemini wallpaper category in switchwall.sh).
+- The translator and the bar's left sidebar button are removed (2026-12-31): on a merge keep modules/ii/sidebarLeft/{translator,Translator.qml},
+  modules/ii/bar/LeftSidebarButton.qml and common/widgets/SelectionDialog.qml deleted, drop new `sidebar.translator`, `language.translator`
+  and `bar.topLeftIcon` uses, and keep translate-shell out of sdata/dist-arch/illogical-impulse-widgets/PKGBUILD.
 - sdata/dist-arch/illogical-impulse-fonts-themes/PKGBUILD: `fish` removed from depends (pkgrel bumped).
   If upstream bumps it, keep fish out, rebuild with makepkg and `pacman -U`. fish is not installed;
   ii's update/change-password commands (config.json) and custom/variables.lua fallbacks use zsh.

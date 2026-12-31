@@ -84,20 +84,13 @@ Item { // Bar content region
             anchors.fill: parent
             spacing: 10
 
-            Bar.LeftSidebarButton { // Left sidebar button
-                id: leftSidebarButton
-                Layout.alignment: Qt.AlignHCenter
-                Layout.topMargin: Appearance.lok ? 20 : (Appearance.sizes.baseVerticalBarWidth - implicitWidth) / 2 + Appearance.sizes.hyprlandGapsOut
-                colBackground: (barTopSectionMouseArea.hovered && !Appearance.lok) ? Appearance.colors.colLayer1Hover : ColorUtils.transparentize(Appearance.colors.colLayer1Hover, 1)
-            }
-
             // lok: the horizontal centre-clock layout turned on its side: workspaces from the top
             // edge (20 px in, as from the left edge there), then the media glyph
             Loader {
                 active: Appearance.lok
                 visible: active
                 Layout.alignment: Qt.AlignHCenter
-                Layout.topMargin: leftSidebarButton.visible ? -2 : 19 // hidden items take no spacing; box at 28 device px, as from the left edge
+                Layout.topMargin: 19 // box at 28 device px, as from the left edge
                 sourceComponent: Bar.Workspaces {
                     vertical: true
                     MouseArea {

@@ -13,11 +13,9 @@ Item {
     // lok: 9 logical = 12 device px at 1.333, so every inset and gap between cards is a whole pixel (same on both sidebars)
     property int sidebarPadding: Appearance.lok ? 9 : 10
     anchors.fill: parent
-    property bool translatorEnabled: Config.options.sidebar.translator.enable
     property bool dashboardEnabled: Config.options.sidebar.dashboard?.enable ?? false
     property var tabButtonList: [
-        ...(root.dashboardEnabled ? [{"icon": "monitoring", "name": Translation.tr("Dashboard")}] : []),
-        ...(root.translatorEnabled ? [{"icon": "translate", "name": Translation.tr("Translator")}] : [])
+        ...(root.dashboardEnabled ? [{"icon": "monitoring", "name": Translation.tr("Dashboard")}] : [])
     ]
     property int tabCount: swipeView.count
     readonly property bool placeholderNeeded: root.tabButtonList.length === 0
@@ -40,7 +38,6 @@ Item {
         }
     }
     onDashboardEnabledChanged: if (!dashboardEnabled) dropPage("dashboard")
-    onTranslatorEnabledChanged: if (!translatorEnabled) dropPage("translator")
     onPlaceholderNeededChanged: if (!placeholderNeeded) dropPage("placeholder")
 
     function focusActiveItem() {
@@ -107,7 +104,6 @@ Item {
 
                 contentChildren: [
                     ...(root.dashboardEnabled ? [root.page("dashboard", dashboard)] : []),
-                    ...(root.translatorEnabled ? [root.page("translator", translator)] : []),
                     ...(root.placeholderNeeded ? [root.page("placeholder", placeholder)] : []),
                 ]
             }
@@ -116,10 +112,6 @@ Item {
         Component {
             id: dashboard
             Dashboard {}
-        }
-        Component {
-            id: translator
-            Translator {}
         }
         Component {
             id: placeholder

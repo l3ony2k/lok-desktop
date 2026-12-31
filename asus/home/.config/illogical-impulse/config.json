@@ -149,7 +149,6 @@
     "tooltips": {
       "clickToShow": false
     },
-    "topLeftIcon": "spark",
     "utilButtons": {
       "showColorPicker": false,
       "showDarkModeToggle": false,
@@ -235,11 +234,6 @@
     }
   },
   "language": {
-    "translator": {
-      "engine": "auto",
-      "sourceLanguage": "auto",
-      "targetLanguage": "auto"
-    },
     "ui": "auto"
   },
   "launcher": {
@@ -483,10 +477,6 @@
         ]
       },
       "style": "android"
-    },
-    "translator": {
-      "delay": 300,
-      "enable": false
     }
   },
   "sounds": {
