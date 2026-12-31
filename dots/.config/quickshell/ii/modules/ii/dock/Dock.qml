@@ -162,47 +162,9 @@ Scope { // Scope
                             spacing: 3
                             property real padding: 3
 
-                            VerticalButtonGroup {
-                                Layout.topMargin: Appearance.sizes.elevationMargin
-                                Layout.bottomMargin: Appearance.sizes.hyprlandGapsOut
-                                Layout.alignment: Qt.AlignVCenter
-                                Layout.leftMargin: 2
-                                Layout.rightMargin: 2
-                                GroupButton {
-                                    // Pin button
-                                    baseWidth: root.iconSize
-                                    baseHeight: root.iconSize
-                                    clickedWidth: baseWidth
-                                    clickedHeight: baseHeight
-                                    buttonRadius: Appearance.rounding.normal
-                                    toggled: root.pinned
-                                    onClicked: root.togglePinned()
-                                    contentItem: MaterialSymbol {
-                                        text: "keep"
-                                        horizontalAlignment: Text.AlignHCenter
-                                        iconSize: Math.round(root.iconSize * 0.55)
-                                        color: root.pinned ? Appearance.colors.colOnPrimary : Appearance.colors.colOnLayer0
-                                    }
-                                }
-                            }
-                            DockSeparator {}
                             DockApps {
                                 id: dockApps
                                 buttonPadding: dockRow.padding
-                            }
-                            DockSeparator {}
-                            DockButton {
-                                Layout.fillHeight: true
-                                onClicked: GlobalStates.overviewOpen = !GlobalStates.overviewOpen
-                                topInset: Appearance.sizes.hyprlandGapsOut + dockRow.padding
-                                bottomInset: Appearance.sizes.hyprlandGapsOut + dockRow.padding
-                                contentItem: MaterialSymbol {
-                                    anchors.fill: parent
-                                    horizontalAlignment: Text.AlignHCenter
-                                    iconSize: Math.round(root.iconSize * 0.7)
-                                    text: "apps"
-                                    color: Appearance.colors.colOnLayer0
-                                }
                             }
                         }
                     }

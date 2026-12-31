@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.common.functions
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -24,24 +25,26 @@ PopupWindow {
         const list = [];
         const separate = () => { if (list.length > 0 && !list[list.length - 1].separator) list.push({ separator: true }); };
 
+        // checked: undefined for commands, true/false for states. note: small text at the end of the row
         for (const w of root.windows)
-            list.push({ text: w.title || root.app.appId, icon: minimized.includes(w) ? "minimize" : w.activated ? "check" : "", run: () => TaskbarApps.show([w]) });
+            list.push({ text: w.title || root.app.appId, checked: w.activated && !minimized.includes(w), note: minimized.includes(w) ? Translation.tr("minimized") : "", run: () => TaskbarApps.show([w]) });
         separate();
         if (root.desktopEntry) {
-            list.push({ text: root.windows.length > 0 ? Translation.tr("New window") : Translation.tr("Open"), icon: "add", run: () => root.desktopEntry.execute() });
+            const openText = root.windows.length > 0 ? Translation.tr("New window") : Translation.tr("Open");
+            list.push({ text: openText, run: () => root.desktopEntry.execute() });
             for (const action of root.desktopEntry.actions ?? [])
-                list.push({ text: action.name, icon: "", run: () => action.execute() });
+                if (action.name.toLowerCase() !== openText.toLowerCase()) list.push({ text: action.name, run: () => action.execute() });
+            separate();
         }
-        list.push(root.app.pinned
-            ? { text: Translation.tr("Unpin from dock"), icon: "keep_off", run: () => TaskbarApps.togglePin(root.app.appId) }
-            : { text: Translation.tr("Pin to dock"), icon: "keep", run: () => TaskbarApps.togglePin(root.app.appId) });
-        if (root.windows.length > 0) separate();
         if (shown.length > 0)
-            list.push({ text: shown.length > 1 ? Translation.tr("Minimize all") : Translation.tr("Minimize"), icon: "minimize", run: () => TaskbarApps.minimize(shown) });
+            list.push({ text: shown.length > 1 ? Translation.tr("Minimize all") : Translation.tr("Minimize"), run: () => TaskbarApps.minimize(shown) });
         if (minimized.length > 0)
-            list.push({ text: minimized.length > 1 ? Translation.tr("Restore all") : Translation.tr("Restore"), icon: "select_window", run: () => TaskbarApps.show(minimized) });
+            list.push({ text: minimized.length > 1 ? Translation.tr("Restore all") : Translation.tr("Restore"), run: () => TaskbarApps.show(minimized) });
         if (root.windows.length > 0)
-            list.push({ text: root.windows.length > 1 ? Translation.tr("Close all windows") : Translation.tr("Close window"), icon: "close", run: () => root.windows.forEach(w => w.close()) });
+            list.push({ text: root.windows.length > 1 ? Translation.tr("Close all windows") : Translation.tr("Close window"), run: () => root.windows.forEach(w => w.close()) });
+        separate();
+        list.push({ text: Translation.tr("Pinned to dock"), checked: root.app.pinned, run: () => TaskbarApps.togglePin(root.app.appId) });
+        list.push({ text: Translation.tr("Always show dock"), checked: Config.options.dock.pinned, run: () => Config.options.dock.pinned = !Config.options.dock.pinned });
         return list;
     }
 
@@ -80,9 +83,11 @@ PopupWindow {
     Rectangle {
         id: background
         anchors.centerIn: parent
-        implicitWidth: column.implicitWidth + 6
-        implicitHeight: column.implicitHeight + 6
-        color: Appearance.lok ? Appearance.colors.colLokDialog : Appearance.colors.colLayer0
+        // lok-menu: no padding, rows and dividers run from edge to edge
+        readonly property real padding: Appearance.lok ? 0 : 3
+        implicitWidth: column.implicitWidth + padding * 2
+        implicitHeight: column.implicitHeight + padding * 2
+        color: Appearance.lok ? Appearance.colors.colLokMenu : Appearance.colors.colLayer0
         radius: Appearance.rounding.windowRounding
         border.width: Appearance.lok ? 0 : 1
         border.color: Appearance.colors.colLayer0Border
@@ -105,12 +110,14 @@ PopupWindow {
                     Component {
                         id: separatorComponent
                         Item {
-                            implicitHeight: 7
+                            id: divider
+                            implicitHeight: Appearance.lok ? 1 : 7
                             Rectangle {
-                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.verticalCenter: Appearance.lok ? undefined : parent.verticalCenter
                                 width: parent.width
-                                height: 1
-                                color: Appearance.colors.colOutlineVariant
+                                // lok: 1 device px, like the frame
+                                height: Appearance.lok ? 1 / (divider.QsWindow.window?.devicePixelRatio ?? Appearance.dpr) : 1
+                                color: Appearance.lok ? Appearance.colors.colLokDivider : Appearance.colors.colOutlineVariant
                             }
                         }
                     }
@@ -118,8 +125,14 @@ PopupWindow {
                         id: buttonComponent
                         RippleButton {
                             implicitHeight: 28
-                            implicitWidth: Math.max(180, Math.min(row.implicitWidth + 20, 340))
+                            implicitWidth: Math.max(180, Math.min(row.implicitWidth + 20, 320))
+                            horizontalPadding: 10
+                            verticalPadding: 0
                             buttonRadius: Appearance.rounding.small
+                            animateColor: !Appearance.lok
+                            colBackground: ColorUtils.transparentize(colBackgroundHover, 1)
+                            colBackgroundHover: Appearance.lok ? Appearance.colors.colLokMenuHover : Appearance.colors.colLayer1Hover
+                            colRipple: Appearance.lok ? Appearance.colors.colLokDivider : Appearance.colors.colLayer1Active
                             onClicked: {
                                 root.close();
                                 entry.modelData.run();
@@ -127,20 +140,25 @@ PopupWindow {
                             contentItem: RowLayout {
                                 id: row
                                 spacing: 8
-                                MaterialSymbol {
-                                    Layout.leftMargin: 4
-                                    Layout.preferredWidth: 16
-                                    text: entry.modelData.icon
-                                    iconSize: 16
+                                MaterialSymbol { // check column, kept empty on commands so every label lines up
+                                    Layout.preferredWidth: 14
+                                    text: entry.modelData.checked ? "check" : ""
+                                    iconSize: 14
                                     color: Appearance.colors.colOnLayer0
                                 }
                                 StyledText {
                                     Layout.fillWidth: true
-                                    Layout.rightMargin: 4
                                     text: entry.modelData.text
                                     elide: Text.ElideRight
-                                    font.pixelSize: Appearance.font.pixelSize.small
+                                    font.pixelSize: Appearance.lok ? Appearance.font.pixelSize.smaller : Appearance.font.pixelSize.small
                                     color: Appearance.colors.colOnLayer0
+                                }
+                                StyledText {
+                                    visible: text !== ""
+                                    Layout.leftMargin: 8
+                                    text: entry.modelData.note ?? ""
+                                    font.pixelSize: Appearance.font.pixelSize.smallest
+                                    color: Appearance.colors.colSubtext
                                 }
                             }
                         }

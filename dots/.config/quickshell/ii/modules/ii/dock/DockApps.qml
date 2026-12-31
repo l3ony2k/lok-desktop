@@ -15,7 +15,8 @@ Item {
     id: root
     property real maxWindowPreviewHeight: 200
     property real maxWindowPreviewWidth: 300
-    property real windowControlsHeight: 30
+    property real windowControlsHeight: Appearance.lok ? 24 : 30
+    property real popupGap: 4 // between the visible dock and the preview, same as its menu
     property real buttonPadding: 5
 
     property Item lastHoveredButton: null
@@ -112,7 +113,10 @@ Item {
             adjustment: PopupAdjustment.None
             gravity: Edges.Top | Edges.Right
             edges: Edges.Top | Edges.Left
+            // The popup reaches into the dock by its shadow margin; the mask leaves the icons there clickable
+            rect.y: Appearance.sizes.elevationMargin * 2 - root.popupGap
         }
+        mask: Region { item: popupMouseArea }
 
         visible: popupBackground.opacity > 0
         color: "transparent"
@@ -121,9 +125,11 @@ Item {
 
         MouseArea {
             id: popupMouseArea
+            // Ends where the visible dock starts, so the pointer can cross the gap without closing the preview
             anchors.bottom: parent.bottom
-            implicitWidth: popupBackground.implicitWidth + Appearance.sizes.elevationMargin * 2
-            implicitHeight: root.maxWindowPreviewHeight + root.windowControlsHeight + Appearance.sizes.elevationMargin * 2
+            anchors.bottomMargin: Appearance.sizes.elevationMargin - root.popupGap
+            implicitWidth: popupBackground.implicitWidth
+            implicitHeight: popupBackground.implicitHeight + root.popupGap
             hoverEnabled: true
             x: previewPopup.cachedCenterX - width / 2
 
@@ -138,17 +144,18 @@ Item {
 
             Rectangle {
                 id: popupBackground
-                property real padding: 5
+                property real padding: Appearance.lok ? 0 : 5
                 opacity: previewPopup.show ? 1 : 0
                 visible: opacity > 0
                 Behavior on opacity {
                     animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
                 }
                 clip: true
-                color: Appearance.m3colors.m3surfaceContainer
+                color: Appearance.lok ? Appearance.colors.colLokMenu : Appearance.m3colors.m3surfaceContainer
+                LokFrame { visible: Appearance.lok; z: 99 }
                 radius: Appearance.rounding.normal
                 anchors.bottom: parent.bottom
-                anchors.bottomMargin: Appearance.sizes.elevationMargin
+                anchors.bottomMargin: root.popupGap
                 anchors.horizontalCenter: parent.horizontalCenter
                 implicitHeight: previewRowLayout.implicitHeight + padding * 2
                 implicitWidth: previewRowLayout.implicitWidth + padding * 2
@@ -162,15 +169,24 @@ Item {
                 RowLayout {
                     id: previewRowLayout
                     anchors.centerIn: parent
+                    spacing: Appearance.lok ? 0 : 5
                     Repeater {
                         model: ScriptModel {
                             values: previewPopup.appTopLevel?.toplevels ?? []
                         }
-                        RippleButton {
+                        RippleButton { // One window: title row, picture right below it
                             id: windowButton
-                            Layout.fillHeight: true
                             required property var modelData
-                            padding: 0
+                            required property int index
+                            Layout.fillHeight: true
+                            implicitWidth: Math.max(160, screencopyView.width)
+                            implicitHeight: root.windowControlsHeight + screencopyView.height
+                            horizontalPadding: 0
+                            verticalPadding: 0
+                            buttonRadius: Appearance.rounding.small
+                            animateColor: !Appearance.lok
+                            colBackgroundHover: Appearance.lok ? Appearance.colors.colLokMenuHover : Appearance.colors.colLayer1Hover
+                            colRipple: Appearance.lok ? Appearance.colors.colLokDivider : Appearance.colors.colLayer1Active
                             middleClickAction: () => {
                                 windowButton.modelData?.close();
                             }
@@ -179,43 +195,43 @@ Item {
                                 root.buttonHovered = false;
                                 TaskbarApps.show([windowButton.modelData]);
                             }
-                            contentItem: ColumnLayout {
-                                implicitWidth: screencopyView.implicitWidth
-                                implicitHeight: screencopyView.implicitHeight
-
-                                ButtonGroup {
-                                    contentWidth: parent.width - anchors.margins * 2
-                                    StyledText {
-                                        Layout.margins: 5
-                                        Layout.fillWidth: true
-                                        font.pixelSize: Appearance.font.pixelSize.small
-                                        text: windowButton.modelData?.title
-                                        elide: Text.ElideRight
-                                        color: Appearance.m3colors.m3onSurface
+                            contentItem: Item {
+                                StyledText {
+                                    anchors {
+                                        left: parent.left
+                                        leftMargin: 8
+                                        right: closeButton.left
+                                        rightMargin: 4
+                                        verticalCenter: closeButton.verticalCenter
                                     }
-                                    GroupButton {
-                                        id: closeButton
-                                        colBackground: ColorUtils.transparentize(Appearance.colors.colSurfaceContainer)
-                                        baseWidth: root.windowControlsHeight
-                                        baseHeight: root.windowControlsHeight
-                                        buttonRadius: Appearance.rounding.full
-                                        contentItem: MaterialSymbol {
-                                            anchors.centerIn: parent
-                                            horizontalAlignment: Text.AlignHCenter
-                                            text: "close"
-                                            iconSize: Appearance.font.pixelSize.normal
-                                            color: Appearance.m3colors.m3onSurface
-                                        }
-                                        onClicked: {
-                                            windowButton.modelData?.close();
-                                        }
+                                    font.pixelSize: Appearance.lok ? Appearance.font.pixelSize.smaller : Appearance.font.pixelSize.small
+                                    text: windowButton.modelData?.title ?? ""
+                                    elide: Text.ElideRight
+                                    color: Appearance.m3colors.m3onSurface
+                                }
+                                RippleButton {
+                                    id: closeButton
+                                    anchors.top: parent.top
+                                    anchors.right: parent.right
+                                    implicitWidth: root.windowControlsHeight
+                                    implicitHeight: root.windowControlsHeight
+                                    horizontalPadding: 0
+                                    verticalPadding: 0
+                                    buttonRadius: Appearance.rounding.full
+                                    animateColor: !Appearance.lok
+                                    colBackgroundHover: Appearance.colors.colPrimary
+                                    onClicked: windowButton.modelData?.close()
+                                    contentItem: MaterialSymbol {
+                                        horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignVCenter
+                                        text: "close"
+                                        iconSize: 14
+                                        color: closeButton.hovered ? Appearance.colors.colOnPrimary : Appearance.colors.colSubtext
                                     }
                                 }
                                 Item {
-                                    Layout.fillWidth: true
-                                    Layout.fillHeight: true
-                                    implicitHeight: screencopyView.height
-                                    implicitWidth: screencopyView.width
+                                    anchors.fill: parent
+                                    anchors.topMargin: root.windowControlsHeight
                                     ScreencopyView {
                                         id: screencopyView
                                         anchors.centerIn: parent
@@ -233,6 +249,12 @@ Item {
                                             }
                                         }
                                     }
+                                }
+                                Rectangle { // lok: line between two windows
+                                    visible: Appearance.lok && windowButton.index > 0
+                                    width: Appearance.sizes.hairline
+                                    height: parent.height
+                                    color: Appearance.colors.colLokDivider
                                 }
                             }
                         }

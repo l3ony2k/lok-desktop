@@ -20,12 +20,10 @@ RippleButton {
     signal dismiss()
     signal openSubmenu(handle: QsMenuHandle)
 
-    // lok: separators run edge to edge through the menu padding
-    property real edgeBleed: 0
-
     colBackground: menuEntry.isSeparator ? (Appearance.lok ? "transparent" : Appearance.m3colors.m3outlineVariant) : ColorUtils.transparentize(Appearance.colors.colLayer0)
-    colBackgroundHover: Appearance.lok ? Appearance.colors.colLokDialogHover : Appearance.colors.colLayer1Hover
+    colBackgroundHover: Appearance.lok ? Appearance.colors.colLokMenuHover : Appearance.colors.colLayer1Hover
     colRipple: Appearance.lok ? Appearance.colors.colLokDivider : Appearance.colors.colLayer1Active
+    animateColor: !Appearance.lok
     enabled: !menuEntry.isSeparator && menuEntry.enabled
     opacity: enabled || menuEntry.isSeparator ? 1 : 0.4
 
@@ -33,10 +31,8 @@ RippleButton {
     horizontalPadding: Appearance.lok ? 10 : 12
     implicitWidth: contentItem.implicitWidth + horizontalPadding * 2
     implicitHeight: menuEntry.isSeparator ? 1 : (Appearance.lok ? 28 : 36)
-    Layout.topMargin: menuEntry.isSeparator ? (Appearance.lok ? 3 : 4) : 0
-    Layout.bottomMargin: menuEntry.isSeparator ? (Appearance.lok ? 3 : 4) : 0
-    Layout.leftMargin: menuEntry.isSeparator && Appearance.lok ? -edgeBleed : 0
-    Layout.rightMargin: menuEntry.isSeparator && Appearance.lok ? -edgeBleed : 0
+    Layout.topMargin: menuEntry.isSeparator && !Appearance.lok ? 4 : 0 // lok-menu: dividers have no space around them
+    Layout.bottomMargin: menuEntry.isSeparator && !Appearance.lok ? 4 : 0
     Layout.fillWidth: true
 
     // lok: the line itself is a device-px hairline inside the 1 px layout slot
@@ -74,18 +70,18 @@ RippleButton {
             leftMargin: root.horizontalPadding
             rightMargin: root.horizontalPadding
         }
-        spacing: Appearance.lok ? 6 : 8
+        spacing: 8
         visible: !root.menuEntry.isSeparator
 
         // Interaction: checkbox or radio button
         Item {
             visible: root.hasSpecialInteraction || root.forceSpecialInteractionColumn
-            implicitWidth: Appearance.lok ? 16 : 20
-            implicitHeight: Appearance.lok ? 16 : 20
+            implicitWidth: Appearance.lok ? 14 : 20
+            implicitHeight: Appearance.lok ? 14 : 20
 
             Loader {
                 anchors.fill: parent
-                active: root.menuEntry.buttonType === QsMenuButtonType.RadioButton
+                active: !Appearance.lok && root.menuEntry.buttonType === QsMenuButtonType.RadioButton
 
                 sourceComponent: StyledRadioButton {
                     enabled: false
@@ -96,11 +92,12 @@ RippleButton {
 
             Loader {
                 anchors.fill: parent
-                active: root.menuEntry.buttonType === QsMenuButtonType.CheckBox && root.menuEntry.checkState !== Qt.Unchecked
+                active: (root.menuEntry.buttonType === QsMenuButtonType.CheckBox || (Appearance.lok && root.hasSpecialInteraction)) && // lok-menu: one check mark for both kinds
+                    root.menuEntry.checkState !== Qt.Unchecked
 
                 sourceComponent: MaterialSymbol {
                     text: root.menuEntry.checkState === Qt.PartiallyChecked ? "check_indeterminate_small" : "check"
-                    iconSize: Appearance.lok ? 16 : 20
+                    iconSize: Appearance.lok ? 14 : 20
                 }
             }
         }
@@ -126,7 +123,7 @@ RippleButton {
         StyledText {
             id: label
             text: root.menuEntry.text
-            font.pixelSize: Appearance.font.pixelSize.smallie
+            font.pixelSize: Appearance.lok ? Appearance.font.pixelSize.smaller : Appearance.font.pixelSize.smallie
             Layout.fillWidth: true
         }
 

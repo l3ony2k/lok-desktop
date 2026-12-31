@@ -69,11 +69,6 @@ Singleton {
             }));
         }
 
-        // Separator
-        if (pinnedApps.length > 0) {
-            map.set("SEPARATOR", { pinned: false, toplevels: [] });
-        }
-
         // Ignored apps
         const ignoredRegexStrings = Config.options?.dock.ignoredAppRegexes ?? [];
         const hiddenApps = (Config.options?.dock.hiddenApps ?? []).map(name => "^" + name.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$");
@@ -87,9 +82,6 @@ Singleton {
             }));
             map.get(toplevel.appId.toLowerCase()).toplevels.push(toplevel);
         }
-
-        // Nothing open beside the pinned apps: no separator
-        if ([...map.keys()].pop() === "SEPARATOR") map.delete("SEPARATOR");
 
         var values = [];
 

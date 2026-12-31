@@ -16,10 +16,8 @@ DockButton {
     property real countDotHeight: 3
     property bool appIsActive: appToplevel.toplevels.find(t => (t.activated == true)) !== undefined
 
-    readonly property bool isSeparator: appToplevel.appId === "SEPARATOR"
     property var desktopEntry: DesktopEntries.heuristicLookup(appToplevel.appId)
-    enabled: !isSeparator
-    implicitWidth: isSeparator ? 5 : iconSize + Config.options.dock.padding * 2
+    implicitWidth: iconSize + Config.options.dock.padding * 2
 
     Connections {
         target: DesktopEntries
@@ -27,12 +25,6 @@ DockButton {
         function onApplicationsChanged() {
             root.desktopEntry = DesktopEntries.heuristicLookup(appToplevel.appId);
         }
-    }
-
-    Loader {
-        active: isSeparator
-        anchors.centerIn: parent
-        sourceComponent: DockSeparator {}
     }
 
     Loader {
@@ -66,7 +58,6 @@ DockButton {
     }
 
     contentItem: Loader {
-        active: !isSeparator
         sourceComponent: Item {
             anchors.centerIn: parent
 
@@ -77,7 +68,6 @@ DockButton {
                     right: parent.right
                     verticalCenter: parent.verticalCenter
                 }
-                active: !root.isSeparator
                 sourceComponent: IconImage {
                     source: Quickshell.iconPath(AppSearch.guessIcon(appToplevel.appId), "image-missing")
                     implicitSize: root.iconSize
