@@ -20,6 +20,7 @@
     { "name": "Updates and upkeep", "column": 2, "items": [
       ["sudo -v", "Unlock sudo for 15 minutes"],
       ["yay", "Update system and apps"],
+      ["post-update-check", "After yay: is it safe to restart?"],
       ["libinput-drag-patch", "Redo the drag patch after a libinput update"],
       ["kinetic-scroll load", "Load scroll momentum again"],
       ["mo clean --dry-run", "Preview a clean-up, deletes nothing"]

@@ -29,7 +29,8 @@ can touch and how to check it afterwards.
    (@swap) — changes resume_offset, needs cmdline + UKI rebuild + reboot.
 2. Save work, close Brave (big upgrades can restart it).
 3. `sudo pacman -Syu` — read the output for `.pacnew` files and mkinitcpio/DKMS errors.
-4. `dkms status` → `e820-hibfix/1.2, <new kernel>: installed`.
+4. `post-update-check` → "All good" (kernels, boot images, DKMS, Qt, local packages, `.pacnew`).
+   On STOP do not restart.
 5. Reboot (do not hibernate first).
 6. Checks after reboot:
    - `journalctl -k -b0 | grep e820_hibfix` → loaded, `normalised eceee7ea` (same as before).

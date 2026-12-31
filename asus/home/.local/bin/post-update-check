@@ -1,0 +1,196 @@
+#!/usr/bin/env bash
+# post-update-check: run after `yay`, before restarting. Changes nothing.
+#
+#   post-update-check        one line when all is well, otherwise what to do
+#   post-update-check -v     also list the checks that passed
+#
+# Exit code: 0 all good, 1 something to fix, 2 do not restart yet.
+# Asks for sudo, because /boot is only readable by root.
+# How to maintain it: asus-arch-ops skill, references/post-update-check.md
+set -uo pipefail
+export LC_ALL=C
+
+# ---- What this machine depends on. Edit here when the setup changes. ----
+KERNELS=(linux linux-lts)                 # each has /boot/EFI/Linux/arch-<name>.efi
+DKMS_MODULE=e820-hibfix                   # hibernation fix, built for every kernel
+IMAGE_FILES=(e820_hibfix.ko dm-crypt.ko systemd-cryptsetup)   # must be in each boot image
+CMDLINE_OPTIONS=(rd.luks.name= resume= resume_offset=)        # must be in each boot image
+GPU=0000:00:02.0 GPU_DRIVER=xe
+LOCAL_PACKAGES=(                          # built here or from AUR against system libraries
+  illogical-impulse-quickshell-git rust-fp-cros-local rust-fp-fprintd-local
+  pam-fde-boot-pw-git fw-ectool-git)
+# -------------------------------------------------------------------------
+
+verbose=0
+case "${1:-}" in
+  '') ;;
+  -v|--verbose) verbose=1 ;;
+  *) sed -n '2,9s/^# \{0,1\}//p' "$0"; [[ $1 == -h || $1 == --help ]] && exit 0 || exit 64 ;;
+esac
+
+stops=() fixes=() notes=() passed=()
+stop() { stops+=("$1"$'\n'"    → $2"); }
+fix()  { fixes+=("$1"$'\n'"    → $2"); }
+ok()   { passed+=("$1"); }
+
+# Version of an installed kernel, e.g. linux -> 7.3.10-arch1-1
+kernel_version() {
+  local f
+  for f in /usr/lib/modules/*/pkgbase; do
+    [[ -r $f && $(<"$f") == "$1" ]] && basename "${f%/pkgbase}" && return
+  done
+  return 1
+}
+
+# Text of one section of a boot image
+section() { sudo objcopy -O binary --only-section="$2" "$1" /dev/stdout 2>/dev/null | tr -d '\0'; }
+
+# ---- Before a restart ----
+[[ -e /var/lib/pacman/db.lck ]] &&
+  stop "An update is still running, or was interrupted." \
+       "Let it finish. If none is running, ask an agent before removing /var/lib/pacman/db.lck."
+
+can_read_boot=1
+if ! sudo -v; then
+  can_read_boot=0
+  stop "The boot images could not be checked (no sudo)." "Run post-update-check again and authenticate."
+elif ! mountpoint -q /boot; then
+  can_read_boot=0
+  stop "/boot is not mounted, so new kernels did not reach the boot partition." \
+       "sudo mount /boot, then sudo mkinitcpio -P, then check again."
+fi
+
+for k in "${KERNELS[@]}"; do
+  if ! v=$(kernel_version "$k"); then
+    stop "Kernel $k is not installed." "Ask an agent, or: sudo pacman -S $k $k-headers"
+    continue
+  fi
+
+  if [[ $(dkms status -k "$v" 2>/dev/null) == *"$DKMS_MODULE/"*": installed"* ]]; then
+    ok "$DKMS_MODULE is built for $k $v"
+  else
+    fix "The hibernation fix is not built for $k $v: it starts, but cannot resume from hibernation." \
+        "sudo dkms autoinstall -k $v && sudo mkinitcpio -P. If that fails, ask an agent."
+  fi
+
+  (( can_read_boot )) || continue
+  image=/boot/EFI/Linux/arch-$k.efi
+  problems=()
+  image_version=$(section "$image" .uname)
+  if [[ -z $image_version ]]; then
+    problems+=("missing or unreadable")
+  else
+    [[ $image_version == "$v" ]] || problems+=("made for $image_version, installed is $v")
+    cmdline=" $(section "$image" .cmdline)"
+    for o in "${CMDLINE_OPTIONS[@]}"; do
+      [[ $cmdline == *" $o"* ]] || problems+=("no $o option")
+    done
+    files=$(sudo lsinitcpio "$image" 2>/dev/null)
+    for f in "${IMAGE_FILES[@]}"; do
+      [[ $files == *"/$f"* ]] || problems+=("no $f inside")
+    done
+  fi
+  if (( ${#problems[@]} )); then
+    list=$(printf '%s; ' "${problems[@]}")
+    stop "Boot image for $k is not right: ${list%; }." \
+         "sudo mkinitcpio -P, then check again. If it stays, ask an agent."
+  else
+    ok "Boot image for $k $v is complete"
+  fi
+done
+
+# ---- Can be fixed before or after a restart ----
+if out=$(quickshell --private-check-compat 2>&1); then
+  ok "Quickshell matches the installed Qt"
+else
+  fix "Quickshell was built for another Qt version: the bar and sidebars may crash." \
+      "Ask an agent to rebuild illogical-impulse-quickshell-git (~/.dotfiles/sdata/dist-arch)."
+fi
+
+broken=()
+for p in "${LOCAL_PACKAGES[@]}"; do
+  if ! paths=$(pacman -Qlq "$p" 2>/dev/null); then
+    broken+=("$p (not installed)")
+    continue
+  fi
+  while read -r f; do
+    [[ -f $f && $(ldd "$f" 2>/dev/null) == *"not found"* ]] && { broken+=("$p"); break; }
+  done < <(grep -E '/bin/[^/]+$|\.so[.0-9]*$' <<<"$paths")
+done
+if (( ${#broken[@]} )); then
+  fix "Locally built packages that no longer work: ${broken[*]}." "Ask an agent to rebuild them."
+else
+  ok "Locally built packages find all their libraries"
+fi
+
+if libinput-drag-patch status >/dev/null 2>&1; then
+  ok "Three-finger drag patch is in place"
+else
+  fix "The three-finger drag patch was replaced by an update." "libinput-drag-patch, then log out and in."
+fi
+
+pacnew=$(find /etc -name '*.pacnew' 2>/dev/null)
+if [[ -n $pacnew ]]; then
+  fix "New default config files to merge: ${pacnew//$'\n'/ }" "Ask an agent to merge them. Do not overwrite your own."
+else
+  ok "No config files to merge"
+fi
+
+failed=$({ systemctl --failed --plain --no-legend; systemctl --user --failed --plain --no-legend; } 2>/dev/null |
+         awk '{print $1}' | paste -sd' ')
+if [[ -n $failed ]]; then
+  fix "Services that failed: $failed" "systemctl status <name> (add --user for your own services)."
+else
+  ok "No failed services"
+fi
+
+# Errors printed by the last full update. The checks above decide whether they still matter.
+errors=$(awk '/starting full system upgrade/ {e=""} /==> ERROR|\] error:|command failed to execute/ {e=e $0 "\n"} END {printf "%s", e}' \
+         /var/log/pacman.log)
+[[ -n $errors ]] && fix "The last update printed errors:"$'\n'"$(sed 's/^/      /' <<<"${errors%$'\n'}")" \
+                        "If nothing else is listed here they are probably solved. If unsure, ask an agent."
+
+# ---- Is a restart needed? ----
+running=$(uname -r)
+restart=0
+if [[ -r /usr/lib/modules/$running/pkgbase ]]; then
+  # The running kernel is the installed one, so what it loaded can be judged.
+  if [[ -d /sys/module/${DKMS_MODULE//-/_} ]]; then
+    ok "$DKMS_MODULE is loaded"
+  else
+    fix "The hibernation fix is not loaded." "Do not hibernate. Ask an agent."
+  fi
+  driver=$(basename "$(readlink "/sys/bus/pci/devices/$GPU/driver")")
+  if [[ $driver == "$GPU_DRIVER" ]]; then
+    ok "Graphics use the $GPU_DRIVER driver"
+  else
+    fix "Graphics use '${driver:-no driver}' instead of $GPU_DRIVER." "Ask an agent."
+  fi
+else
+  restart=1
+  new=$(kernel_version linux)
+  [[ $running != *lts* && -n $new && ${new%%[.-]*}.$(cut -d. -f2 <<<"$new") != "$(cut -d. -f1,2 <<<"$running")" ]] &&
+    notes+=("New kernel series ($running to $new): after the restart, save your work and test hibernation once.")
+fi
+
+# ---- Result ----
+(( verbose )) && (( ${#passed[@]} )) && printf '  ok  %s\n' "${passed[@]}" && echo
+(( ${#stops[@]} )) && printf 'STOP  %s\n' "${stops[@]}"
+(( ${#fixes[@]} )) && printf 'FIX   %s\n' "${fixes[@]}"
+(( ${#notes[@]} )) && printf 'NOTE  %s\n' "${notes[@]}"
+(( ${#stops[@]} + ${#fixes[@]} + ${#notes[@]} )) && echo
+
+if (( ${#stops[@]} )); then
+  echo "Do NOT restart yet: solve the STOP items first."
+  exit 2
+fi
+if (( restart )); then
+  tail="Safe to restart. Do it soon and do not hibernate before: the kernel changed."
+else
+  tail="No restart needed for the kernel."
+fi
+if (( ${#fixes[@]} )); then
+  echo "Something to fix, see above. $tail"
+  exit 1
+fi
+echo "All good. $tail"
