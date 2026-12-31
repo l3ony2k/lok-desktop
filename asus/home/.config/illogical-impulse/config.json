@@ -152,16 +152,17 @@
   },
   "dock": {
     "enable": true,
-    "height": 60,
+    "hiddenApps": [],
     "hoverRegionHeight": 2,
-    "hoverToReveal": false,
+    "iconSize": 20,
     "ignoredAppRegexes": [],
-    "monochromeIcons": true,
+    "monochromeIcons": false,
+    "padding": 5,
+    "pinned": false,
     "pinnedApps": [
       "dev.noctalia.luciole",
       "kitty"
-    ],
-    "pinnedOnStartup": false
+    ]
   },
   "hacks": {
     "arbitraryRaceConditionDelay": 20
@@ -190,21 +191,12 @@
     }
   },
   "lock": {
-    "blur": {
-      "enable": true,
-      "extraZoom": 1.25,
-      "radius": 100
-    },
-    "centerClock": true,
+    "darkAfter": 30,
+    "fingerprint": true,
     "launchOnStartup": false,
-    "materialShapeChars": true,
-    "parkWorkspaces": false,
-    "security": {
-      "requirePasswordToPower": false,
-      "unlockKeyring": true
-    },
-    "showLockedText": false,
-    "useHyprlock": true
+    "lockAfter": 5,
+    "showBattery": true,
+    "showNote": true
   },
   "media": {
     "filterDuplicatePlayers": true
@@ -406,8 +398,8 @@
             "type": "audio"
           },
           {
-            "type": "musicRecognition",
-            "size": 2
+            "size": 2,
+            "type": "musicRecognition"
           }
         ]
       }
@@ -453,6 +445,11 @@
   },
   "windows": {
     "centerTitle": true,
+    "noTitleBar": [
+      "org.quickshell",
+      "dev.noctalia.Noctalia",
+      "steam"
+    ],
     "showTitlebar": true
   },
   "workSafety": {
