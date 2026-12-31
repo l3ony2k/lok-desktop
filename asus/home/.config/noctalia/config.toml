@@ -80,7 +80,7 @@ border_width = 1
 [osd.kinds]
 keyboard_layout = false        # one layout; every virtual keyboard (fcitx5) popped up a "--"
 [weather]
-enabled = true                 # same city as ii's bar weather (Shenzhen)
+enabled = true                 # same city as ii's bar weather
 unit = "celsius"
 effects = false
 
