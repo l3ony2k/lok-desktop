@@ -1,6 +1,7 @@
 # Luciole palette, generated with matugen from ~/.config/matugen/templates/luciole/colors.toml
 # [colors] = current ii mode (Luciole's Automatic); [dark] / [light] = its fixed schemes.
-# lok-design-system: selected tabs, places and rows are grey, never white; windows use --lok-surface.
+# lok-design-system: selected tabs, places and rows are grey, never white. Files lie on --lok-bg (the
+# deepest layer), sidebar and toolbar on --lok-surface, menus on --lok-raised.
 # So "primary" here is the pressed-control grey (--lok-control-on), primary_container the selected row,
 # hover --lok-row-hover. Luciole draws selections and main buttons with the same colour.
 
@@ -21,8 +22,8 @@ error = "{{colors.error.default.hex}}"
 on_error = "{{colors.on_error.default.hex}}"
 error_container = "{{colors.error_container.default.hex}}"
 on_error_container = "{{colors.on_error_container.default.hex}}"
-surface = "{{colors.surface_container_low.default.hex}}"
-surface_container_low = "{{colors.surface_container.default.hex}}"
+surface = "{{colors.surface.default.hex}}"
+surface_container_low = "{{colors.surface_container_low.default.hex}}"
 surface_container = "{{colors.surface_container.default.hex}}"
 surface_container_high = "{{colors.surface_container_high.default.hex}}"
 surface_container_highest = "{{colors.surface_container_high.default.hex}}"
@@ -51,8 +52,8 @@ error = "{{colors.error.dark.hex}}"
 on_error = "{{colors.on_error.dark.hex}}"
 error_container = "{{colors.error_container.dark.hex}}"
 on_error_container = "{{colors.on_error_container.dark.hex}}"
-surface = "{{colors.surface_container_low.dark.hex}}"
-surface_container_low = "{{colors.surface_container.dark.hex}}"
+surface = "{{colors.surface.dark.hex}}"
+surface_container_low = "{{colors.surface_container_low.dark.hex}}"
 surface_container = "{{colors.surface_container.dark.hex}}"
 surface_container_high = "{{colors.surface_container_high.dark.hex}}"
 surface_container_highest = "{{colors.surface_container_high.dark.hex}}"
@@ -81,8 +82,8 @@ error = "{{colors.error.light.hex}}"
 on_error = "{{colors.on_error.light.hex}}"
 error_container = "{{colors.error_container.light.hex}}"
 on_error_container = "{{colors.on_error_container.light.hex}}"
-surface = "{{colors.surface_container_low.light.hex}}"
-surface_container_low = "{{colors.surface_container.light.hex}}"
+surface = "{{colors.surface.light.hex}}"
+surface_container_low = "{{colors.surface_container_low.light.hex}}"
 surface_container = "{{colors.surface_container.light.hex}}"
 surface_container_high = "{{colors.surface_container_high.light.hex}}"
 surface_container_highest = "{{colors.surface_container_high.light.hex}}"
