@@ -15,13 +15,15 @@ M.toolkits = {
     { "firefox",  { "libxul.so" }, 4 },
     { "flutter",  { "libflutter_linux_gtk.so" }, 5.3 },
     { "webkit",   { "libwebkit2gtk", "libwebkitgtk" }, 4 },
-    { "gtk4",     { "libgtk-4.so" }, 2.5 },
-    -- grows with the view: height^(2/3) / 10, so 8.6 at 800 px and 10 at 1000 px
-    { "gtk3",     { "libgtk-3.so" }, 9 },
-    -- Every Qt program here maps both Qt Quick and Qt Widgets (KDE platform theme); only real
+    -- Qt before GTK: with XDG_CURRENT_DESKTOP=gnome (ii Settings) Qt loads its GTK3 platform theme,
+    -- so a Qt program maps libgtk-3 too and would get 1/9 of the speed.
+    -- Every Qt program here maps both Qt Quick and Qt Widgets (platform theme); only real
     -- Qt Quick programs load QML modules. Classic Qt scrolls by lines: about 5 px in text views.
     { "qtquick",  { "/qt6/qml/" }, 1 },
     { "qtwidgets", { "libQt6Widgets.so", "libQt5Widgets.so" }, 5.5 },
+    { "gtk4",     { "libgtk-4.so" }, 2.5 },
+    -- grows with the view: height^(2/3) / 10, so 8.6 at 800 px and 10 at 1000 px
+    { "gtk3",     { "libgtk-3.so" }, 9 },
 }
 M.other = 1 -- kitty (touch_scroll_multiplier 1), winit, gpui...
 
