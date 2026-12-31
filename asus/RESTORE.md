@@ -40,7 +40,9 @@ end-4 brings KDE Plasma along; this machine runs without it since 2026-12-30:
 ## 3. `home` — program-written configs
 `asus/home-sync.sh restore` copies the `MANIFEST` files (ii `config.json`, fcitx5 profile,
 GTK, `kdeglobals`, lok fonts, user units) into `$HOME`.
-The lok icon theme falls back to breeze-plus, kept here without its package:
+The lok icon theme is Papirus with grey folders: install `papirus-icon-theme`, then run
+`python3 asus/lok/plasma/make_lok_icons.py` (it makes `lok` and `lok-light`).
+The earlier Breeze version (`lok-breeze`) needs breeze-plus, kept here without its package:
 `tar --zstd -xf asus/lok/icons/breeze-plus.tar.zst -C ~/.local/share/icons`.
 The stored ii `config.json` has an empty weather city; set yours in ii Settings, Weather.
 It backs up whatever it overwrites to `~/.local/state/home-sync/`.
