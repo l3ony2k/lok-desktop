@@ -70,6 +70,21 @@ alias rm='rm -iv'
 alias mv='mv -iv'
 alias cp='cp -iv'
 
+# ---- yay --------------------------------------------------------------------
+# Run post-update-check when yay changed packages. Not a pacman hook: those run in the
+# middle of yay, as root, once per transaction. Skip it once with `command yay`.
+yay() {
+  local log=/var/log/pacman.log size ret
+  size=$(wc -c < $log)
+  command yay "$@"
+  ret=$?
+  if [[ -t 1 ]] && tail -c +$((size + 1)) $log | grep -qE '\[ALPM\] transaction (completed|interrupted|failed)'; then
+    print
+    post-update-check
+  fi
+  return $ret
+}
+
 # ---- Language tooling (each block is skipped if not installed) ----------------
 export NVM_DIR="${NVM_DIR:-$HOME/.local/share/nvm}"
 [[ -s "$NVM_DIR/nvm.sh" ]] && source "$NVM_DIR/nvm.sh"
