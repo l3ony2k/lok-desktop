@@ -78,9 +78,59 @@ ContentPage {
         }
 
     }
-    ContentSection {
+    ContentSection { // This fork
         icon: "folder_managed"
-        title: Translation.tr("Dotfiles")
+        title: Translation.tr("This fork")
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.topMargin: 10
+            Layout.bottomMargin: 10
+            StyledText {
+                text: "lok · illogical-impulse"
+                font.pixelSize: Appearance.font.pixelSize.title
+            }
+            StyledText {
+                text: "https://github.com/l3ony2k/lok-desktop"
+                font.pixelSize: Appearance.font.pixelSize.normal
+                textFormat: Text.MarkdownText
+                onLinkActivated: (link) => {
+                    Qt.openUrlExternally(link)
+                }
+                PointingHandLinkHover {}
+            }
+            StyledText {
+                Layout.fillWidth: true
+                Layout.topMargin: 8
+                wrapMode: Text.Wrap
+                color: Appearance.colors.colSubtext
+                text: Translation.tr("Leon's version of end-4's illogical-impulse, for an ASUS Chromebook running Arch. It adds the lok style (greyscale, square corners, 1 px lines, monospace type), a reworked bar, sidebars and launcher, and the setup of the laptop itself.")
+            }
+        }
+
+        Flow {
+            Layout.fillWidth: true
+            spacing: 5
+
+            RippleButtonWithIcon {
+                materialIcon: "auto_stories"
+                mainText: Translation.tr("Documentation")
+                onClicked: {
+                    Qt.openUrlExternally("https://github.com/l3ony2k/lok-desktop#readme")
+                }
+            }
+            RippleButtonWithIcon {
+                materialIcon: "history"
+                mainText: Translation.tr("Changes")
+                onClicked: {
+                    Qt.openUrlExternally("https://github.com/l3ony2k/lok-desktop/commits/main")
+                }
+            }
+        }
+    }
+    ContentSection {
+        icon: "box"
+        title: Translation.tr("Based on")
 
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
@@ -89,7 +139,7 @@ ContentPage {
             Layout.bottomMargin: 10
             IconImage {
                 implicitSize: 80
-                source: Quickshell.iconPath("illogical-impulse")
+                source: Qt.resolvedUrl(Quickshell.shellPath("assets/icons/illogical-impulse.svg")) // not a theme icon: Qt without Plasma does not find it by name
             }
             ColumnLayout {
                 Layout.alignment: Qt.AlignVCenter
