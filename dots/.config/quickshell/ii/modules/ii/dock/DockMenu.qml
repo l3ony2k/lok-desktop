@@ -31,9 +31,12 @@ PopupWindow {
         separate();
         if (root.desktopEntry) {
             const openText = root.windows.length > 0 ? Translation.tr("New window") : Translation.tr("Open");
+            // Some programs bring their own "New Window" or "Open a New Window": the row above does that already
+            const sameAsOpen = name => name.toLowerCase() === openText.toLowerCase()
+                || (root.windows.length > 0 && /^(open )?(a )?new window$/i.test(name.trim()));
             list.push({ text: openText, run: () => root.desktopEntry.execute() });
             for (const action of root.desktopEntry.actions ?? [])
-                if (action.name.toLowerCase() !== openText.toLowerCase()) list.push({ text: action.name, run: () => action.execute() });
+                if (!sameAsOpen(action.name)) list.push({ text: action.name, run: () => action.execute() });
             separate();
         }
         if (shown.length > 0)

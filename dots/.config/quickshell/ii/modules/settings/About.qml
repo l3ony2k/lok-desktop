@@ -14,7 +14,7 @@ ContentPage {
         title: Translation.tr("Distro")
         
         RowLayout {
-            Layout.alignment: Qt.AlignHCenter
+            Layout.alignment: Appearance.lok ? Qt.AlignLeft : Qt.AlignHCenter
             spacing: 20
             Layout.topMargin: 10
             Layout.bottomMargin: 10
@@ -133,7 +133,7 @@ ContentPage {
         title: Translation.tr("Based on")
 
         RowLayout {
-            Layout.alignment: Qt.AlignHCenter
+            Layout.alignment: Appearance.lok ? Qt.AlignLeft : Qt.AlignHCenter
             spacing: 20
             Layout.topMargin: 10
             Layout.bottomMargin: 10

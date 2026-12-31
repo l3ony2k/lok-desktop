@@ -23,7 +23,7 @@ ContentPage {
         ConfigRow {
             uniform: true
             ConfigSwitch {
-                buttonIcon: "counter_1"
+                buttonIcon: "workspaces"
                 text: Translation.tr("Depends on workspace")
                 checked: Config.options.background.parallax.enableWorkspace
                 onCheckedChanged: {

@@ -322,7 +322,7 @@ Item {
                 bottomRightRadius: (workspaceAtRight && workspaceAtBottom) ? root.largeWorkspaceRadius : root.smallWorkspaceRadius
                 border.width: Appearance.lok ? 0 : 2
                 border.color: root.activeBorderColor
-                LokFrame { visible: Appearance.lok; z: 1; color: Appearance.colors.colSelectedEdge } // lok: 1 px selection frame
+                LokFrame { visible: Appearance.lok; z: 1; color: Appearance.colors.colOnLayer1 } // lok: 1 px, the text colour: the usual edge grey is lost next to the cell lines
                 Behavior on x {
                     animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
                 }

@@ -14,7 +14,7 @@ ContentPage {
         icon: "notifications"
         title: Translation.tr("Notifications")
         ConfigSwitch {
-            buttonIcon: "counter_2"
+            buttonIcon: "notifications"
             text: Translation.tr("Unread indicator: show count")
             checked: Config.options.bar.indicators.notifications.showUnreadCount
             onCheckedChanged: {
@@ -84,6 +84,22 @@ ContentPage {
                         }
                     ]
                 }
+            }
+        }
+
+        ContentSubsection {
+            title: Translation.tr("Bar height")
+            visible: !Config.options.bar.vertical
+            ConfigSelectionArray {
+                currentValue: Config.options.bar.height
+                onSelected: newValue => {
+                    Config.options.bar.height = newValue;
+                }
+                options: [
+                    { displayName: Translation.tr("Slim"), value: 30 },
+                    { displayName: Translation.tr("Compact"), value: 34 },
+                    { displayName: Translation.tr("Regular"), value: 40 }
+                ]
             }
         }
 
@@ -284,7 +300,7 @@ ContentPage {
             text: Translation.tr("Workspaces shown")
             value: Config.options.bar.workspaces.shown
             from: 1
-            to: 30
+            to: 10 // each screen has ten
             stepSize: 1
             onValueChanged: {
                 Config.options.bar.workspaces.shown = value;

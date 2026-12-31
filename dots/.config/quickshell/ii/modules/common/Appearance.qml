@@ -129,7 +129,9 @@ Singleton {
         property color colLayer0Hover: ColorUtils.transparentize(ColorUtils.mix(colLayer0, colOnLayer0, 0.9, root.contentTransparency))
         property color colLayer0Active: ColorUtils.transparentize(ColorUtils.mix(colLayer0, colOnLayer0, 0.8, root.contentTransparency))
         // lok: frame of a floating dialog > dividers inside it (one window, not a stack of boxes)
-        property color colLokFrame: m3colors.darkmode ? "#555555" : "#333333" // line-outer
+        // Not the design system's light line-outer (#333, 12:1 on white, against 2:1 in dark): on every popup and
+        // the dock it looked like drawn boxes. Only the active window keeps #333 (apply-lok.sh).
+        property color colLokFrame: m3colors.darkmode ? "#555555" : "#a6a6a6"
         // lok workspace states: active = 3:1 against the bar (WCAG 1.4.11), occupied = L* midpoint
         property color colLokWsActive: m3colors.darkmode ? "#6b6b6b" : "#8a8a8a"
         property color colLokWsOccupied: m3colors.darkmode ? "#383838" : "#bebebe"
@@ -454,7 +456,7 @@ Singleton {
     }
 
     sizes: QtObject {
-        property real baseBarHeight: 40
+        property real baseBarHeight: Math.max(28, Math.min(48, Config.options?.bar.height || 40))
         property real barHeight: Config.options.bar.cornerStyle === 1 ? 
             (baseBarHeight + root.sizes.hyprlandGapsOut * 2) : baseBarHeight
         property real barCenterSideModuleWidth: Config.options?.bar.verbose ? 360 : 140

@@ -90,7 +90,7 @@ Item { // Bar content region
                 active: Appearance.lok
                 visible: active
                 Layout.alignment: Qt.AlignHCenter
-                Layout.topMargin: 19 // box at 28 device px, as from the left edge
+                Layout.topMargin: 9 // same gap as from the left edge in the horizontal bar
                 sourceComponent: Bar.Workspaces {
                     vertical: true
                     MouseArea {
@@ -261,8 +261,8 @@ Item { // Bar content region
                 id: rightSidebarButton
 
                 Layout.alignment: Qt.AlignBottom | Qt.AlignHCenter
-                // lok: 20 px from the bottom edge, as the horizontal bar's last item is from the right
-                Layout.bottomMargin: Appearance.lok ? 22 : Appearance.roundingSpace.screenRounding // last glyph 40 device px from the edge, as on the right of the top bar
+                // lok: as far from the bottom edge as the horizontal bar's last item is from the right
+                Layout.bottomMargin: Appearance.lok ? 1 : Appearance.roundingSpace.screenRounding // last glyph 10 px from the edge, as on the right of the top bar
                 Layout.topMargin: Appearance.lok ? -11 : 0 // its 6 px padding is part of the gap
                 Layout.fillHeight: false
 

@@ -42,6 +42,17 @@ Scope { // Scope
             required property var modelData
             screen: modelData
 
+            // Hyprland gives space at the edges in the order the windows appeared. When the bar is turned to the side
+            // it would come after the dock and stop above it, so the dock steps out and comes back after the bar.
+            property bool steppedOut: false
+            visible: !steppedOut
+            Connections {
+                target: Config.options.bar
+                function onVerticalChanged() { dockRoot.steppedOut = true; stepBackTimer.restart(); }
+                function onBottomChanged() { dockRoot.steppedOut = true; stepBackTimer.restart(); }
+            }
+            Timer { id: stepBackTimer; interval: 400; onTriggered: dockRoot.steppedOut = false }
+
             // Not pinned: hidden only while a window is in its place. The bottom edge brings it out, and it shows
             // itself for a moment when a window is minimized.
             readonly property bool reveal: root.pinned || !covered || touched || noticeTimer.running || dockApps.requestDockShow

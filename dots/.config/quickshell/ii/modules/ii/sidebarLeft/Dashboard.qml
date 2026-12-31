@@ -52,7 +52,7 @@ Item {
             Layout.fillHeight: true
             Layout.minimumHeight: root.minScratchHeight
             color: Appearance.colors.colLayer2
-            LokFrame { color: scratchArea.activeFocus ? Appearance.colors.colLokFrame : Appearance.colors.colLokDivider }
+            LokFrame { color: scratchArea.activeFocus ? Appearance.colors.colSelectedEdge : Appearance.colors.colLokDivider }
 
             ColumnLayout {
                 anchors.fill: parent
