@@ -62,22 +62,6 @@ Item {
         }
 
         Loader {
-            active: Config.options.bar.utilButtons.showColorPicker
-            visible: Config.options.bar.utilButtons.showColorPicker
-            sourceComponent: CircleUtilButton {
-                Layout.alignment: Qt.AlignVCenter | Qt.AlignHCenter
-                onClicked: Quickshell.execDetached(["hyprpicker", "-a"])
-                MaterialSymbol {
-                    horizontalAlignment: Qt.AlignHCenter
-                    fill: 1
-                    text: "colorize"
-                    iconSize: Appearance.lok ? Appearance.font.pixelSize.larger : Appearance.font.pixelSize.large
-                    color: Appearance.lok ? Appearance.colors.colSubtext : Appearance.colors.colOnLayer2 // lok: same status-glyph look as battery/weather
-                }
-            }
-        }
-
-        Loader {
             active: Config.options.bar.utilButtons.showKeyboardToggle
             visible: Config.options.bar.utilButtons.showKeyboardToggle
             sourceComponent: CircleUtilButton {

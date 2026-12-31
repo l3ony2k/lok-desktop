@@ -72,21 +72,20 @@ MouseArea {
 
     IconImage {
         id: trayIcon
-        // lok draws the icon through the ColorOverlay below
-        visible: !Config.options.tray.monochromeIcons && !Appearance.lok
+        visible: !Config.options.tray.monochromeIcons // tinted icons are drawn by the items below
         source: root.item.icon
         anchors.centerIn: parent
         width: parent.width
         height: parent.height
     }
 
-    // lok: every tray icon is drawn in the secondary text colour, like the Material status glyphs.
+    // lok, with "Tint icons" on: every tray icon is drawn in the secondary text colour, like the Material status glyphs.
     // Dark mode maps brightness: tray icons are drawn for dark panels, so light parts become the
     // grey glyph and dark outlines melt into the bar (Slack keeps the gaps of its "#").
     // Light mode uses the icon's shape only: some apps keep sending white icons (Slack), others
     // swap to a black icon on a light theme (magpie), and a brightness rule would hide one of them.
     Loader {
-        active: Appearance.lok && Appearance.m3colors.darkmode
+        active: Config.options.tray.monochromeIcons && Appearance.lok && Appearance.m3colors.darkmode
         anchors.fill: trayIcon
         sourceComponent: Item {
             Desaturate {
@@ -108,7 +107,7 @@ MouseArea {
         }
     }
     ColorOverlay {
-        visible: Appearance.lok && !Appearance.m3colors.darkmode
+        visible: Config.options.tray.monochromeIcons && Appearance.lok && !Appearance.m3colors.darkmode
         anchors.fill: trayIcon
         source: trayIcon
         color: Appearance.colors.colSubtext

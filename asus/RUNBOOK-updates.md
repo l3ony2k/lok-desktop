@@ -114,6 +114,11 @@ merge recognises it). Conflicts: keep upstream's new logic, re-apply the lok sty
 - The translator and the bar's left sidebar button are removed (2026-12-31): on a merge keep modules/ii/sidebarLeft/{translator,Translator.qml},
   modules/ii/bar/LeftSidebarButton.qml and common/widgets/SelectionDialog.qml deleted, drop new `sidebar.translator`, `language.translator`
   and `bar.topLeftIcon` uses, and keep translate-shell out of sdata/dist-arch/illogical-impulse-widgets/PKGBUILD.
+- Also removed (2026-12-31): desktop clock and weather (modules/ii/background/widgets), anti-flashbang, Cloudflare WARP, the classic quick
+  panel (`quickToggles.style`; its QuickToggleButton.qml moved up to quickToggles/), the `waffles` config and hyprpicker with its toggle, bar
+  button and Super+Shift+C (colours: C in the region screenshot). On a merge keep them deleted, and hyprpicker out of the widgets PKGBUILD.
+- Options nothing reads are removed too (2026-12-31): `bar.workspaces.showNumberDelay`, `appearance.fonts.reading`, `calendar`, `launcher`,
+  `apps.update`, and services/LauncherApps.qml.
 - sdata/dist-arch/illogical-impulse-fonts-themes/PKGBUILD: `fish` removed from depends (pkgrel bumped).
   If upstream bumps it, keep fish out, rebuild with makepkg and `pacman -U`. fish is not installed;
   ii's update/change-password commands (config.json) and custom/variables.lua fallbacks use zsh.

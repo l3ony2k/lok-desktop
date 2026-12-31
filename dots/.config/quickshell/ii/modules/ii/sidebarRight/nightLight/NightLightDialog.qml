@@ -83,60 +83,6 @@ WindowDialog {
     }
 
     WindowDialogSectionHeader {
-        text: Translation.tr("Anti-flashbang (experimental)")
-    }
-
-    WindowDialogSeparator {
-        Layout.topMargin: -22
-        Layout.leftMargin: 0
-        Layout.rightMargin: 0
-    }
-
-    Column {
-        id: antiFlashbangColumn
-        Layout.topMargin: -16
-        Layout.fillWidth: true
-        // lok: switch rows keep their 10 px hover padding outside the content edge
-        Layout.leftMargin: Appearance.lok ? -10 : 0
-        Layout.rightMargin: Appearance.lok ? -10 : 0
-
-        ConfigSwitch {
-            anchors {
-                left: parent.left
-                right: parent.right
-            }
-            iconSize: Appearance.font.pixelSize.larger
-            buttonIcon: "filter"
-            text: Translation.tr("Content adjustment")
-            liveChecked: HyprlandAntiFlashbangShader.enabled
-            onClicked: {
-                if (HyprlandAntiFlashbangShader.enabled) HyprlandAntiFlashbangShader.disable()
-                else HyprlandAntiFlashbangShader.enable()
-            }
-            StyledToolTip {
-                text: Translation.tr("<b>Dims screen content</b> as needed.<br><br>Pros: Immediately responsive<br>Cons: Expensive and can hurt color accuracy<br><br><i>Uses a Hyprland screen shader</i>")
-            }
-        }
-
-        ConfigSwitch {
-            anchors {
-                left: parent.left
-                right: parent.right
-            }
-            iconSize: Appearance.font.pixelSize.larger
-            buttonIcon: "light_mode"
-            text: Translation.tr("Brightness adjustment")
-            checked: Config.options.light.antiFlashbang.enable
-            onCheckedChanged: {
-                Config.options.light.antiFlashbang.enable = checked;
-            }
-            StyledToolTip {
-                text: Translation.tr("Adapts the <b>display (physical screen) brightness</b><br><br>Pros: Less expensive, retains colors<br>Cons: Not immediately responsive<br><br><i>Adjusts display brightness after each Hyprland IPC event</i>")
-            }
-        }
-    }
-
-    WindowDialogSectionHeader {
         text: Translation.tr("Brightness")
     }
 

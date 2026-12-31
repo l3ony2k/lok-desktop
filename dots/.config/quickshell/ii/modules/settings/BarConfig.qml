@@ -5,7 +5,10 @@ import qs.modules.common
 import qs.modules.common.widgets
 
 ContentPage {
+    id: root
     forceWidth: true
+    // The lines between groups are only drawn on a horizontal bar whose clock is not centred
+    readonly property bool noSeparators: Appearance.lok && (Config.options.bar.centerClock || Config.options.bar.vertical)
 
     ContentSection {
         icon: "notifications"
@@ -132,8 +135,8 @@ ContentPage {
                             value: false
                         },
                         {
-                            displayName: Translation.tr("Line-separated"),
-                            icon: "split_scene",
+                            displayName: root.noSeparators ? Translation.tr("Plain") : Translation.tr("Line-separated"),
+                            icon: root.noSeparators ? "toolbar" : "split_scene",
                             value: true
                         }
                     ]
@@ -177,14 +180,6 @@ ContentPage {
                 checked: Config.options.bar.utilButtons.showScreenSnip
                 onCheckedChanged: {
                     Config.options.bar.utilButtons.showScreenSnip = checked;
-                }
-            }
-            ConfigSwitch {
-                buttonIcon: "colorize"
-                text: Translation.tr("Color picker")
-                checked: Config.options.bar.utilButtons.showColorPicker
-                onCheckedChanged: {
-                    Config.options.bar.utilButtons.showColorPicker = checked;
                 }
             }
         }
@@ -276,6 +271,7 @@ ContentPage {
 
         ConfigSwitch {
             buttonIcon: "colors"
+            visible: Config.options.bar.workspaces.showAppIcons
             text: Translation.tr('Tint app icons')
             checked: Config.options.bar.workspaces.monochromeIcons
             onCheckedChanged: {
@@ -292,18 +288,6 @@ ContentPage {
             stepSize: 1
             onValueChanged: {
                 Config.options.bar.workspaces.shown = value;
-            }
-        }
-
-        ConfigSpinBox {
-            icon: "touch_long"
-            text: Translation.tr("Number show delay when pressing Super (ms)")
-            value: Config.options.bar.workspaces.showNumberDelay
-            from: 0
-            to: 1000
-            stepSize: 50
-            onValueChanged: {
-                Config.options.bar.workspaces.showNumberDelay = value;
             }
         }
 

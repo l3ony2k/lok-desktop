@@ -22,6 +22,7 @@ ContentPage {
                 }
                 // Use a nerdfont to see the icons
                 options: ([
+                  "Super",
                   "󰖳", "", "󰨡", "", "󰌽", "󰣇", "", "", "", 
                   "", "", "󱄛", "", "", "", "⌘", "󰀲", "󰟍", ""
                 ]).map(icon => { return {
@@ -454,29 +455,7 @@ ContentPage {
         ContentSubsection {
             title: Translation.tr("Quick toggles")
             
-            ConfigSelectionArray {
-                visible: !Appearance.lok || Config.options.sidebar.quickToggles.style !== "android" // Classic is round buttons
-                Layout.fillWidth: false
-                currentValue: Config.options.sidebar.quickToggles.style
-                onSelected: newValue => {
-                    Config.options.sidebar.quickToggles.style = newValue;
-                }
-                options: [
-                    {
-                        displayName: Translation.tr("Classic"),
-                        icon: "password_2",
-                        value: "classic"
-                    },
-                    {
-                        displayName: Translation.tr("Android"),
-                        icon: "action_key",
-                        value: "android"
-                    }
-                ]
-            }
-
             ConfigSpinBox {
-                enabled: Config.options.sidebar.quickToggles.style === "android"
                 icon: "splitscreen_left"
                 text: Translation.tr("Columns")
                 value: Config.options.sidebar.quickToggles.android.columns
@@ -857,6 +836,7 @@ ContentPage {
         }
 
         ContentSubsection {
+            visible: !Appearance.lok // only the welcome window shows them
             title: Translation.tr("Nerd font icons")
             tooltip: Translation.tr("Font used for Nerd Font icons")
 
@@ -867,22 +847,6 @@ ContentPage {
                 wrapMode: TextEdit.NoWrap
                 onTextChanged: {
                     Config.options.appearance.fonts.iconNerd = text;
-                }
-            }
-        }
-
-        ContentSubsection {
-            visible: !Appearance.lok // follows the interface font
-            title: Translation.tr("Reading font")
-            tooltip: Translation.tr("Used for reading large blocks of text")
-
-            MaterialTextArea {
-                Layout.fillWidth: true
-                placeholderText: Translation.tr("Font family name (e.g., Readex Pro)")
-                text: Config.options.appearance.fonts.reading
-                wrapMode: TextEdit.NoWrap
-                onTextChanged: {
-                    Config.options.appearance.fonts.reading = text;
                 }
             }
         }

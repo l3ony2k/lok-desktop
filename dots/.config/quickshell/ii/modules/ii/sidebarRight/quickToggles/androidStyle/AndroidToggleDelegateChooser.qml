@@ -35,20 +35,6 @@ DelegateChooser {
 
     role: "type"
 
-    DelegateChoice { roleValue: "antiFlashbang"; AndroidAntiFlashbangToggle {
-        required property var modelData
-        buttonData: modelData
-        editMode: root.editMode
-        expandedSize: cellSize > 1
-        baseCellWidth: root.baseCellWidth
-        baseCellHeight: root.baseCellHeight
-        cellSpacing: root.spacing
-        cellSize: root.sizeFor(modelData.type, modelData.size)
-        onOpenMenu: {
-            root.openNightLightDialog()
-        }
-    } }
-
     DelegateChoice { roleValue: "audio"; AndroidAudioToggle {
         required property var modelData
         buttonData: modelData
@@ -75,28 +61,6 @@ DelegateChooser {
         onOpenMenu: {
             root.openBluetoothDialog()
         }
-    } }
-
-    DelegateChoice { roleValue: "cloudflareWarp"; AndroidCloudflareWarpToggle {
-        required property var modelData
-        buttonData: modelData
-        editMode: root.editMode
-        expandedSize: cellSize > 1
-        baseCellWidth: root.baseCellWidth
-        baseCellHeight: root.baseCellHeight
-        cellSpacing: root.spacing
-        cellSize: root.sizeFor(modelData.type, modelData.size)
-    } }
-
-    DelegateChoice { roleValue: "colorPicker"; AndroidColorPickerToggle {
-        required property var modelData
-        buttonData: modelData
-        editMode: root.editMode
-        expandedSize: cellSize > 1
-        baseCellWidth: root.baseCellWidth
-        baseCellHeight: root.baseCellHeight
-        cellSpacing: root.spacing
-        cellSize: root.sizeFor(modelData.type, modelData.size)
     } }
 
     DelegateChoice { roleValue: "darkMode"; AndroidDarkModeToggle {

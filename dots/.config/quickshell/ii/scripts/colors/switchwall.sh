@@ -358,8 +358,8 @@ main() {
                     set_accent_color ""
                     shift 2
                 else
-                    set_accent_color $(hyprpicker --no-fancy)
-                    shift
+                    echo "--color needs a colour like #RRGGBB, or clear" >&2
+                    exit 1
                 fi
                 ;;
             --image)

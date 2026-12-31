@@ -8,7 +8,6 @@
       "main": "IoskeleyMonoTerm Nerd Font",
       "monospace": "IoskeleyMonoTerm Nerd Font",
       "numbers": "IoskeleyMonoTerm Nerd Font",
-      "reading": "IoskeleyMonoTerm Nerd Font",
       "title": "IoskeleyMonoTerm Nerd Font"
     },
     "palette": {
@@ -41,7 +40,6 @@
     "networkEthernet": "kitty -1 nmtui",
     "taskManager": "kitty -1 zsh -ic btop",
     "terminal": "kitty -1",
-    "update": "kitty -1 --hold=yes zsh -ic 'pkexec pacman -Syu'",
     "volumeMixer": "~/.config/hypr/hyprland/scripts/launch_first_available.sh \"pavucontrol-qt\" \"pavucontrol\""
   },
   "audio": {
@@ -58,58 +56,10 @@
       "enableSidebar": false,
       "enableWorkspace": false,
       "vertical": false,
-      "widgetsFactor": 1.2,
       "workspaceZoom": 1
     },
     "thumbnailPath": "",
-    "wallpaperPath": "/home/leon/Pictures/Wallpapers/wallhaven-7jmgey-lok.png",
-    "widgets": {
-      "clock": {
-        "cookie": {
-          "constantlyRotate": false,
-          "dateInClock": true,
-          "dateStyle": "bubble",
-          "dialNumberStyle": "full",
-          "hourHandStyle": "hollow",
-          "hourMarks": false,
-          "minuteHandStyle": "thin",
-          "secondHandStyle": "dot",
-          "sides": 14,
-          "timeIndicators": true,
-          "useSineCookie": false
-        },
-        "digital": {
-          "adaptiveAlignment": true,
-          "animateChange": true,
-          "font": {
-            "family": "IoskeleyMonoTerm Nerd Font",
-            "roundness": 0,
-            "size": 90,
-            "weight": 350,
-            "width": 100
-          },
-          "showDate": true,
-          "vertical": false
-        },
-        "enable": false,
-        "placementStrategy": "free",
-        "quote": {
-          "enable": true,
-          "text": "Live to the point of tears. "
-        },
-        "showOnlyWhenLocked": false,
-        "style": "cookie",
-        "styleLocked": "cookie",
-        "x": 804.796875,
-        "y": 482.93359375
-      },
-      "weather": {
-        "enable": false,
-        "placementStrategy": "free",
-        "x": 885.39453125,
-        "y": 382.91015625
-      }
-    }
+    "wallpaperPath": "/home/leon/Pictures/Wallpapers/wallhaven-7jmgey-lok.png"
   },
   "bar": {
     "autoHide": {
@@ -150,7 +100,6 @@
       "clickToShow": false
     },
     "utilButtons": {
-      "showColorPicker": false,
       "showDarkModeToggle": false,
       "showKeyboardToggle": false,
       "showMicToggle": false,
@@ -172,7 +121,6 @@
       "monochromeIcons": true,
       "numberMap": [],
       "showAppIcons": false,
-      "showNumberDelay": 150,
       "shown": 10,
       "useNerdFont": false
     }
@@ -184,16 +132,13 @@
     "low": 20,
     "suspend": 3
   },
-  "calendar": {
-    "locale": "en-GB"
-  },
   "cheatsheet": {
     "fontSize": {
       "comment": 16,
       "key": 14
     },
-    "splitButtons": false,
-    "superKey": "",
+    "splitButtons": true,
+    "superKey": "󰣇",
     "useFnSymbol": false,
     "useMacSymbol": false,
     "useMouseSymbol": false
@@ -236,17 +181,7 @@
   "language": {
     "ui": "auto"
   },
-  "launcher": {
-    "pinnedApps": [
-      "org.kde.dolphin",
-      "kitty",
-      "cmake-gui"
-    ]
-  },
   "light": {
-    "antiFlashbang": {
-      "enable": false
-    },
     "night": {
       "automatic": true,
       "colorTemperature": 5687,
@@ -475,8 +410,7 @@
             "size": 2
           }
         ]
-      },
-      "style": "android"
+      }
     }
   },
   "sounds": {
@@ -508,46 +442,6 @@
       "tray-icon tray app rustdesk"
     ],
     "showItemId": false
-  },
-  "updates": {
-    "adviseUpdateThreshold": 75,
-    "checkInterval": 120,
-    "enableCheck": true,
-    "stronglyAdviseUpdateThreshold": 200
-  },
-  "waffles": {
-    "actionCenter": {
-      "toggles": [
-        "network",
-        "bluetooth",
-        "easyEffects",
-        "powerProfile",
-        "idleInhibitor",
-        "nightLight",
-        "darkMode",
-        "antiFlashbang",
-        "cloudflareWarp",
-        "mic",
-        "musicRecognition",
-        "notifications",
-        "onScreenKeyboard",
-        "gameMode",
-        "screenSnip",
-        "colorPicker"
-      ]
-    },
-    "bar": {
-      "bottom": true,
-      "leftAlignApps": false
-    },
-    "calendar": {
-      "force2CharDayOfWeek": true
-    },
-    "tweaks": {
-      "smootherMenuAnimations": true,
-      "smootherSearchBar": true,
-      "switchHandlePositionFix": true
-    }
   },
   "wallpaperSelector": {
     "useSystemFileDialog": false
