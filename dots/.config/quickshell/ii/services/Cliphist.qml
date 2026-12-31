@@ -126,6 +126,24 @@ Singleton {
         wipeProc.running = true;
     }
 
+    // Old clips go once an hour (Settings > Services > Clipboard). Not right when the setting changes:
+    // stepping through the numbers must not delete anything.
+    Timer {
+        interval: 3600000
+        repeat: true
+        running: Config.ready && Config.options.clipboard.keepDays > 0
+        onTriggered: expireProc.running = true
+    }
+    Process {
+        id: expireProc
+        command: [FileUtils.trimFileProtocol(`${Directories.scriptPath}/clipboard/clip_history.py`), "expire"]
+        stdout: StdioCollector { id: expireOutput }
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0) console.error("[Cliphist] Could not delete old clips, code", exitCode);
+            else if (expireOutput.text !== "") root.refresh();
+        }
+    }
+
     Connections {
         target: Quickshell
         function onClipboardTextChanged() {

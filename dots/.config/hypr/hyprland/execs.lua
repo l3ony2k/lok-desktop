@@ -17,8 +17,8 @@ hl.on("hyprland.start", function ()
 
     -- Clipboard: history
     --hl.exec_cmd("wl-paste --watch cliphist store")
-    hl.exec_cmd("wl-paste --type text --watch bash -c 'cliphist store && qs -c $qsConfig ipc call cliphistService update'")
-    hl.exec_cmd("wl-paste --type image --watch bash -c 'cliphist store && qs -c $qsConfig ipc call cliphistService update'")
+    hl.exec_cmd("wl-paste --type text --watch bash -c '~/.config/quickshell/$qsConfig/scripts/clipboard/clip_history.py store && qs -c $qsConfig ipc call cliphistService update'")
+    hl.exec_cmd("wl-paste --type image --watch bash -c '~/.config/quickshell/$qsConfig/scripts/clipboard/clip_history.py store && qs -c $qsConfig ipc call cliphistService update'")
 
     -- Cursor
     -- Set in custom/execs.lua only: two setcursor calls at login race, and the last one wins.

@@ -241,6 +241,11 @@ Singleton {
                 }
             }
 
+            property JsonObject clipboard: JsonObject { // read by scripts/clipboard/clip_history.py
+                property int keepDays: 7 // Older clips are deleted; 0 keeps them
+                property bool skipSecrets: true // Keys, tokens and the like never enter the history
+            }
+
             property JsonObject conflictKiller: JsonObject {
                 property bool autoKillNotificationDaemons: false
                 property bool autoKillTrays: false

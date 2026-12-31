@@ -8,6 +8,34 @@ ContentPage {
     forceWidth: true
 
     ContentSection {
+        icon: "content_paste"
+        title: Translation.tr("Clipboard")
+
+        ConfigSpinBox {
+            icon: "auto_delete"
+            text: Translation.tr("Delete history after (days, 0 = never)")
+            value: Config.options.clipboard.keepDays
+            from: 0
+            to: 365
+            stepSize: 1
+            onValueChanged: {
+                Config.options.clipboard.keepDays = value;
+            }
+        }
+        ConfigSwitch {
+            buttonIcon: "key_off"
+            text: Translation.tr("Keep keys and tokens out of the history")
+            checked: Config.options.clipboard.skipSecrets
+            onCheckedChanged: {
+                Config.options.clipboard.skipSecrets = checked;
+            }
+            StyledToolTip {
+                text: Translation.tr("Recognises API keys, access tokens, private keys and long random text.\nYou can still paste them; they are only not saved.\nShort or ordinary-looking passwords are not recognised.")
+            }
+        }
+    }
+
+    ContentSection {
         icon: "music_cast"
         title: Translation.tr("Find song")
 
