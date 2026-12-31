@@ -153,10 +153,12 @@ Item { // Wrapper
 
             SearchBar {
                 id: searchBar
-                property real verticalPadding: 4
+                property real verticalPadding: Appearance.lok ? 0 : 4
                 Layout.fillWidth: true
-                Layout.leftMargin: Appearance.lok ? 20 : 10
-                Layout.rightMargin: Appearance.lok ? 8 : 4
+                // lok: fixed width, so the launcher does not change width while typing
+                Layout.preferredWidth: Appearance.lok ? 480 - Layout.leftMargin - Layout.rightMargin : -1
+                Layout.leftMargin: Appearance.lok ? 16 : 10
+                Layout.rightMargin: Appearance.lok ? 12 : 4
                 Layout.topMargin: verticalPadding
                 Layout.bottomMargin: verticalPadding
                 Synchronizer on searchingText {
@@ -164,12 +166,17 @@ Item { // Wrapper
                 }
             }
 
-            Rectangle {
-                // Separator
+            Item {
+                // Separator; lok: 1 device px like the frame (layouts round sizes, so the line sits in a 1 px box)
+                id: separator
                 visible: root.showResults
                 Layout.fillWidth: true
-                height: 1
-                color: Appearance.lok ? Appearance.colors.colLokDivider : Appearance.colors.colOutlineVariant
+                implicitHeight: 1
+                Rectangle {
+                    width: parent.width
+                    height: Appearance.lok ? 1 / (separator.QsWindow.window?.devicePixelRatio ?? Appearance.dpr) : 1
+                    color: Appearance.lok ? Appearance.colors.colLokDivider : Appearance.colors.colOutlineVariant
+                }
             }
 
             ListView { // App results
@@ -179,9 +186,9 @@ Item { // Wrapper
                 Layout.fillWidth: true
                 implicitHeight: Math.min(600, appResults.contentHeight + topMargin + bottomMargin)
                 clip: true
-                topMargin: 10
-                bottomMargin: 10
-                spacing: 2
+                topMargin: Appearance.lok ? 6 : 10
+                bottomMargin: Appearance.lok ? 6 : 10
+                spacing: Appearance.lok ? 0 : 2
                 KeyNavigation.up: searchBar
                 highlightMoveDuration: 100
 

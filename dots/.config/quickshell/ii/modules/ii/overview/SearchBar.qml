@@ -36,9 +36,9 @@ RowLayout {
     MaterialSymbol {
         visible: Appearance.lok
         Layout.alignment: Qt.AlignVCenter
-        Layout.preferredWidth: 35  // same box as result icons, so the query lines up with result names
+        Layout.preferredWidth: 24  // same box as result icons, so the query lines up with result names
         horizontalAlignment: Text.AlignHCenter
-        iconSize: Appearance.font.pixelSize.larger
+        iconSize: 18
         color: Appearance.colors.colSubtext
         text: searchIcon.text
     }
@@ -73,12 +73,14 @@ RowLayout {
         id: searchInput
         Layout.topMargin: 4
         Layout.bottomMargin: 4
-        implicitHeight: 40
+        Layout.fillWidth: Appearance.lok
+        implicitHeight: Appearance.lok ? 32 : 40 // lok: 40 px row with the margins, as in lok-palette
         // lok: the whole bar is the field; no inner pill, text starts right after the icon
         colBackground: Appearance.lok ? "transparent" : Appearance.colors.colLayer1
         leftPadding: Appearance.lok ? 0 : 10
         focus: GlobalStates.overviewOpen
         font.pixelSize: Appearance.font.pixelSize.small
+        placeholderTextColor: Appearance.lok ? Appearance.colors.colLokMuted : Appearance.colors.colSubtext
         placeholderText: Translation.tr("Search, calculate or run")
         implicitWidth: (root.searchingText == "" && !LauncherSearch.listAppsWhenEmpty) ? Appearance.sizes.searchWidthCollapsed + (Appearance.lok ? 60 : 0) : Appearance.sizes.searchWidth
 
@@ -126,5 +128,33 @@ RowLayout {
                 event.accepted = true;
             }
         }
+    }
+
+    // lok: which mode the prefix switched to, then the key that closes the launcher
+    StyledText {
+        visible: Appearance.lok && text !== ""
+        Layout.alignment: Qt.AlignVCenter
+        font.pixelSize: Appearance.font.pixelSize.smaller
+        color: Appearance.colors.colSubtext
+        text: switch (root.searchPrefixType) {
+            case SearchBar.SearchPrefixType.Action: return Translation.tr("Actions");
+            case SearchBar.SearchPrefixType.App: return Translation.tr("Apps");
+            case SearchBar.SearchPrefixType.Clipboard: return Translation.tr("Clipboard");
+            case SearchBar.SearchPrefixType.Emojis: return Translation.tr("Emoji");
+            case SearchBar.SearchPrefixType.Math: return Translation.tr("Math");
+            case SearchBar.SearchPrefixType.ShellCommand: return Translation.tr("Command");
+            case SearchBar.SearchPrefixType.WebSearch: return Translation.tr("Web search");
+            default: return "";
+        }
+    }
+    KeyboardKey {
+        visible: Appearance.lok
+        Layout.alignment: Qt.AlignVCenter
+        key: "Esc"
+        pixelSize: 11
+        horizontalPadding: 4
+        verticalPadding: 1
+        keyColor: "transparent"
+        textColor: Appearance.colors.colSubtext
     }
 }

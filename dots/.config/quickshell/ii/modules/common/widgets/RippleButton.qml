@@ -27,6 +27,7 @@ Button {
     property var altAction // When right clicking
     property var middleClickAction // When middle clicking
 
+    property bool animateColor: true // false: hover and selection colours switch at once (dense lists)
     property color colBackground: ColorUtils.transparentize(Appearance?.colors.colLayer1Hover, 1) || "transparent"
     property color colBackgroundHover: Appearance?.colors.colLayer1Hover ?? "#E5DFED"
     property color colBackgroundToggled: Appearance?.colors.colPrimary ?? "#65558F"
@@ -151,6 +152,7 @@ Button {
         LokFrame { visible: (Appearance?.lok ?? false) && root.visualFocus; z: 100; thickness: 2; color: Appearance.colors.colAccent } // keyboard focus
         border.color: root.borderColor
         Behavior on color {
+            enabled: root.animateColor
             animation: Appearance?.animation.elementMoveFast.colorAnimation.createObject(this)
         }
 
