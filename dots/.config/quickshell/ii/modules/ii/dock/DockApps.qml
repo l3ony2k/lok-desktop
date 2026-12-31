@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import Quickshell.Wayland
+import qs
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
@@ -19,6 +20,26 @@ Item {
     property real popupGap: 4 // between the visible dock and the preview, same as its menu
     property real buttonPadding: 5
 
+    // Where the icons are: "bottom" in the dock, otherwise the side the bar is on. Menu and previews open away from it.
+    property bool inBar: false
+    readonly property string side: !inBar ? "bottom"
+        : Config.options.bar.vertical ? (Config.options.bar.bottom ? "right" : "left") : (Config.options.bar.bottom ? "bottom" : "top")
+    readonly property bool vertical: side === "left" || side === "right"
+    // The visible edge of the dock or bar that faces the windows, in window coordinates
+    readonly property real innerEdge: !inBar ? Appearance.sizes.elevationMargin
+        : side === "top" ? Appearance.sizes.barHeight
+        : side === "left" ? Appearance.sizes.verticalBarWidth
+        : side === "bottom" ? (QsWindow.window?.height ?? 0) - Appearance.sizes.barHeight
+        : (QsWindow.window?.width ?? 0) - Appearance.sizes.verticalBarWidth
+    readonly property real iconSize: inBar && !vertical ? Math.min(Config.options.dock.iconSize, Appearance.sizes.baseBarHeight - 14)
+        : inBar ? Math.min(Config.options.dock.iconSize, 24) : Config.options.dock.iconSize
+
+    // In the bar there is only so much room: what does not fit becomes "+n", which opens the overview
+    property real maxLength: 100000 // no limit (Infinity turns into 0 as an int)
+    readonly property real slot: iconSize + Config.options.dock.padding * 2 + listView.spacing
+    readonly property int room: Math.max(1, Math.floor(maxLength / slot))
+    readonly property int hiddenCount: TaskbarApps.apps.length > room ? TaskbarApps.apps.length - (room - 1) : 0
+
     property Item lastHoveredButton: null
     property bool buttonHovered: false
     property bool requestDockShow: previewPopup.show || menu.visible
@@ -26,33 +47,37 @@ Item {
     function openMenu(button) {
         root.buttonHovered = false;
         previewPopup.show = false;
-        menu.open(button.appToplevel, root.popupCenterXForButton(button));
+        menu.open(button.appToplevel, root.popupCenterForButton(button));
     }
 
     DockMenu {
         id: menu
+        inBar: root.inBar
+        side: root.side
+        innerEdge: root.innerEdge
         anchor.window: root.QsWindow.window
     }
 
     Layout.fillHeight: true
-    Layout.topMargin: Appearance.sizes.elevationMargin // the list is as high as the visible dock
-    Layout.bottomMargin: Appearance.sizes.hyprlandGapsOut
-    implicitWidth: listView.implicitWidth
+    Layout.topMargin: inBar ? 0 : Appearance.sizes.elevationMargin // the list is as high as the visible dock
+    Layout.bottomMargin: inBar ? 0 : WindowGaps.dockGap
+    implicitWidth: vertical ? Appearance.sizes.baseVerticalBarWidth : listView.implicitWidth + (moreLoader.active ? slot : 0)
+    implicitHeight: vertical ? listView.contentHeight + (moreLoader.active ? slot : 0) : 0
 
-    function popupCenterXForButton(button) {
+    function popupCenterForButton(button) { // along the dock or bar
         if (!button || !root.QsWindow)
             return 0;
-        return root.QsWindow.mapFromItem(button, button.width / 2, 0).x;
+        const centre = root.QsWindow.mapFromItem(button, button.width / 2, button.height / 2);
+        return root.vertical ? centre.y : centre.x;
     }
 
     StyledListView {
         id: listView
         spacing: 2
-        orientation: ListView.Horizontal
-        anchors {
-            top: parent.top
-            bottom: parent.bottom
-        }
+        orientation: root.vertical ? ListView.Vertical : ListView.Horizontal
+        interactive: !root.inBar
+        height: root.vertical ? contentHeight : parent.height
+        width: root.vertical ? parent.width : implicitWidth
         implicitWidth: contentWidth
 
         Behavior on implicitWidth {
@@ -61,16 +86,39 @@ Item {
 
         model: ScriptModel {
             objectProp: "appId"
-            values: TaskbarApps.apps
+            values: root.hiddenCount > 0 ? TaskbarApps.apps.slice(0, root.room - 1) : TaskbarApps.apps
         }
         delegate: DockAppButton {
             required property var modelData
             appToplevel: modelData
             appListRoot: root
 
-            height: ListView.view.height
-            topInset: root.buttonPadding
-            bottomInset: root.buttonPadding
+            iconSize: root.iconSize
+            height: root.vertical ? implicitWidth : ListView.view.height
+            width: root.vertical ? ListView.view.width : implicitWidth
+            topInset: root.vertical ? 0 : root.buttonPadding
+            bottomInset: root.vertical ? 0 : root.buttonPadding
+            leftInset: root.vertical ? 8 : 0
+            rightInset: root.vertical ? 8 : 0
+        }
+    }
+
+    Loader {
+        id: moreLoader
+        active: root.hiddenCount > 0
+        x: root.vertical ? 0 : listView.width + listView.spacing
+        y: root.vertical ? listView.height + listView.spacing : 0
+        width: root.vertical ? root.width : root.slot
+        height: root.vertical ? root.slot : root.height
+        sourceComponent: MouseArea {
+            hoverEnabled: true
+            onClicked: GlobalStates.overviewOpen = true
+            StyledText {
+                anchors.centerIn: parent
+                text: "+" + root.hiddenCount
+                font.pixelSize: Appearance.font.pixelSize.smaller
+                color: parent.containsMouse ? Appearance.colors.colOnLayer1 : Appearance.colors.colSubtext
+            }
         }
     }
 
@@ -87,11 +135,11 @@ Item {
             target: root
             function onLastHoveredButtonChanged() {
                 if (root.lastHoveredButton && root.QsWindow)
-                    previewPopup.cachedCenterX = root.popupCenterXForButton(root.lastHoveredButton);
+                    previewPopup.cachedCenterX = root.popupCenterForButton(root.lastHoveredButton);
             }
             function onButtonHoveredChanged() {
                 if (root.buttonHovered && root.lastHoveredButton && root.QsWindow)
-                    previewPopup.cachedCenterX = root.popupCenterXForButton(root.lastHoveredButton);
+                    previewPopup.cachedCenterX = root.popupCenterForButton(root.lastHoveredButton);
                 updateTimer.restart();
             }
         }
@@ -111,27 +159,30 @@ Item {
         anchor {
             window: root.QsWindow.window
             adjustment: PopupAdjustment.None
-            gravity: Edges.Top | Edges.Right
+            gravity: (root.side === "bottom" ? Edges.Top : Edges.Bottom) | (root.side === "right" ? Edges.Left : Edges.Right)
             edges: Edges.Top | Edges.Left
-            // The popup reaches into the dock by its shadow margin; the mask leaves the icons there clickable
-            rect.y: Appearance.sizes.elevationMargin * 2 - root.popupGap
+            // The popup reaches into the dock or bar by its shadow margin; the mask leaves the icons there clickable
+            rect.x: root.side === "left" ? root.innerEdge - previewPopup.overlap : root.side === "right" ? root.innerEdge + previewPopup.overlap : 0
+            rect.y: root.side === "top" ? root.innerEdge - previewPopup.overlap : root.side === "bottom" ? root.innerEdge + previewPopup.overlap : 0
         }
         mask: Region { item: popupMouseArea }
 
         visible: popupBackground.opacity > 0
         color: "transparent"
-        implicitWidth: root.QsWindow.window?.width ?? 1
-        implicitHeight: popupMouseArea.implicitHeight + root.windowControlsHeight + Appearance.sizes.elevationMargin * 2
+        readonly property real overlap: Appearance.sizes.elevationMargin - root.popupGap
+        implicitWidth: root.vertical ? popupMouseArea.implicitWidth + Appearance.sizes.elevationMargin * 2 : (root.QsWindow.window?.width ?? 1)
+        implicitHeight: root.vertical ? (root.QsWindow.window?.height ?? 1)
+            : popupMouseArea.implicitHeight + root.windowControlsHeight + Appearance.sizes.elevationMargin * 2
 
         MouseArea {
             id: popupMouseArea
             // Ends where the visible dock starts, so the pointer can cross the gap without closing the preview
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: Appearance.sizes.elevationMargin - root.popupGap
-            implicitWidth: popupBackground.implicitWidth
-            implicitHeight: popupBackground.implicitHeight + root.popupGap
+            implicitWidth: popupBackground.implicitWidth + (root.vertical ? root.popupGap : 0)
+            implicitHeight: popupBackground.implicitHeight + (root.vertical ? 0 : root.popupGap)
             hoverEnabled: true
-            x: previewPopup.cachedCenterX - width / 2
+            function along(size, total) { return Math.max(root.popupGap, Math.min(previewPopup.cachedCenterX - size / 2, total - size - root.popupGap)); }
+            x: root.side === "left" ? previewPopup.overlap : root.side === "right" ? parent.width - width - previewPopup.overlap : along(width, parent.width)
+            y: root.side === "top" ? previewPopup.overlap : root.side === "bottom" ? parent.height - height - previewPopup.overlap : along(height, parent.height)
 
             StyledRectangularShadow {
                 target: popupBackground
@@ -154,9 +205,8 @@ Item {
                 color: Appearance.lok ? Appearance.colors.colLokMenu : Appearance.m3colors.m3surfaceContainer
                 LokFrame { visible: Appearance.lok; z: 99 }
                 radius: Appearance.rounding.normal
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: root.popupGap
-                anchors.horizontalCenter: parent.horizontalCenter
+                x: root.side === "left" ? root.popupGap : 0
+                y: root.side === "top" ? root.popupGap : 0
                 implicitHeight: previewRowLayout.implicitHeight + padding * 2
                 implicitWidth: previewRowLayout.implicitWidth + padding * 2
                 Behavior on implicitWidth {

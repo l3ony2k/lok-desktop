@@ -46,8 +46,8 @@ PopupWindow {
         if (root.windows.length > 0)
             list.push({ text: root.windows.length > 1 ? Translation.tr("Close all windows") : Translation.tr("Close window"), run: () => root.windows.forEach(w => w.close()) });
         separate();
-        list.push({ text: Translation.tr("Pinned to dock"), checked: root.app.pinned, run: () => TaskbarApps.togglePin(root.app.appId) });
-        list.push({ text: Translation.tr("Always show dock"), checked: Config.options.dock.pinned, run: () => Config.options.dock.pinned = !Config.options.dock.pinned });
+        list.push({ text: root.inBar ? Translation.tr("Pinned to bar") : Translation.tr("Pinned to dock"), checked: root.app.pinned, run: () => TaskbarApps.togglePin(root.app.appId) });
+        if (!root.inBar) list.push({ text: Translation.tr("Always show dock"), checked: Config.options.dock.pinned, run: () => Config.options.dock.pinned = !Config.options.dock.pinned });
         return list;
     }
 
@@ -63,15 +63,21 @@ PopupWindow {
     }
 
     readonly property real margin: Appearance.sizes.elevationMargin
+    property bool inBar: false
+    property string side: "bottom" // where the dock or bar is; the menu opens away from it, 4 px off
+    property real innerEdge: Appearance.sizes.elevationMargin
+    readonly property bool vertical: side === "left" || side === "right"
     color: "transparent"
     implicitWidth: background.implicitWidth + margin * 2
     implicitHeight: background.implicitHeight + margin * 2
     anchor {
-        adjustment: PopupAdjustment.SlideX
-        gravity: Edges.Top | Edges.Right
+        adjustment: root.vertical ? PopupAdjustment.SlideY : PopupAdjustment.SlideX
+        gravity: (root.side === "bottom" ? Edges.Top : Edges.Bottom) | (root.side === "right" ? Edges.Left : Edges.Right)
         edges: Edges.Top | Edges.Left
-        rect.x: root.centerX - root.implicitWidth / 2
-        rect.y: Appearance.sizes.elevationMargin + root.margin - 4 // 4 px above the visible dock
+        rect.x: root.side === "left" ? root.innerEdge - root.margin + 4 : root.side === "right" ? root.innerEdge + root.margin - 4
+            : root.centerX - root.implicitWidth / 2
+        rect.y: root.side === "bottom" ? root.innerEdge + root.margin - 4 : root.side === "top" ? root.innerEdge - root.margin + 4
+            : root.centerX - root.implicitHeight / 2
     }
 
     HyprlandFocusGrab {

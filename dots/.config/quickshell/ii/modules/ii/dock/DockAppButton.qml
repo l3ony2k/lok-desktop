@@ -13,7 +13,7 @@ DockButton {
     property var appListRoot
     property real iconSize: Config.options.dock.iconSize
     property real countDotWidth: Math.round(iconSize * 0.3)
-    property real countDotHeight: 3
+    property real countDotHeight: Math.max(1, Math.round(1.5 * Screen.devicePixelRatio)) / Screen.devicePixelRatio // whole screen pixels, or it blurs
     property bool appIsActive: appToplevel.toplevels.find(t => (t.activated == true)) !== undefined
 
     property var desktopEntry: DesktopEntries.heuristicLookup(appToplevel.appId)

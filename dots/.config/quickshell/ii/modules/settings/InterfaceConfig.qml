@@ -105,17 +105,24 @@ ContentPage {
         icon: "call_to_action"
         title: Translation.tr("Dock")
 
-        ConfigSwitch {
-            buttonIcon: "check"
-            text: Translation.tr("Enable")
-            checked: Config.options.dock.enable
-            onCheckedChanged: {
-                Config.options.dock.enable = checked;
+        ContentSubsection {
+            title: Translation.tr("Program icons")
+            ConfigSelectionArray {
+                currentValue: !Config.options.dock.enable ? "none" : Config.options.dock.place
+                onSelected: newValue => {
+                    if (newValue !== "none") Config.options.dock.place = newValue;
+                    Config.options.dock.enable = newValue !== "none";
+                }
+                options: [
+                    { displayName: Translation.tr("In the bar"), value: "bar" },
+                    { displayName: Translation.tr("Dock at the bottom"), value: "bottom" },
+                    { displayName: Translation.tr("Hidden"), value: "none" }
+                ]
             }
         }
 
         ConfigSwitch {
-            visible: !Appearance.lok || Config.options.dock.enable
+            visible: TaskbarApps.inDock
             buttonIcon: "keep"
             text: Translation.tr("Always show")
             checked: Config.options.dock.pinned
@@ -123,7 +130,7 @@ ContentPage {
                 Config.options.dock.pinned = checked;
             }
             StyledToolTip {
-                text: Translation.tr("Off: the dock hides while a window is in its place.\nRest the pointer on the bottom edge to bring it out.")
+                text: Translation.tr("Off: the dock hides while a window is in its place.\nRest the pointer on the bottom edge or open the overview to bring it out.")
             }
         }
         ConfigSwitch {

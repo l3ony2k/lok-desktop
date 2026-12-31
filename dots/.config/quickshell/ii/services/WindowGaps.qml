@@ -25,6 +25,11 @@ Singleton {
         : mode === "large" ? Config.options.windowGaps.large : 0
     readonly property int inner: mode === "none" ? -1 : Math.ceil(outer / 2)
     readonly property bool flush: enabled && mode === "none"
+    // The dock floats with the same air above and below it: 4 to 6 px. It sits inside the gap below the windows and
+    // Dock.qml reserves only what is missing, so large gaps cost no extra space. A gap with room to spare centres it.
+    readonly property real dockHeight: Config.options.dock.iconSize + Config.options.dock.padding * 2 + 6 // 3 px around the buttons
+    readonly property real dockGap: !enabled ? Appearance.sizes.hyprlandGapsOut
+        : Math.max(4, Math.min(outer, 6), Math.floor((outer - dockHeight) / 2))
 
     function setMode(m: string): void {
         if (modes.includes(m))

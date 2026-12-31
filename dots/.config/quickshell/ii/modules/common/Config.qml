@@ -259,6 +259,7 @@ Singleton {
 
             property JsonObject dock: JsonObject {
                 property bool enable: false
+                property string place: "bottom" // "bar": the icons are in the bar | "bottom": a dock of its own
                 property bool monochromeIcons: true
                 property int iconSize: 28 // the dock is as high as its icons need
                 property int padding: 4 // around each icon

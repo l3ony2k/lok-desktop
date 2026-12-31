@@ -10,6 +10,7 @@ import qs.modules.common.widgets
 import qs.modules.common.functions
 import qs.modules.ii.bar as Bar
 import qs.modules.ii.bar.weather as BarWeather
+import qs.modules.ii.dock
 
 Item { // Bar content region
     id: root
@@ -100,7 +101,18 @@ Item { // Bar content region
                     }
                 }
             }
+            Loader { // Program icons, when they are not in a dock of their own
+                id: barAppsLoader
+                active: TaskbarApps.inBar
+                visible: active
+                Layout.alignment: Qt.AlignHCenter
+                sourceComponent: DockApps {
+                    inBar: true
+                    maxLength: barTopSectionMouseArea.height - barAppsLoader.y - 16 - (topMedia.visible ? topMedia.implicitHeight + 16 : 0)
+                }
+            }
             VerticalMedia {
+                id: topMedia
                 visible: Appearance.lok && !!MprisController.activePlayer
                 Layout.topMargin: 6
                 Layout.fillWidth: true

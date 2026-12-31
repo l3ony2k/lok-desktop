@@ -13,6 +13,9 @@ Singleton {
         return Config.options.dock.pinnedApps.some(id => id.toLowerCase() === appId.toLowerCase());
     }
 
+    readonly property bool inBar: Config.options.dock.enable && Config.options.dock.place === "bar"
+    readonly property bool inDock: Config.options.dock.enable && !inBar
+
     function togglePin(appId) {
         if (root.isPinned(appId)) {
             Config.options.dock.pinnedApps = Config.options.dock.pinnedApps.filter(id => id.toLowerCase() !== appId.toLowerCase())

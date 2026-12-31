@@ -8,6 +8,7 @@ import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
+import qs.modules.ii.dock
 
 Item { // Bar content region
     id: root
@@ -112,7 +113,22 @@ Item { // Bar content region
                 }
             }
 
+            Loader { // Program icons, when they are not in a dock of their own
+                id: barAppsLoader
+                active: TaskbarApps.inBar
+                visible: active
+                Layout.fillHeight: true
+                Layout.leftMargin: 8
+                sourceComponent: DockApps {
+                    inBar: true
+                    buttonPadding: 3
+                    maxLength: barLeftSideMouseArea.width - barAppsLoader.x - 16
+                        - (root.centerClock ? centerClockGroup.implicitWidth / 2 : 0) - (leftMedia.visible ? Math.min(260, leftMedia.implicitWidth) + 16 : 0)
+                }
+            }
+
             Media { // centerClock: right after the workspaces; appears/disappears at the end of the left group
+                id: leftMedia
                 visible: root.centerClock && root.useShortenedForm < 2 && !!MprisController.activePlayer
                 Layout.leftMargin: 16
                 Layout.maximumWidth: 260
