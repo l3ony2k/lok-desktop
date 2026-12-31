@@ -54,9 +54,9 @@ Singleton {
                         { modmask: 2, key: "W / R", description: "Navigation: Backspace / Delete" },
                         { modmask: 2, key: "BackSpace", description: "Navigation: Delete whole line" },
                         { modmask: 2, key: "Space", description: "Navigation: Enter (Ctrl+Space = IME)" },
-                        { modmask: 0, key: "RAlt ← / → / ↑ / ↓", description: "Navigation: Home / End / PgUp / PgDn" },
-                        { modmask: 0, key: "RAlt BackSpace", description: "Navigation: Delete" },
-                        { modmask: 0, key: "RAlt Brightness", description: "Navigation: Keyboard backlight" },
+                        { modmask: 0, mods: ["RAlt"], key: "← / → / ↑ / ↓", description: "Navigation: Home / End / PgUp / PgDn" },
+                        { modmask: 0, mods: ["RAlt"], key: "BackSpace", description: "Navigation: Delete" },
+                        { modmask: 0, mods: ["RAlt"], key: "Brightness", description: "Navigation: Keyboard backlight" },
 
                         // hypr/custom/general.lua gestures and the libinput drag patch
                         { modmask: 0, key: "Three fingers", description: "Touchpad: Drag, or select text" },

@@ -85,7 +85,6 @@ Column {
           "Super": Config.options.cheatsheet.superKey,
       }: {},
       Config.options.cheatsheet.useMacSymbol ? macSymbolMap : {},
-      Appearance.lok ? { "Super": "Super" } : {},
       Config.options.cheatsheet.useFnSymbol ? functionSymbolMap : {},
       Config.options.cheatsheet.useMouseSymbol ? mouseSymbolMap : {},
     )
@@ -185,26 +184,37 @@ Column {
             spacing: 16
             Row {
                 id: modRow
-                Component.onCompleted: root.maxBindWidth = Math.max(root.maxBindWidth, Math.ceil(implicitWidth))
+                // `mods`: modifiers Hyprland has no mask for (RAlt), named in services/HyprlandKeybinds.qml
+                readonly property var mods: [...root.modMaskToStringList(bindLine.keyData.modmask), ...(bindLine.keyData.mods ?? [])].map(mod => root.keySubstitutions[mod] || mod)
+                function measure() { root.maxBindWidth = Math.max(root.maxBindWidth, Math.ceil(implicitWidth)); }
+                Component.onCompleted: measure()
+                onImplicitWidthChanged: measure()
                 width: root.effectiveBindWidth
-                spacing: 4
+                spacing: root.shrink > 0 ? 2 : 4
                 Repeater {
-                    model: {
-                        const modList = root.modMaskToStringList(bindLine.keyData.modmask).map(mod => root.keySubstitutions[mod] || mod)
-                        if (modList.length == 0) return []
-                        if (Config.options.cheatsheet.splitButtons) return modList;
-                        return [modList.join(" ")]
-                    }
-                    delegate: KeyboardKey {
+                    id: modRepeater
+                    model: (Config.options.cheatsheet.splitButtons || modRow.mods.length === 0) ? modRow.mods : [modRow.mods.join(" ")]
+                    delegate: Row {
+                        id: modCap
                         required property var modelData
-                        key: root.transformKey(modelData)
-                        pixelSize: root.keySize
+                        required property int index
+                        spacing: modRow.spacing
+                        KeyboardKey {
+                            anchors.verticalCenter: parent.verticalCenter
+                            key: root.transformKey(modCap.modelData)
+                            pixelSize: root.keySize
+                        }
+                        StyledText { // between modifiers; the one before the key is keybindPlus
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: modCap.index < modRepeater.count - 1
+                            text: "+"
+                        }
                     }
                 }
                 StyledText {
                     id: keybindPlus
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: !keyBlacklist.includes(bindLine.keyData.key) && bindLine.keyData.modmask > 0
+                    visible: !keyBlacklist.includes(bindLine.keyData.key) && modRow.mods.length > 0
                     text: "+"
                 }
                 KeyboardKey {
