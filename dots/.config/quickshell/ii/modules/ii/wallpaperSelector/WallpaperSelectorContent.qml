@@ -341,7 +341,7 @@ MouseArea {
                             height: grid.cellHeight
                             lokSelected: index === grid?.currentIndex || containsMouse
                             lokCurrent: fileModelData.filePath === Config.options.background.wallpaperPath
-                            colBackground: (Appearance.lok && !lokSelected) ? "transparent" : (index === grid?.currentIndex || containsMouse) ? Appearance.colors.colPrimary : (fileModelData.filePath === Config.options.background.wallpaperPath) ? Appearance.colors.colSecondaryContainer : ColorUtils.transparentize(Appearance.colors.colPrimaryContainer)
+                            colBackground: (Appearance.lok && !lokSelected) ? ColorUtils.transparentize(Appearance.colors.colPrimary, 1) : (index === grid?.currentIndex || containsMouse) ? Appearance.colors.colPrimary : (fileModelData.filePath === Config.options.background.wallpaperPath) ? Appearance.colors.colSecondaryContainer : ColorUtils.transparentize(Appearance.colors.colPrimaryContainer)
                             colText: (index === grid.currentIndex || containsMouse) ? Appearance.colors.colOnPrimary : (fileModelData.filePath === Config.options.background.wallpaperPath) ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer0
 
                             onEntered: {

@@ -52,13 +52,16 @@ Button {
     property real radius: lokSquare ? 0 : root.down ? root.buttonRadiusPressed : root.buttonRadius
     property real leftRadius: lokSquare ? 0 : root.down ? root.buttonRadiusPressed : root.buttonRadius
     property real rightRadius: lokSquare ? 0 : root.down ? root.buttonRadiusPressed : root.buttonRadius
+    // At rest a see-through button uses the hover colour at zero opacity: fading from "transparent",
+    // which is black, or from a darker colour would darken the button on the way
+    readonly property color restBackground: colBackground.a > 0 ? colBackground : ColorUtils.transparentize(colBackgroundHover, 1)
     property color color: root.enabled ? (root.toggled ? 
         (root.down ? colBackgroundToggledActive : 
             root.hovered ? ((Appearance?.lok ?? false) ? colBackgroundToggled : colBackgroundToggledHover) : // lok: selection wins over hover
             colBackgroundToggled) :
         (root.down ? colBackgroundActive : 
             root.hovered ? colBackgroundHover : 
-            colBackground)) : colBackground
+            restBackground)) : restBackground
 
     onDownChanged: {
         if (root.down) {

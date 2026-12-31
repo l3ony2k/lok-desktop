@@ -538,7 +538,7 @@ PanelWindow {
 
                 opacity: root.draggedAway ? 0 : root.targetRegionOpacity
                 borderColor: root.windowBorderColor
-                fillColor: targeted ? root.windowFillColor : "transparent"
+                fillColor: targeted ? root.windowFillColor : ColorUtils.transparentize(root.windowFillColor, 1)
                 text: `${modelData.class}`
                 radius: Appearance.rounding.windowRounding
             }
@@ -567,7 +567,7 @@ PanelWindow {
 
                 opacity: root.draggedAway ? 0 : root.targetRegionOpacity
                 borderColor: root.windowBorderColor
-                fillColor: targeted ? root.windowFillColor : "transparent"
+                fillColor: targeted ? root.windowFillColor : ColorUtils.transparentize(root.windowFillColor, 1)
                 text: `${modelData.namespace}`
                 radius: Appearance.rounding.windowRounding
             }
@@ -596,7 +596,7 @@ PanelWindow {
 
                 opacity: root.draggedAway ? 0 : root.contentRegionOpacity
                 borderColor: root.imageBorderColor
-                fillColor: targeted ? root.imageFillColor : "transparent"
+                fillColor: targeted ? root.imageFillColor : ColorUtils.transparentize(root.imageFillColor, 1)
                 text: Translation.tr("Content region")
             }
         }

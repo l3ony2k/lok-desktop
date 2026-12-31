@@ -98,7 +98,7 @@ ComboBox {
             if (Appearance.lok) { // lok: selected = raised fill + edge; hover = one step; selection wins
                 if (root.currentIndex === itemDelegate.index) return Appearance.colors.colLokRowOn;
                 if (itemDelegate.down) return Appearance.colors.colLayer3Active;
-                return itemDelegate.hovered ? Appearance.colors.colLokDialogHover : "transparent";
+                return ColorUtils.transparentize(Appearance.colors.colLokDialogHover, itemDelegate.hovered ? 0 : 1);
             }
             if (root.currentIndex === itemDelegate.index) {
                 if (itemDelegate.down) return Appearance.colors.colSecondaryContainerActive;
@@ -118,6 +118,7 @@ ComboBox {
             color: itemDelegate.color
 
             Behavior on color {
+                enabled: !Appearance.lok // rows switch at once, a fade trails behind the pointer
                 animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
             }
 

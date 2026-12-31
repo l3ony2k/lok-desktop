@@ -54,7 +54,7 @@ TabButton {
             implicitWidth: (Appearance.lok && root.expanded) ? root.width : root.visualWidth
             radius: Appearance.rounding.full
             color: Appearance.lok ? (toggled && root.showToggledHighlight ? Appearance.colors.colLokRowOn
-                    : ((root.down || root.hovered) && !root.toggled) ? Appearance.colors.colLayer2 : "transparent") // lok: selection wins over hover (the rail indicator shows through)
+                    : ((root.down || root.hovered) && !root.toggled) ? Appearance.colors.colLayer2 : ColorUtils.transparentize(Appearance.colors.colLayer2, 1)) // lok: selection wins over hover (the rail indicator shows through)
                 : toggled ? 
                 root.showToggledHighlight ?
                     (root.down ? Appearance.colors.colSecondaryContainerActive : root.hovered ? Appearance.colors.colSecondaryContainerHover : Appearance.colors.colSecondaryContainer)

@@ -36,6 +36,9 @@ Button {
     property color colRippleToggled: Appearance?.colors.colPrimaryActive ?? "#D6CEE2"
 
     opacity: root.enabled ? 1 : 0.4
+    // At rest a see-through button uses the hover colour at zero opacity: fading from "transparent",
+    // which is black, or from a darker colour would darken the button on the way
+    readonly property color restBackground: colBackground.a > 0 ? colBackground : ColorUtils.transparentize(colBackgroundHover, 1)
     property color buttonColor: ColorUtils.transparentize(
         ((Appearance?.lok ?? false) && root.down) ? root.rippleColor :
         root.toggled ? 
@@ -43,7 +46,7 @@ Button {
         (root.hovered ? ((Appearance?.lok ?? false) ? colBackgroundToggled : colBackgroundToggledHover) : 
             colBackgroundToggled) :
         (root.hovered ? colBackgroundHover : 
-            colBackground), root.enabled ? 0 : 1)
+            restBackground), root.enabled ? 0 : 1)
     property color rippleColor: root.toggled ? colRippleToggled : colRipple
     property real borderWidth: 0
     property color borderColor: "transparent"

@@ -138,7 +138,9 @@ Singleton {
         property color colLokDialog: m3colors.darkmode ? "#242424" : "#ffffff" // raised
         property color colLokDivider: m3colors.darkmode ? "#555555" : "#c4c4c4" // line-inner
         // lok: hover on the dialog surface = one ramp step (never deeper than the selected fill)
-        property color colLokDialogHover: m3colors.darkmode ? "#2a2a2a" : "#e8e8e8" // row-hover
+        property color colLokDialogHover: m3colors.darkmode ? "#303030" : "#e8e8e8" // row-hover; its dark #2a2a2a is made for #1e1e1e and does not show on this surface
+        property color colLokMenu: m3colors.darkmode ? "#1a1a1a" : "#ffffff" // context menus: as dark as the bar and dock they open from; the frame sets them off
+        property color colLokMenuHover: colLokRowOn // menus have no selected row, so hover can take the stronger fill
         // lok-design-system roles that Material has no name for
         property color colLokBar: root.lok ? (m3colors.darkmode ? "#1a1a1a" : "#f0f0f0") : colLayer0
         property color colLokBarBorder: colLayer0Border // floating bar and dock outline
