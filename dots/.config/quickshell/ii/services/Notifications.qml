@@ -21,20 +21,54 @@ Singleton {
         id: wrapper
         required property int notificationId // Could just be `id` but it conflicts with the default prop in QtObject
         property Notification notification
-        property list<var> actions: notification?.actions.map((action) => ({
-            "identifier": action.identifier,
-            "text": action.text,
-        })) ?? []
+        // Copied from the notification, not bound to it: on a reload the notification goes last, and bindings
+        // on it then gave one warning per property.
+        property list<var> actions: []
         property bool popup: false
-        property bool isTransient: notification?.hints.transient ?? false
-        property string appIcon: notification?.appIcon ?? ""
-        property string appName: notification?.appName ?? ""
-        property string body: notification?.body ?? ""
-        property string image: notification?.image ?? ""
-        property string summary: notification?.summary ?? ""
+        property bool isTransient: false
+        property string appIcon: ""
+        property string appName: ""
+        property string body: ""
+        property string image: ""
+        property string summary: ""
         property double time
-        property string urgency: notification?.urgency.toString() ?? "normal"
+        property string urgency: "normal"
         property Timer timer
+
+        function syncText() {
+            if (!notification) return;
+            appName = notification.appName;
+            summary = notification.summary;
+            body = notification.body;
+            urgency = notification.urgency.toString();
+            isTransient = notification.hints.transient ?? false;
+            actions = notification.actions.map((action) => ({
+                "identifier": action.identifier,
+                "text": action.text,
+            }));
+        }
+        function syncImages() {
+            if (!notification) return;
+            appIcon = notification.appIcon;
+            image = notification.image;
+        }
+        Component.onCompleted: {
+            syncText();
+            syncImages();
+            updates.target = notification ?? null;
+        }
+        // The sender can update a notification that is already shown
+        property Connections updates: Connections {
+            target: null // set below; a binding here would warn on reload too
+            function onAppNameChanged() { wrapper.syncText(); }
+            function onSummaryChanged() { wrapper.syncText(); }
+            function onBodyChanged() { wrapper.syncText(); }
+            function onUrgencyChanged() { wrapper.syncText(); }
+            function onHintsChanged() { wrapper.syncText(); }
+            function onActionsChanged() { wrapper.syncText(); }
+            function onAppIconChanged() { wrapper.syncImages(); root.persistImages(wrapper); }
+            function onImageChanged() { wrapper.syncImages(); root.persistImages(wrapper); }
+        }
 
         onNotificationChanged: {
             if (notification === null) {

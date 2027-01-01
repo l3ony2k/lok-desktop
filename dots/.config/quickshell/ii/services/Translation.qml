@@ -67,6 +67,7 @@ Singleton {
 
     TranslationReader {
         id: generatedTranslationFileView
+        printErrors: false // this file is optional; broken JSON is still reported
         translationsDir: root.generatedTranslationsDir
         languageCode: root.languageCode
         onContentLoaded: (data) => {

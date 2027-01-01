@@ -97,7 +97,7 @@ Item { // Window
         captureSource: GlobalStates.overviewOpen ? root.toplevel : null
         live: false // live copies of still windows cost nearly half a CPU core
         Timer {
-            running: GlobalStates.overviewOpen
+            running: GlobalStates.overviewOpen && windowPreview.hasContent // the first frame comes by itself
             interval: 200
             repeat: true
             onTriggered: windowPreview.captureFrame()

@@ -72,7 +72,7 @@ Item {
     onVisibleChanged: if (visible) settle.restart()
     onWidthChanged: settle.restart()
     Component.onCompleted: settle.restart()
-    Timer { id: settle; interval: 30; onTriggered: root.relayout() }
+    Timer { id: settle; interval: 30; onTriggered: root.relayout?.() } // can fire once more while a reload tears this down
     Connections {
         target: root.popupBg
         function onWidthChanged() { settle.restart(); }

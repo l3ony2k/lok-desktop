@@ -303,7 +303,7 @@ Item {
                                         captureSource: windowButton.modelData
                                         live: false // a live copy costs a third of a CPU core even when nothing moves
                                         Timer {
-                                            running: previewPopup.visible
+                                            running: previewPopup.visible && screencopyView.hasContent // the first frame comes by itself
                                             interval: 200
                                             repeat: true
                                             onTriggered: screencopyView.captureFrame()
