@@ -1,6 +1,7 @@
 import qs.services
 import qs.modules.common
 import qs.modules.common.functions
+import qs.modules.common.widgets
 import Qt5Compat.GraphicalEffects
 import QtQuick
 import QtQuick.Layouts
@@ -45,6 +46,12 @@ DockButton {
                 }
             }
         }
+    }
+
+    PopupToolTip { // an open program shows its windows instead
+        extraVisibleCondition: root.appToplevel?.toplevels.length === 0
+        anchorEdges: root.appListRoot?.awayFromSide ?? Edges.Top
+        text: root.desktopEntry?.name ?? root.appToplevel?.appId ?? ""
     }
 
     onClicked: TaskbarApps.click(appToplevel, root.desktopEntry)
@@ -101,15 +108,15 @@ DockButton {
                     horizontalCenter: parent.horizontalCenter
                 }
                 Repeater {
-                    model: Math.min(appToplevel.toplevels.length, 3)
+                    model: Math.min(appToplevel?.toplevels.length ?? 0, 3)
                     delegate: Rectangle {
                         required property int index
-                        readonly property var window: appToplevel.toplevels[index]
+                        readonly property var window: appToplevel?.toplevels[index]
                         opacity: TaskbarApps.isMinimized(window) ? 0.4 : 1
                         radius: Appearance.rounding.full
-                        implicitWidth: appToplevel.toplevels.length > 1 ? Math.round(root.countDotWidth * 0.6) : root.countDotWidth
+                        implicitWidth: appToplevel?.toplevels.length > 1 ? Math.round(root.countDotWidth * 0.6) : root.countDotWidth
                         implicitHeight: root.countDotHeight
-                        color: (window?.activated || (index === 2 && appIsActive && !appToplevel.toplevels.slice(0, 2).some(t => t.activated))) ? Appearance.colors.colAccent : ColorUtils.transparentize(Appearance.colors.colOnLayer0, 0.4)
+                        color: (window?.activated || (index === 2 && appIsActive && !appToplevel?.toplevels.slice(0, 2).some(t => t.activated))) ? Appearance.colors.colAccent : ColorUtils.transparentize(Appearance.colors.colOnLayer0, 0.4)
                     }
                 }
             }

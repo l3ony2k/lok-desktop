@@ -15,7 +15,9 @@ import qs.modules.common.functions
 Item {
     id: root
     property real maxWindowPreviewHeight: 200
-    property real maxWindowPreviewWidth: 300
+    // Many windows of one program share the width of the screen
+    readonly property real maxWindowPreviewWidth: Math.min(300, ((QsWindow.window?.screen?.width ?? 1600) - (vertical ? Appearance.sizes.verticalBarWidth : 0) - 24)
+        / Math.max(1, lastHoveredButton?.appToplevel?.toplevels.length ?? 1))
     property real windowControlsHeight: Appearance.lok ? 24 : 30
     property real popupGap: 4 // between the visible dock and the preview, same as its menu
     property real buttonPadding: 5
@@ -39,6 +41,14 @@ Item {
     readonly property real slot: iconSize + Config.options.dock.padding * 2 + listView.spacing
     readonly property int room: Math.max(1, Math.floor(maxLength / slot))
     readonly property int hiddenCount: TaskbarApps.apps.length > room ? TaskbarApps.apps.length - (room - 1) : 0
+    // Pinned programs that are not open give way first; the order stays
+    readonly property var shownApps: {
+        const apps = TaskbarApps.apps;
+        if (hiddenCount === 0) return apps;
+        const kept = [...apps.filter(a => a.toplevels.length > 0), ...apps.filter(a => a.toplevels.length === 0)].slice(0, room - 1);
+        return apps.filter(a => kept.includes(a));
+    }
+    readonly property int awayFromSide: side === "bottom" ? Edges.Top : side === "top" ? Edges.Bottom : side === "left" ? Edges.Right : Edges.Left
 
     property Item lastHoveredButton: null
     property bool buttonHovered: false
@@ -86,7 +96,7 @@ Item {
 
         model: ScriptModel {
             objectProp: "appId"
-            values: root.hiddenCount > 0 ? TaskbarApps.apps.slice(0, root.room - 1) : TaskbarApps.apps
+            values: root.shownApps
         }
         delegate: DockAppButton {
             required property var modelData
@@ -113,6 +123,11 @@ Item {
         sourceComponent: MouseArea {
             hoverEnabled: true
             onClicked: GlobalStates.overviewOpen = true
+            PopupToolTip {
+                extraVisibleCondition: parent.containsMouse && !GlobalStates.overviewOpen
+                anchorEdges: root.awayFromSide
+                text: Translation.tr("More programs, open the overview")
+            }
             StyledText {
                 anchors.centerIn: parent
                 text: "+" + root.hiddenCount
@@ -286,7 +301,13 @@ Item {
                                         id: screencopyView
                                         anchors.centerIn: parent
                                         captureSource: windowButton.modelData
-                                        live: true
+                                        live: false // a live copy costs a third of a CPU core even when nothing moves
+                                        Timer {
+                                            running: previewPopup.visible
+                                            interval: 200
+                                            repeat: true
+                                            onTriggered: screencopyView.captureFrame()
+                                        }
                                         paintCursor: true
                                         constraintSize: Qt.size(root.maxWindowPreviewWidth, root.maxWindowPreviewHeight)
                                         layer.enabled: !Appearance.lok // lok: square, no mask (the texture blurred hairlines)

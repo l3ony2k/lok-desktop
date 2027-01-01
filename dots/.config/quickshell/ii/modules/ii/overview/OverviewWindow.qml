@@ -95,7 +95,13 @@ Item { // Window
         id: windowPreview
         anchors.fill: parent
         captureSource: GlobalStates.overviewOpen ? root.toplevel : null
-        live: true
+        live: false // live copies of still windows cost nearly half a CPU core
+        Timer {
+            running: GlobalStates.overviewOpen
+            interval: 200
+            repeat: true
+            onTriggered: windowPreview.captureFrame()
+        }
 
         // Color overlay for interactions
         Rectangle {
