@@ -18,20 +18,6 @@ Scope { // Scope
     readonly property int iconSize: Config.options?.dock.iconSize ?? 28
     readonly property int buttonSize: iconSize + (Config.options?.dock.padding ?? 4) * 2
 
-    function togglePinned() {
-        Config.options.dock.pinned = !Config.options.dock.pinned;
-    }
-
-    IpcHandler {
-        target: "dock"
-        function toggle(): void { root.togglePinned(); }
-    }
-    GlobalShortcut {
-        name: "dockToggle"
-        description: "Keeps the dock on screen, or lets it hide"
-        onPressed: root.togglePinned()
-    }
-
     Variants {
         // For each monitor
         model: Quickshell.screens

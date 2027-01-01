@@ -1,5 +1,7 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
 
 import qs.modules.common
 import qs.modules.ii.background
@@ -23,6 +25,24 @@ import qs.modules.ii.verticalBar
 import qs.modules.ii.wallpaperSelector
 
 Scope {
+    id: root
+
+    // Here and not in Dock.qml: the dock isn't loaded while the icons are in the bar.
+    function toggleDockPlace() {
+        const dock = Config.options.dock;
+        if (!dock.enable) dock.enable = true; // hidden: bring them back where they were
+        else dock.place = dock.place === "bar" ? "bottom" : "bar";
+    }
+    IpcHandler {
+        target: "dock"
+        function toggle(): void { root.toggleDockPlace(); }
+    }
+    GlobalShortcut {
+        name: "dockToggle"
+        description: "Moves the program icons between the bar and the dock"
+        onPressed: root.toggleDockPlace()
+    }
+
     PanelLoader { extraCondition: !Config.options.bar.vertical; component: Bar {} }
     PanelLoader { component: Background {} }
     PanelLoader { component: Cheatsheet {} }
